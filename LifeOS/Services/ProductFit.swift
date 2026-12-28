@@ -217,59 +217,154 @@ enum ProductFit {
 
 // MARK: - Lecture d'un tableau nutritionnel photographie
 
-/// Extrait les valeurs pour 100 g d'un texte OCR de tableau nutritionnel (FR / EN).
+/// Extrait les valeurs d'un texte OCR de tableau nutritionnel et les ramene a 100 g. Les
+/// langues, les alphabets et la portion sont dans `WorldLabels`.
 /// Ne remplit que ce qu'il lit clairement; l'utilisateur confirme chaque champ.
 /// Sur une ligne, la PREMIERE valeur est prise: sur les etiquettes europeennes la
-/// premiere colonne est "pour 100 g", la suivante "par portion".
+/// premiere colonne est "pour 100 g", la suivante "par portion". Quand l'en-tete dit
+/// l'inverse, c'est la deuxieme.
 enum NutritionLabelParser {
     struct Values: Equatable {
         var kcal: Double?; var sugars: Double?; var saturatedFat: Double?
         var salt: Double?; var proteins: Double?; var fiber: Double?
+        var fat: Double?; var carbohydrates: Double?
         var isEmpty: Bool { [kcal, sugars, saturatedFat, salt, proteins, fiber].allSatisfy { $0 == nil } }
     }
 
     static func parse(_ text: String) -> Values {
-        var v = Values()
-        let lines = text.lowercased()
-            .folding(options: .diacriticInsensitive, locale: Locale(identifier: "fr_FR"))
+        typealias W = WorldLabels
+        let folded = W.fold(text)
+        // Une portion sans son poids: ces valeurs ne peuvent pas etre comparees.
+        guard let basis = W.basis(folded) else { return Values() }
+        var v = Values(), sodium: Double?
+        let column = folded.components(separatedBy: .newlines).contains { l in
+            guard let hundred = l.range(of: #"100\s*(g|ml)\b"#, options: .regularExpression),
+                  let portion = l.range(of: "portion|serving|porcion|porcao|porzione|portie", options: .regularExpression) else { return false }
+            return portion.lowerBound < hundred.lowerBound
+        } ? 1 : 0
+        let lines = folded
+            // L'en-tete "pour 100 g" n'est pas une valeur.
+            .replacingOccurrences(of: #"(\b(pour|per|par|por|je|pro|voor|na|za)\s*|每\s*)?(?<![0-9])100\s*(g|ml|克|毫升|グラム|กรัม|г|мл)(?![0-9])"#, with: " ", options: .regularExpression)
             .components(separatedBy: .newlines)
-        for (i, line) in lines.enumerated() {
-            // Libelle et valeur sont parfois sur deux lignes dans l'OCR.
-            let here = line + " " + (i + 1 < lines.count ? lines[i + 1] : "")
-            if v.kcal == nil, line.contains("energ") || line.contains("kcal") {
-                // "394 kcal" ou "Énergie (kcal) 394".
-                v.kcal = number(before: "kcal", in: here) ?? firstNumber(in: here, after: "kcal")
+        func has(_ line: String, _ pattern: String) -> Bool { line.range(of: pattern, options: .regularExpression) != nil }
+        for (i, line) in lines.enumerated() where !has(line, W.misleading) {
+            // Libelle et valeur sont parfois sur deux lignes dans l'OCR. La suivante ne
+            // sert que si elle COMMENCE par un nombre: sinon c'est un autre nutriment.
+            let next = i + 1 < lines.count ? lines[i + 1].trimmingCharacters(in: .whitespaces) : ""
+            let here = line + (has(next, #"^<?\s*[0-9]"#) ? " " + next : "")
+            func read(_ label: String) -> Double? { value(in: here, after: label, column: column) }
+            if v.kcal == nil, has(line, W.energy) {
+                // "394 kcal", "Énergie (kcal) 394", "Calories 230", ou seulement des kJ (Chine).
+                v.kcal = number(before: "(kcal|ккал|千卡)", in: here, column: column) ?? number(before: "(kj|千焦|кдж)", in: here, column: column).map { ($0 / 4.184).rounded() }
+                    ?? value(in: here, after: "kcal", column: column) ?? read(W.energy)
             }
-            if v.saturatedFat == nil, line.contains("satur") { v.saturatedFat = firstNumber(in: here, after: "satur") }
-            if v.sugars == nil, line.contains("sucre") || line.contains("sugar") {
-                v.sugars = firstNumber(in: here, after: line.contains("sucre") ? "sucre" : "sugar")
+            if v.saturatedFat == nil { v.saturatedFat = read(W.saturated) }
+            if v.sugars == nil { v.sugars = read(W.sugar) }
+            if v.proteins == nil { v.proteins = read(W.protein) }
+            if v.fiber == nil { v.fiber = read(W.fibre) }
+            if v.salt == nil { v.salt = read(W.salt) }
+            if sodium == nil, let s = read(W.sodium) {
+                // "160 mg" le plus souvent, "0,4 g" en Europe.
+                sodium = has(here, #"[0-9]\s*(mg|毫克|มก|мг|ملغ|مجم)"#) || s >= 10 ? s : s * 1000
             }
-            if v.proteins == nil, line.contains("protei") { v.proteins = firstNumber(in: here, after: "protei") }
-            if v.fiber == nil, line.contains("fibre") || line.contains("fiber") {
-                v.fiber = firstNumber(in: here, after: line.contains("fibre") ? "fibre" : "fiber")
-            }
-            if v.salt == nil, line.range(of: #"\b(sel|salt)\b"#, options: .regularExpression) != nil {
-                v.salt = firstNumber(in: here, after: line.contains("sel") ? "sel" : "salt")
+            // "dont acides gras saturés" n'est pas la ligne des lipides.
+            if v.fat == nil, !has(line, W.saturated) { v.fat = read(W.fat) }
+            if v.carbohydrates == nil { v.carbohydrates = read(W.carbs) }
+        }
+        let n = W.per100(.init(energyKcal: v.kcal, proteins: v.proteins, carbohydrates: v.carbohydrates, sugars: v.sugars, fat: v.fat, saturatedFat: v.saturatedFat,
+                               fiber: v.fiber, salt: v.salt), basis: basis, sodiumMg: sodium)
+        return Values(kcal: n.energyKcal, sugars: n.sugars, saturatedFat: n.saturatedFat, salt: n.salt, proteins: n.proteins, fiber: n.fiber, fat: n.fat, carbohydrates: n.carbohydrates)
+    }
+
+    private static func value(in s: String, after label: String, column: Int) -> Double? {
+        guard let r = s.range(of: label, options: .regularExpression) else { return nil }
+        let rest = String(s[r.upperBound...])
+        // Les pourcentages des apports de reference ne sont pas des grammes.
+        let all = rest.matches(of: #/(?:<\s*)?([0-9]+(?:[.,][0-9]+)?)(?![0-9.,]*\s*%)/#).compactMap { Double($0.1.replacingOccurrences(of: ",", with: ".")) }
+        return all.count > column ? all[column] : all.first
+    }
+
+    /// "1 650 kJ / 394 kcal": la valeur juste avant l'unite.
+    private static func number(before unit: String, in s: String, column: Int) -> Double? {
+        guard let re = try? NSRegularExpression(pattern: #"([0-9][0-9 ]*(?:[.,][0-9]+)?)\s*"# + unit) else { return nil }
+        let all = re.matches(in: s, range: NSRange(s.startIndex..., in: s)).compactMap { m in
+            Range(m.range(at: 1), in: s).flatMap { r -> Double? in
+                var t = s[r].replacingOccurrences(of: " ", with: "")
+                // "1,650 kJ" (anglais) est mille six cent cinquante.
+                if t.range(of: #"^[0-9]{1,2}[.,][0-9]{3}$"#, options: .regularExpression) != nil { t = t.filter(\.isNumber) }
+                return Double(t.replacingOccurrences(of: ",", with: "."))
             }
         }
-        return v
+        return all.count > column ? all[column] : all.first
+    }
+}
+
+/// Valeurs pour 100 g en cours de saisie: tapees ou lues sur une photo, verifiees avant
+/// d'etre gardees.
+struct NutritionDraft: Equatable {
+    enum Field: String, CaseIterable, Identifiable {
+        case kcal, sugars, saturatedFat, salt, proteins, fiber
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .kcal: "Énergie (kcal)"; case .sugars: "Sucres (g)"; case .saturatedFat: "Graisses saturées (g)"
+            case .salt: "Sel (g)"; case .proteins: "Protéines (g)"; case .fiber: "Fibres (g)"
+            }
+        }
+        var spoken: String {
+            switch self {
+            case .kcal: "énergie"; case .sugars: "sucres"; case .saturatedFat: "graisses saturées"
+            case .salt: "sel"; case .proteins: "protéines"; case .fiber: "fibres"
+            }
+        }
+        /// 100 g de matiere grasse pure font 900 kcal; aucun nutriment ne depasse 100 g.
+        var maximum: Double { self == .kcal ? 900 : 100 }
     }
 
-    private static let numberPattern = #"(<\s*)?([0-9]+(?:[.,][0-9]+)?)"#
+    var values: [Field: String] = [:]
+    private(set) var fromPhoto: Set<Field> = []
+    private(set) var readMessage = ""
 
-    private static func firstNumber(in s: String, after label: String) -> Double? {
-        guard let r = s.range(of: label) else { return nil }
-        let rest = String(s[r.upperBound...])
-        guard let m = rest.range(of: numberPattern, options: .regularExpression) else { return nil }
-        return Double(rest[m].replacingOccurrences(of: "<", with: "").replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
+    init() {}
+    init(_ n: CatalogProduct.Nutriments) {
+        let known: [(Field, Double?)] = [(.kcal, n.energyKcal), (.sugars, n.sugars), (.saturatedFat, n.saturatedFat),
+                                         (.salt, n.salt), (.proteins, n.proteins), (.fiber, n.fiber)]
+        for (f, v) in known { if let v { values[f] = AmountInput.format(v) } }
     }
 
-    /// "1 650 kJ / 394 kcal": la valeur juste avant "kcal".
-    private static func number(before unit: String, in s: String) -> Double? {
-        guard let r = s.range(of: unit) else { return nil }
-        let head = String(s[..<r.lowerBound])
-        let matches = head.matches(of: /([0-9][0-9 ]*(?:[.,][0-9]+)?)\s*$/)
-        guard let m = matches.last else { return nil }
-        return Double(String(m.1).replacingOccurrences(of: " ", with: "").replacingOccurrences(of: ",", with: "."))
+    var isEmpty: Bool { values.values.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty } }
+
+    /// Ne remplace JAMAIS un champ deja rempli; dit ce qui a ete lu.
+    mutating func apply(_ text: String) {
+        let v = NutritionLabelParser.parse(text)
+        apply(.init(energyKcal: v.kcal, proteins: v.proteins, sugars: v.sugars, saturatedFat: v.saturatedFat, fiber: v.fiber, salt: v.salt))
+    }
+
+    mutating func apply(_ v: CatalogProduct.Nutriments) {
+        let read: [(Field, Double?)] = [(.kcal, v.energyKcal), (.sugars, v.sugars), (.saturatedFat, v.saturatedFat),
+                                        (.salt, v.salt), (.proteins, v.proteins), (.fiber, v.fiber)]
+        var filled: [String] = []
+        for (f, value) in read {
+            guard let value, (values[f] ?? "").isEmpty else { continue }
+            values[f] = AmountInput.format(value); fromPhoto.insert(f); filled.append(f.spoken)
+        }
+        readMessage = filled.isEmpty
+            ? "Aucune valeur reconnue sur la photo. Tape-les à la main."
+            : "Lu sur la photo : \(filled.joined(separator: ", ")). Vérifie chaque valeur (colonne « pour 100 g »)."
+    }
+
+    func problem(_ f: Field) -> String? {
+        guard let t = values[f], !t.isEmpty else { return nil }
+        let p = AmountInput.parse(t, rules: .optional)
+        if let m = p.message { return m }
+        if let v = p.value, v > f.maximum { return "\(f.title) : impossible pour 100 g (maximum \(Int(f.maximum)))." }
+        return nil
+    }
+    var problem: String? { Field.allCases.lazy.compactMap { problem($0) }.first }
+
+    var nutriments: CatalogProduct.Nutriments {
+        func v(_ f: Field) -> Double? { problem(f) == nil ? AmountInput.parse(values[f] ?? "", rules: .optional).value : nil }
+        return .init(energyKcal: v(.kcal), proteins: v(.proteins), sugars: v(.sugars),
+                     saturatedFat: v(.saturatedFat), fiber: v(.fiber), salt: v(.salt))
     }
 }

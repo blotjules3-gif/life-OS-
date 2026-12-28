@@ -1,6 +1,6 @@
 import Foundation
 
-/// Provider IA basé sur Google Gemini (2.0 Flash / Pro).
+/// Provider IA basé sur Google Gemini (Flash).
 ///
 /// API format Google : la clé passe en query string `?key=...`, les messages
 /// sont dans `contents` (pas `messages`), le rôle "assistant" s'appelle
@@ -11,7 +11,7 @@ struct GeminiProvider: AIProvider {
     let displayName = "Google Gemini (Flash)"
     let model: String
 
-    init(model: String = "gemini-2.0-flash") {
+    init(model: String = "gemini-3.8-flash") {
         self.model = model
     }
 

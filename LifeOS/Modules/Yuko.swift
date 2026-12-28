@@ -25,6 +25,8 @@ struct YukoView: View {
     @State private var code = ""
     @State private var lookingUp = false
     @State private var lookupError: String?
+    /// Code dont la recherche a echoue (panne): l'emballage peut quand meme etre photographie.
+    @State private var failedCode: String?
     @State private var unknownCode: String?
     @State private var opened: CatalogProduct?
     @State private var showScanner = false
@@ -49,10 +51,16 @@ struct YukoView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     controls
-                    if let lookupError { errorCard(lookupError) }
+                    if let lookupError {
+                        errorCard(lookupError)
+                        if let failedCode {
+                            Button { unknownCode = failedCode } label: { Label("Photographier l'emballage", systemImage: "camera").frame(maxWidth: .infinity) }
+                                .buttonStyle(LifeOSGlassButtonStyle())
+                        }
+                    }
                     if let storeError { errorCard(storeError) }
                     ForEach(store.loadProblems, id: \.self) { errorCard($0) }
-                    if query.trimmingCharacters(in: .whitespaces).count >= 2 { resultsSection } else { librarySections }
+                    if showsResults { resultsSection } else { librarySections }
                 }
                 .padding(Theme.pad)
             }
@@ -81,6 +89,7 @@ struct YukoView: View {
             }
         }
         #endif
+        .task { await store.refreshUnscored() }
         .onChange(of: query) { _, q in startSearch(q) }
         .onChange(of: kind) { _, _ in startSearch(query, immediate: true) }
         #if DEBUG
@@ -164,15 +173,23 @@ struct YukoView: View {
         .padding(14).raisedSurface(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
     }
 
+    /// L'onglet Beauté montre toute la liste sans rien taper.
+    private var browsing: Bool { kind == .beauty && query.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var showsResults: Bool { browsing || query.trimmingCharacters(in: .whitespaces).count >= 2 }
+
     private var resultsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if browsing, !results.isEmpty {
+                Text("\(CosmeticIndex.current.total.formatted()) cosmétiques, les plus scannés en France d'abord")
+                    .font(.caption).foregroundStyle(.secondary).padding(.leading, 4)
+            }
             if let searchError {
                 errorCard(searchError)
                 Button("Réessayer") { startSearch(query, immediate: true) }.buttonStyle(LifeOSGlassButtonStyle())
             } else if searching && results.isEmpty {
                 HStack { Spacer(); ProgressView("Recherche…"); Spacer() }.padding(.vertical, 20)
             } else if results.isEmpty {
-                Text("Aucun produit trouvé pour « \(query) » dans \(kind == .food ? "Open Food Facts" : kind == .beauty ? "Open Beauty Facts" : "Open Food Facts et Open Beauty Facts"). Scanne le code-barres : c'est plus sûr qu'un nom.")
+                Text("Aucun produit trouvé pour « \(query) » dans \(kind == .food ? "Open Food Facts" : kind == .beauty ? "Open Beauty Facts" : kind == .medicine ? "la base officielle des médicaments" : "Open Food Facts et Open Beauty Facts"). Scanne le code-barres : c'est plus sûr qu'un nom.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             ForEach(results) { p in
@@ -283,9 +300,9 @@ struct YukoView: View {
     }
 
     private func lookup(_ raw: String, via: ScanRecord.Via) {
-        let digits = raw.filter(\.isNumber)
+        let digits = Barcode.normalize(raw)?.canonical ?? raw.filter(\.isNumber)
         guard !lookingUp, digits.count >= 6 else { return }
-        lookupError = nil
+        lookupError = nil; failedCode = nil
         // Une fiche creee sur l'appareil passe avant la base.
         if let local = store.local(barcode: digits) { recordScan(local, via: via); open(local); return }
         lookingUp = true
@@ -296,7 +313,7 @@ struct YukoView: View {
             switch r {
             case .found(let p): Haptics.medium(); recordScan(p, via: via); open(p)
             case .notFound: Haptics.tap(); unknownCode = trace.normalized?.canonical ?? digits
-            case .unavailable(let m): Haptics.warning(); lookupError = m + "\n" + trace.summary
+            case .unavailable(let m): Haptics.warning(); lookupError = m + "\n" + trace.summary; failedCode = trace.normalized?.canonical
             }
         }
     }
@@ -310,8 +327,8 @@ struct YukoView: View {
         let token = UUID()
         searchToken = token
         results = []; page = 1; hasMore = false; searchError = nil
-        enricher.dropQueued()
-        guard q.trimmingCharacters(in: .whitespaces).count >= 2 else { searching = false; return }
+        enricher.dropQueued(); ProductCompleter.shared.dropQueued()
+        guard showsResults else { searching = false; return }
         searching = true
         Task {
             if !immediate { try? await Task.sleep(for: .milliseconds(400)) }
@@ -376,6 +393,8 @@ struct ProductRow: View {
         .padding(10)
         .raisedSurface(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(Rectangle())
+        // Sans note complete: la photo de la base est lue, sinon la note est estimee.
+        .task(id: product.isSummary) { ProductCompleter.shared.request(product) }
     }
 }
 
@@ -386,7 +405,8 @@ struct ScoreChip: View {
         VStack(spacing: 1) {
             Text(result.value.map(String.init) ?? "—").font(.system(size: 17, weight: .bold).monospacedDigit())
                 .foregroundStyle(result.value.map(scoreColor) ?? .secondary)
-            Text(result.value == nil ? (summary ? "ouvrir" : "non noté") : "/100").font(.system(size: 9)).foregroundStyle(.secondary)
+            Text(result.value == nil ? (summary ? "ouvrir" : "non noté") : result.estimated ? "estimée" : result.provisional ? "provisoire" : "/100")
+                .font(.system(size: 9)).foregroundStyle(.secondary)
         }
         .frame(width: 52)
     }
@@ -485,13 +505,17 @@ struct YukoDetailView: View {
     @Environment(\.modelContext) private var ctx
     @StateObject private var store = ProductStore.shared
     /// La fiche affichee: la base, completee par ce que l'utilisateur a ajoute.
-    private var product: CatalogProduct { store.enriched(refreshed ?? original) }
+    private var product: CatalogProduct { store.enriched(base) }
+    /// La fiche de la base, sans les complements de l'appareil.
+    private var base: CatalogProduct { refreshed ?? original }
     @State private var completing = false
+    @State private var completingNutrition = false
     /// Lecture de la photo d'etiquette de la base (aliments animaux sans composition).
     @State private var labelState: LabelState = .idle
     @State private var editingLabel = false
-    /// Fiche relue sur la base quand celle du cache n'a pas les liens des photos.
+    /// Fiche relue sur la base: trop vieille, sans note, ou sans les liens des photos.
     @State private var refreshed: CatalogProduct?
+    @State private var searchingWeb = false
     enum LabelState: Equatable { case idle, reading, failed(String) }
 
     init(product: CatalogProduct) { original = product }
@@ -517,16 +541,18 @@ struct YukoDetailView: View {
                 header
                 scoreCard
                 if product.isPetFood { petIdentityCard; petLabelCard }
-                if !product.isPetFood && product.source != .product { personalCard }
+                if let m = product.medicine { medicineCard(m) }
+                if !product.isPetFood && product.source != .product && !product.isMedicine { personalCard }
                 if product.isPetFood { petAnalysisCard }
-                else if !product.isCosmetic && product.source != .product { nutritionCard }
+                else if !product.isCosmetic && product.source != .product && !product.isMedicine { nutritionCard }
                 ingredientsCard
-                if original.ingredientsText == nil && original.source != .local && !original.isPetFood { completeCard }
+                if base.ingredientsText == nil && base.additivesKnown != true && base.source != .local && !base.isPetFood { completeCard }
+                if showsNutritionCompletion { completeNutritionCard }
                 if !score.flags.isEmpty { flagsCard }
-                if product.source != .local { alternativesCard }
+                if product.source != .local && !product.isMedicine { alternativesCard }
                 // Jamais la gamelle du chat dans TON journal alimentaire.
-                if !product.isCosmetic, !product.isPetFood, product.source != .product,
-                   product.nutriments.energyKcal != nil, !product.isSupplement { journalCard }
+                if !product.isCosmetic, !product.isPetFood, !product.isMedicine, product.source != .product,
+                   product.nutriments.energyKcal != nil, !product.isSupplement || ProductScore.isFoodLike(product) { journalCard }
                 provenance
             }
             .padding(Theme.pad)
@@ -542,7 +568,7 @@ struct YukoDetailView: View {
                     .accessibilityLabel("Comparer")
                     .disabled(candidates.isEmpty)
                 Button {
-                    do { try store.toggleFavorite(product); favoriteError = nil }
+                    do { try store.toggleFavorite(base); favoriteError = nil }
                     catch { favoriteError = error.localizedDescription }
                 } label: {
                     Image(systemName: store.isFavorite(product) ? "heart.fill" : "heart")
@@ -551,11 +577,17 @@ struct YukoDetailView: View {
             }
         }
         .sheet(isPresented: $comparing) { ComparePicker(current: product, candidates: candidates) }
-        .sheet(isPresented: $completing) { NavigationStack { IngredientPhotoSheet(product: original) } }
+        .sheet(isPresented: $completing) { NavigationStack { IngredientPhotoSheet(product: product) } }
+        .sheet(isPresented: $completingNutrition) { NavigationStack { NutritionPhotoSheet(product: withoutMyValues) } }
         .sheet(isPresented: $showGoals, onDismiss: { goals = ProductGoals.load() }) { NavigationStack { YukoGoalsEditor() } }
         .sheet(isPresented: $editingLabel) { NavigationStack { PetLabelEditor(product: refreshed ?? original, code: original.barcode) } }
         .task {
+            // La base des medicaments (2,7 Mo) se lit hors de l'ecran.
+            if original.isMedicine { await Task.detached { _ = MedicineIndex.shared }.value }
+            await refreshIfStale()
+            ProductCompleter.shared.request(base)
             await readLabelIfNeeded()
+            await searchTheWebIfNeeded()
             #if DEBUG
             // `-yukoEditLabel` : ouvre l'editeur d'etiquette (captures, le simulateur ne tape pas bien).
             if DebugLaunchFlags.has("-yukoEditLabel"), original.isPetFood { editingLabel = true }
@@ -566,9 +598,11 @@ struct YukoDetailView: View {
         .task(id: score.value) { if product.source != .local { alternatives = await ProductCatalog.alternatives(to: product) } }
     }
 
+    /// Un medicament ne se compare pas: la note ne dit pas lequel te convient.
     private var candidates: [CatalogProduct] {
-        (store.favorites + store.history).reduce(into: [CatalogProduct]()) { acc, p in
-            if p.id != product.id && !acc.contains(where: { $0.id == p.id }) { acc.append(p) }
+        guard !product.isMedicine else { return [] }
+        return (store.favorites + store.history).reduce(into: [CatalogProduct]()) { acc, p in
+            if p.id != product.id && !p.isMedicine && !acc.contains(where: { $0.id == p.id }) { acc.append(p) }
         }
     }
 
@@ -598,7 +632,10 @@ struct YukoDetailView: View {
                     Text("\(v)").font(.system(size: 52, weight: .bold).monospacedDigit()).foregroundStyle(scoreColor(v))
                     Text("/100").font(.title3).foregroundStyle(.secondary)
                     Spacer()
-                    Text(r.label ?? "").font(.headline).foregroundStyle(scoreColor(v))
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(r.label ?? "").font(.headline).foregroundStyle(scoreColor(v))
+                        if r.provisional { Text(r.estimated ? "Estimée" : "Provisoire").font(.caption).foregroundStyle(Theme.warning) }
+                    }
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(notScoredTitle(r)).font(.title3.bold())
@@ -606,11 +643,13 @@ struct YukoDetailView: View {
                     }
                 }
             }
+            if product.isMedicine { Label(ProductScore.medicineWarning, systemImage: "info.circle").font(.subheadline) }
             Text("Méthode « \(r.method) » · \(ProductScore.version)").font(.caption2).foregroundStyle(.secondary)
             if let c = r.confidence {
                 Label("Confiance \(c.level.rawValue) : \(c.reason)", systemImage: c.level == .high ? "checkmark.seal" : c.level == .medium ? "seal" : "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(c.level == .low ? Theme.warning : .secondary)
             }
+            if searchingWeb { HStack { ProgressView(); Text("Recherche de la composition sur le web…").font(.caption).foregroundStyle(.secondary) } }
             ForEach(r.components) { c in componentRow(c) }
             if !r.missing.isEmpty {
                 Label("Manque dans la base : " + r.missing.joined(separator: ", "), systemImage: "questionmark.circle")
@@ -750,6 +789,23 @@ struct YukoDetailView: View {
         }
     }
 
+    /// Fiche ouverte depuis l'historique, un scan ou un favori: elle datait du jour ou
+    /// elle avait ete lue, pour toujours. Relue apres une semaine, ou apres un jour si
+    /// elle n'a pas de note complete. En panne: l'ancienne reste, avec sa date.
+    private func refreshIfStale() async {
+        guard original.source != .local, refreshed == nil else { return }
+        let r = ProductScore.evaluate(original)
+        let limit = r.value == nil || r.provisional ? ProductStore.refreshAge : 7 * ProductStore.refreshAge
+        // Fiche abregee gardee hors ligne: relue tout de suite.
+        guard original.isSummary == true || original.additivesKnown != nil || Date().timeIntervalSince(original.fetchedAt) > limit, await CatalogBudget.shared.take() else { return }
+        guard case .found(let fresh) = await ProductCatalog.complete(original).0 else { return }
+        // Fiche videe entre temps dans la base: l'ancienne, notee, reste affichee.
+        guard r.value == nil || ProductScore.evaluate(fresh).value != nil else { return }
+        refreshed = fresh
+        ProductCache.put(fresh)
+        do { try store.replaceSaved(fresh) } catch { favoriteError = error.localizedDescription }
+    }
+
     /// Fiche animale sans composition ou sans valeurs : on lit les photos d'etiquette
     /// CHOISIES par la base, sur l'appareil. Rien n'est envoye nulle part.
     private func readLabelIfNeeded(force: Bool = false) async {
@@ -770,6 +826,18 @@ struct YukoDetailView: View {
         case .failure(let e):
             labelState = e == .noPhoto ? .idle : .failed(e.localizedDescription)
         }
+    }
+
+    /// Fiche ouverte sans vraie note: le serveur cherche la composition sur le web.
+    private func searchTheWebIfNeeded() async {
+        guard base.source != .local, base.source != .medicine, !base.isPetFood, !searchingWeb, store.autoLabel(for: base.barcode)?.isEmpty ?? true else { return }
+        // La base, la photo de l'etiquette et le meme produit sous un autre code passent d'abord.
+        for _ in 0..<40 where !ProductCompleter.shared.idle { try? await Task.sleep(for: .milliseconds(500)) }
+        let r = ProductScore.evaluate(product)
+        guard !Task.isCancelled, r.value == nil || r.estimated, r.method != "Objet", r.method != "Tabac" else { return }
+        searchingWeb = true; defer { searchingWeb = false }
+        guard case .found(let reply) = await ProductServer.find(base.barcode), !reply.isObject, let label = ProductServer.label(for: store.enrichedByUser(base), from: reply) else { return }
+        store.saveAutoLabel(label)
     }
 
     // Preferences et objectifs: A PART de la note (brief: preference != qualite).
@@ -889,8 +957,8 @@ struct YukoDetailView: View {
 
     private var ingredientsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(product.isPetFood ? "Composition" : "Ingrédients").font(.headline)
-            Text(product.ingredientsText ?? "Non renseignés dans la base.")
+            Text(product.isPetFood ? "Composition" : product.isMedicine ? "Excipients" : "Ingrédients").font(.headline)
+            Text(product.ingredientsText ?? (product.additivesKnown == true ? "Liste complète avec le réseau. Les additifs, eux, sont déjà dans la note." : "Non renseignés dans la base."))
                 .font(.subheadline).foregroundStyle(product.ingredientsText == nil ? .secondary : .primary)
                 .textSelection(.enabled)
             if product.isPetFood, let add = product.petFacts?.additivesText {
@@ -912,7 +980,7 @@ struct YukoDetailView: View {
 
     private var flagsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(product.isCosmetic ? "Ingrédients à surveiller" : "Additifs à surveiller").font(.headline)
+            Text(product.isMedicine ? "Excipients à surveiller" : product.isCosmetic ? "Ingrédients à surveiller" : score.method == "Compléments" ? "À surveiller" : "Additifs à surveiller").font(.headline)
             ForEach(score.flags) { f in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
@@ -924,7 +992,7 @@ struct YukoDetailView: View {
                     Text(f.reason).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Text("Classement LifeOS d'après des avis publics (EFSA, CIRC, règlements UE). « À surveiller » ne veut pas dire dangereux à toute dose.")
+            Text("Classement LifeOS d'après des avis publics (EFSA, CIRC, règlements UE\(product.isMedicine ? ", liste EMA des excipients à effet notoire" : "")). « À surveiller » ne veut pas dire dangereux à toute dose.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
         .padding(16).raisedSurface(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
@@ -965,6 +1033,18 @@ struct YukoDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Ce que contient le medicament, sans le noter.
+    private func medicineCard(_ m: MedicineFacts) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(m.actives.count > 1 ? "Principes actifs (non notés)" : "Principe actif (non noté)").font(.headline)
+            Text(m.actives.isEmpty ? "Non renseigné dans la base." : m.actives.joined(separator: "\n")).font(.subheadline)
+            Text("\(m.form.prefix(1).uppercased() + m.form.dropFirst()) · voie \(m.routes.joined(separator: ", "))").font(.caption).foregroundStyle(.secondary)
+            if let url = m.pageURL { Link(destination: url) { Label("Notice officielle", systemImage: "doc.text") }.font(.subheadline) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16).raisedSurface(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+    }
+
     private var journalCard: some View {
         let kcal = product.nutriments.energyKcal ?? 0
         let f = grams / 100
@@ -996,11 +1076,11 @@ struct YukoDetailView: View {
     /// banc d'essai du 29 sept): on propose de la photographier plutot que de
     /// laisser la fiche sans note.
     private var completeCard: some View {
-        let added = store.enrichments.first { $0.barcode == original.barcode }
+        let added = store.enrichments.first { $0.barcode == original.barcode }?.ingredientsText
         return VStack(alignment: .leading, spacing: 8) {
             Text(added == nil ? "Liste d'ingrédients manquante" : "Liste d'ingrédients ajoutée par toi").font(.headline)
             Text(added == nil
-                 ? "La base n'a pas la liste de ce produit, donc pas de note. Photographie la liste au dos : LifeOS la lit, tu vérifies, et la fiche est notée sur ton appareil."
+                 ? "La base n'a pas la liste de ce produit, donc \(score.estimated ? "la note est estimée" : score.provisional ? "la note est provisoire" : "pas de note"). Photographie \(product.isMedicine ? "« les autres composants » sur la notice" : "la liste au dos") : LifeOS la lit, tu vérifies, et la fiche est notée sur ton appareil."
                  : "Elle sert à la note sur cet appareil. Elle n'est envoyée à aucune base.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack {
@@ -1009,6 +1089,45 @@ struct YukoDetailView: View {
                 }.buttonStyle(LifeOSGlassButtonStyle(prominent: added == nil))
                 if added != nil {
                     Button(role: .destructive) { try? store.removeEnrichment(barcode: original.barcode) } label: { Text("Retirer") }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16).raisedSurface(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+    }
+
+    /// Valeurs qui manquent pour noter un aliment (jamais pour un cosmetique ou un animal).
+    private var showsNutritionCompletion: Bool {
+        guard base.source == .food, !base.isCosmetic, !base.isMedicine else { return false }
+        if store.enrichments.contains(where: { $0.barcode == original.barcode && $0.nutriments != nil }) { return true }
+        return ProductScore.evaluate(base).missing.contains { $0 != "liste des ingrédients" }
+    }
+
+    /// La fiche affichee, avec les valeurs de la base seule: une correction se voit dans la note.
+    private var withoutMyValues: CatalogProduct {
+        var p = product
+        p.nutriments = base.nutriments
+        return p
+    }
+
+    private var completeNutritionCard: some View {
+        let added = store.enrichments.first { $0.barcode == original.barcode }?.nutriments
+        let missing = ProductScore.evaluate(base).missing.filter { $0 != "liste des ingrédients" }
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(added == nil ? "Valeurs nutritionnelles manquantes" : "Valeurs ajoutées par toi").font(.headline)
+            Text(added == nil
+                 ? "La base ne donne pas : \(missing.joined(separator: ", ")). Photographie le tableau nutritionnel : LifeOS le lit, tu vérifies, et la fiche est notée sur ton appareil."
+                 : "Elles remplissent seulement ce qui manque dans la base, sur cet appareil. Elles ne sont envoyées nulle part.")
+                .font(.callout).foregroundStyle(.secondary)
+            HStack {
+                Button { completingNutrition = true } label: {
+                    Label(added == nil ? "Photographier le tableau" : "Corriger", systemImage: "text.viewfinder")
+                }.buttonStyle(LifeOSGlassButtonStyle(prominent: added == nil))
+                if added != nil {
+                    Button(role: .destructive) {
+                        do { try store.removeNutritionEnrichment(barcode: original.barcode); favoriteError = nil }
+                        catch { favoriteError = error.localizedDescription }
+                    } label: { Text("Retirer") }
                 }
             }
         }
@@ -1029,11 +1148,13 @@ struct YukoDetailView: View {
     }
 
     private var sourceText: String {
+        if let origin = product.origin { return "Données : \(origin), code \(product.barcode)." }
         switch product.source {
         case .food: return "Données et photo : Open Food Facts (licence ODbL), code \(product.barcode)."
         case .beauty: return "Données et photo : Open Beauty Facts (licence ODbL), code \(product.barcode)."
         case .pet: return "Données et photo : Open Pet Food Facts (licence ODbL), code \(product.barcode)."
         case .product: return "Données et photo : Open Products Facts (licence ODbL), code \(product.barcode)."
+        case .medicine: return "Données : \(product.medicine?.database ?? "base officielle des médicaments"), code \(product.barcode)."
         case .local: return "Fiche créée sur cet appareil, code \(product.barcode)."
         }
     }
@@ -1118,234 +1239,6 @@ struct CompareView: View {
     }
 }
 
-// MARK: - Produit inconnu : photo d'etiquette, OCR, correction, provenance
-
-struct UnknownProductView: View {
-    let barcode: String
-    var trace: String = ""
-    var onSaved: (CatalogProduct) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    /// Ce que la photo doit lire: la liste d'ingredients ou le tableau nutritionnel.
-    enum Target: String, Identifiable { case ingredients, nutrition; var id: String { rawValue } }
-
-    @State private var pickerItem: PhotosPickerItem?
-    @State private var pickerTarget: Target = .ingredients
-    @State private var cameraTarget: Target?
-    @State private var reading: Target?
-    @State private var ocrText = ""
-    @State private var nutritionRead = ""
-    @State private var filledFromPhoto: Set<String> = []
-    @State private var name = ""
-    @State private var brand = ""
-    @State private var isCosmetic = false
-    @State private var kcal = ""; @State private var sugars = ""; @State private var sat = ""
-    @State private var salt = ""; @State private var protein = ""; @State private var fiber = ""
-    @State private var error: String?
-    @State private var confirming: CatalogProduct?
-
-    private var cameraAvailable: Bool {
-        #if targetEnvironment(macCatalyst)
-        return false
-        #else
-        return UIImagePickerController.isSourceTypeAvailable(.camera)
-        #endif
-    }
-
-    var body: some View {
-        Form {
-            Section {
-                Text("Le code \(barcode) n'est ni dans Open Food Facts ni dans Open Beauty Facts. Tu peux créer une fiche sur cet appareil. Elle reste marquée « non vérifiée » et n'est envoyée nulle part.")
-                    .font(.callout)
-                if !trace.isEmpty {
-                    Text("Recherche faite : " + trace).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            Section("Produit") {
-                TextField("Nom (obligatoire)", text: $name)
-                TextField("Marque", text: $brand)
-                Toggle("C'est un cosmétique", isOn: $isCosmetic)
-            }
-            Section {
-                photoButtons(.ingredients, label: "la liste d'ingrédients")
-                if !ocrText.isEmpty {
-                    Text("Texte lu (corrige-le si besoin) :").font(.caption).foregroundStyle(.secondary)
-                    TextEditor(text: $ocrText).frame(minHeight: 100)
-                }
-            } header: { Text("Ingrédients") }
-            if !isCosmetic {
-                Section {
-                    photoButtons(.nutrition, label: "le tableau nutritionnel")
-                    if !nutritionRead.isEmpty {
-                        Text(nutritionRead).font(.caption).foregroundStyle(filledFromPhoto.isEmpty ? Theme.warning : .secondary)
-                    }
-                    field("Énergie (kcal)", $kcal, "kcal"); field("Sucres (g)", $sugars, "sugars"); field("Graisses saturées (g)", $sat, "sat")
-                    field("Sel (g)", $salt, "salt"); field("Protéines (g)", $protein, "protein"); field("Fibres (g)", $fiber, "fiber")
-                } header: { Text("Valeurs pour 100 g (vide = inconnu)") }
-            }
-            if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning) } }
-        }
-        .navigationTitle("Produit inconnu").navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) { Button("Vérifier") { review() }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty) }
-        }
-        .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
-            let target = pickerTarget
-            Task {
-                defer { pickerItem = nil }
-                guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) else {
-                    error = "Photo illisible."; return
-                }
-                await read(img, for: target)
-            }
-        }
-        #if !targetEnvironment(macCatalyst)
-        .fullScreenCover(item: $cameraTarget) { target in
-            CameraPicker { img in
-                cameraTarget = nil
-                if let img { Task { await read(img, for: target) } }
-            }
-            .ignoresSafeArea()
-        }
-        #endif
-        .sheet(item: $confirming) { p in
-            NavigationStack { UnknownProductConfirm(product: p, onConfirm: { commit(p) }) }
-        }
-    }
-
-    @ViewBuilder private func photoButtons(_ target: Target, label: String) -> some View {
-        if reading == target {
-            HStack { ProgressView(); Text("Lecture du texte…").foregroundStyle(.secondary) }
-        } else {
-            if cameraAvailable {
-                Button { cameraTarget = target } label: { Label("Photographier \(label)", systemImage: "camera") }
-            }
-            PhotosPicker(selection: Binding(get: { pickerItem }, set: { pickerTarget = target; pickerItem = $0 }), matching: .images) {
-                Label("Choisir une photo de \(label)", systemImage: "photo.on.rectangle")
-            }
-        }
-    }
-
-    private func read(_ img: UIImage, for target: Target) async {
-        reading = target
-        defer { reading = nil }
-        let text = await DocOCR.recognize(img)
-        guard !text.isEmpty else { error = "Aucun texte lu sur cette photo. Essaie une photo plus nette, bien à plat."; return }
-        error = nil
-        switch target {
-        case .ingredients: ocrText = text
-        case .nutrition: applyNutrition(text)
-        }
-    }
-
-    /// Ne remplace JAMAIS un champ deja tape a la main; dit ce qui a ete lu.
-    private func applyNutrition(_ text: String) {
-        let v = NutritionLabelParser.parse(text)
-        var filled: [String] = []
-        func put(_ value: Double?, _ binding: Binding<String>, _ key: String, _ label: String) {
-            guard let value, binding.wrappedValue.isEmpty else { return }
-            binding.wrappedValue = frNumber(value); filledFromPhoto.insert(key); filled.append(label)
-        }
-        put(v.kcal, $kcal, "kcal", "énergie"); put(v.sugars, $sugars, "sugars", "sucres")
-        put(v.saturatedFat, $sat, "sat", "graisses saturées"); put(v.salt, $salt, "salt", "sel")
-        put(v.proteins, $protein, "protein", "protéines"); put(v.fiber, $fiber, "fiber", "fibres")
-        nutritionRead = filled.isEmpty
-            ? "Aucune valeur reconnue sur la photo. Tape-les à la main."
-            : "Lu sur la photo : \(filled.joined(separator: ", ")). Vérifie chaque valeur (colonne « pour 100 g »)."
-    }
-
-    private func field(_ title: String, _ text: Binding<String>, _ key: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(title)
-                if filledFromPhoto.contains(key) { Image(systemName: "text.viewfinder").font(.caption).foregroundStyle(.secondary).accessibilityLabel("lu sur la photo") }
-                Spacer()
-                TextField("—", text: text).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 90)
-            }
-            if !text.wrappedValue.isEmpty, let m = AmountInput.parse(text.wrappedValue, rules: .optional).message {
-                Text(m).font(.caption).foregroundStyle(Theme.warning)
-            }
-        }
-    }
-
-    /// Construit la fiche et ouvre l'ecran de confirmation; rien n'est ecrit avant.
-    private func review() {
-        let values = [kcal, sugars, sat, salt, protein, fiber].map { AmountInput.parse($0, rules: .optional) }
-        if let bad = values.compactMap(\.message).first { error = bad; return }
-        var p = CatalogProduct(barcode: barcode, source: .local, name: name.trimmingCharacters(in: .whitespaces))
-        if isCosmetic { p.categories = [CatalogProduct.localCosmeticTag] }
-        p.brand = brand.isEmpty ? nil : brand
-        p.ingredientsText = ocrText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : ocrText
-        if !isCosmetic {
-            p.nutriments = .init(energyKcal: values[0].value, proteins: values[4].value, sugars: values[1].value,
-                                 saturatedFat: values[2].value, fiber: values[5].value, salt: values[3].value)
-        }
-        var origin: [String] = []
-        if p.ingredientsText != nil { origin.append("ingrédients lus sur une photo") }
-        if !filledFromPhoto.isEmpty { origin.append("valeurs lues sur une photo puis vérifiées") }
-        p.localNote = "Fiche créée par toi le \(Date().formatted(date: .abbreviated, time: .omitted))"
-            + (origin.isEmpty ? "." : ", " + origin.joined(separator: ", ") + ".") + " Non vérifiée."
-        error = nil
-        confirming = p
-    }
-
-    /// Ecrit la fiche. Le formulaire ne se ferme qu'une fois l'ecriture reussie.
-    private func commit(_ p: CatalogProduct) {
-        do { try ProductStore.shared.saveLocal(p) } catch {
-            confirming = nil
-            self.error = error.localizedDescription; return
-        }
-        confirming = nil
-        onSaved(p)
-    }
-}
-
-/// Recapitulatif avant enregistrement: ce qui sera garde, la note que la fiche
-/// obtiendra, et ce qui manque.
-struct UnknownProductConfirm: View {
-    let product: CatalogProduct
-    var onConfirm: () -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        let r = ProductScore.evaluate(product)
-        Form {
-            Section("Produit") {
-                LabeledContent("Nom", value: product.name)
-                if let b = product.brand { LabeledContent("Marque", value: b) }
-                LabeledContent("Code-barres", value: product.barcode)
-                LabeledContent("Type", value: product.isCosmetic ? "Cosmétique" : "Aliment")
-            }
-            if !product.isCosmetic {
-                Section("Valeurs pour 100 g") {
-                    row("Énergie", product.nutriments.energyKcal, "kcal"); row("Sucres", product.nutriments.sugars, "g")
-                    row("Graisses saturées", product.nutriments.saturatedFat, "g"); row("Sel", product.nutriments.salt, "g")
-                    row("Protéines", product.nutriments.proteins, "g"); row("Fibres", product.nutriments.fiber, "g")
-                }
-            }
-            Section("Ingrédients") {
-                Text(product.ingredientsText ?? "Non renseignés").font(.callout).foregroundStyle(product.ingredientsText == nil ? .secondary : .primary)
-            }
-            Section("Note obtenue") {
-                if let v = r.value { Text("\(v)/100 · \(r.method)").font(.headline) }
-                else { Text("Pas de note : " + (r.missing.isEmpty ? "données insuffisantes" : "manque " + r.missing.joined(separator: ", "))).foregroundStyle(.secondary) }
-                Text("La fiche reste marquée « non vérifiée » et n'est envoyée à aucune base.").font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .navigationTitle("Vérifier la fiche").navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Modifier") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) { Button("Enregistrer") { onConfirm() } }
-        }
-    }
-
-    private func row(_ name: String, _ v: Double?, _ unit: String) -> some View {
-        LabeledContent(name, value: v.map { "\(frNumber($0)) \(unit)" } ?? "inconnu")
-    }
-}
-
 // MARK: - Completer une fiche de la base
 
 struct IngredientPhotoSheet: View {
@@ -1373,9 +1266,9 @@ struct IngredientPhotoSheet: View {
             if !text.isEmpty {
                 Section("Texte lu (vérifie-le)") { TextEditor(text: $text).frame(minHeight: 140) }
                 Section("Note obtenue") {
-                    let preview: CatalogProduct = { var p = product; p.ingredientsText = text; return p }()
+                    let preview: CatalogProduct = { var p = product; p.ingredientsText = nil; p.additives = []; p.setPhotographedIngredients(text); return p }()
                     let r = ProductScore.evaluate(preview)
-                    if let v = r.value { Text("\(v)/100 · \(r.method)").font(.headline) }
+                    if let v = r.value { Text("\(v)/100 · \(r.method)\(r.provisional ? " · provisoire" : "")").font(.headline) }
                     else { Text(r.missing.isEmpty ? "Pas encore de note." : "Pas de note : manque " + r.missing.joined(separator: ", ")).foregroundStyle(.secondary) }
                 }
             }
@@ -1408,8 +1301,109 @@ struct IngredientPhotoSheet: View {
 
     private func read(_ img: UIImage) async {
         reading = true; defer { reading = false }
-        let t = await DocOCR.recognize(img)
-        if t.isEmpty { error = "Aucun texte lu. Essaie une photo plus nette, bien à plat." } else { error = nil; text = t }
+        let r = await PackagePhotos.read([img], barcode: product.barcode)
+        if let list = r.reading.ingredients ?? (r.text.isEmpty ? nil : r.text) { error = nil; text = list }
+        else { error = "Aucun texte lu. Essaie une photo plus nette, bien à plat." }
+    }
+}
+
+/// Tableau nutritionnel d'une fiche de la base: photo ou saisie, relu avant d'etre garde.
+struct NutritionPhotoSheet: View {
+    let product: CatalogProduct
+    @Environment(\.dismiss) private var dismiss
+    @State private var pickerItem: PhotosPickerItem?
+    @State private var showCamera = false
+    @State private var reading = false
+    @State private var draft = NutritionDraft()
+    @State private var loaded = false
+    @State private var error: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Text("Photographie le tableau nutritionnel de « \(product.name) », bien à plat et net. Vérifie ensuite chaque valeur (colonne « pour 100 g »).")
+                    .font(.callout)
+                #if !targetEnvironment(macCatalyst)
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button { showCamera = true } label: { Label("Photographier", systemImage: "camera") }
+                }
+                #endif
+                PhotosPicker(selection: $pickerItem, matching: .images) { Label("Choisir une photo", systemImage: "photo.on.rectangle") }
+                if reading { HStack { ProgressView(); Text("Lecture du texte…").foregroundStyle(.secondary) } }
+            }
+            Section { NutritionDraftFields(draft: $draft) } header: { Text("Valeurs pour 100 g (vide = inconnu)") } footer: {
+                Text("Une valeur déjà donnée par la base n'est pas remplacée.")
+            }
+            Section("Note obtenue") {
+                let r = ProductScore.evaluate(preview)
+                if let v = r.value { Text("\(v)/100 · \(r.method)\(r.provisional ? " · provisoire" : "")").font(.headline) }
+                else { Text(r.missing.isEmpty ? "Pas encore de note." : "Pas de note : manque " + r.missing.joined(separator: ", ")).foregroundStyle(.secondary) }
+            }
+            if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning) } }
+        }
+        .navigationTitle("Valeurs nutritionnelles").navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) { Button("Enregistrer") { save() }.disabled(draft.isEmpty) }
+        }
+        .onAppear {
+            guard !loaded else { return }
+            loaded = true
+            if let n = ProductStore.shared.enrichments.first(where: { $0.barcode == product.barcode })?.nutriments { draft = NutritionDraft(n) }
+        }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task {
+                defer { pickerItem = nil }
+                guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) else { error = "Photo illisible."; return }
+                await read(img)
+            }
+        }
+        #if !targetEnvironment(macCatalyst)
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker { img in showCamera = false; if let img { Task { await read(img) } } }.ignoresSafeArea()
+        }
+        #endif
+    }
+
+    private var preview: CatalogProduct {
+        var p = product
+        p.nutriments = p.nutriments.filled(with: draft.nutriments)
+        return p
+    }
+
+    private func read(_ img: UIImage) async {
+        reading = true; defer { reading = false }
+        let r = await PackagePhotos.read([img], barcode: product.barcode)
+        if r.text.isEmpty { error = "Aucun texte lu. Essaie une photo plus nette, bien à plat." } else { error = nil; draft.apply(r.reading.nutriments ?? .init()) }
+    }
+
+    private func save() {
+        if let bad = draft.problem { error = bad; return }
+        do { try ProductStore.shared.enrich(barcode: product.barcode, nutriments: draft.nutriments); dismiss() }
+        catch { self.error = error.localizedDescription }
+    }
+}
+
+/// Les six champs du tableau nutritionnel, avec ce qui vient de la photo.
+struct NutritionDraftFields: View {
+    @Binding var draft: NutritionDraft
+    var body: some View {
+        if !draft.readMessage.isEmpty {
+            Text(draft.readMessage).font(.caption).foregroundStyle(draft.fromPhoto.isEmpty ? Theme.warning : .secondary)
+        }
+        ForEach(NutritionDraft.Field.allCases) { f in
+            let text = Binding(get: { draft.values[f] ?? "" }, set: { draft.values[f] = $0 })
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(f.title)
+                    if draft.fromPhoto.contains(f) { Image(systemName: "text.viewfinder").font(.caption).foregroundStyle(.secondary).accessibilityLabel("lu sur la photo") }
+                    Spacer()
+                    TextField("—", text: text).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 90)
+                }
+                if let m = draft.problem(f) { Text(m).font(.caption).foregroundStyle(Theme.warning) }
+            }
+        }
     }
 }
 
@@ -1474,7 +1468,7 @@ struct PetLabelEditor: View {
             }
             Section("Note obtenue") {
                 let r = ProductScore.evaluate(preview)
-                if let v = r.value { Text("\(v)/100 · \(r.method)").font(.headline) }
+                if let v = r.value { Text("\(v)/100 · \(r.method)\(r.provisional ? " · provisoire" : "")").font(.headline) }
                 else { Text(r.missing.isEmpty ? "Pas encore de note." : "Pas de note : manque " + r.missing.joined(separator: ", ")).foregroundStyle(.secondary) }
             }
             if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning) } }
@@ -1604,16 +1598,24 @@ struct YukoMethodSheet: View {
                     Text("Un additif à risque élevé plafonne la note à 49/100, comme chez Yuka. Chaque additif à risque élevé retire 15 points, chaque additif à risque modéré 6.")
                     Text("Eau : pas de nutriment à pénaliser, notée sur la nutrition et les additifs déclarés.")
                     Text("Cosmétiques : 100 moins des pénalités pour chaque ingrédient de la \(ProductScore.watchListVersion) trouvé (élevé -30, modéré -10, sensibilité -3). Seuls ces \(ProductScore.watchListCount) ingrédients sont évalués un par un ; les autres sont seulement reconnus. Sources : \(ProductScore.watchListSources)")
-                    Text("Reconnaître un ingrédient n'est pas l'évaluer. Une note n'est donnée que si au moins 80 % des ingrédients sont reconnus, et elle s'accompagne d'un niveau de confiance. Concentrations et usage (rincé ou laissé sur la peau) ne sont pas connus : la note ne les prend pas en compte.")
+                    Text("Reconnaître un ingrédient n'est pas l'évaluer. La note est provisoire sous 80 % d'ingrédients reconnus, et elle s'accompagne d'un niveau de confiance. Concentrations et usage (rincé ou laissé sur la peau) ne sont pas connus : la note ne les prend pas en compte.")
                     Text("Ingrédients reconnus grâce à la liste officielle des noms INCI de la Commission européenne (base CosIng, licence CC BY 4.0). Elle dit qu'un nom existe, pas qu'il est sans risque : CosIng n'a qu'une valeur informative.")
-                    Text("Compléments (whey, vitamines) : pas de note sur 100, la grille des aliments ne s'applique pas.")
+                    Text("Compléments (vitamines, minéraux, gélules) : additifs sur 60, dose par portion sur 30 (comparée à l'apport maximal de l'EFSA pour un adulte), sucres sur 10. Une dose au-dessus de la limite plafonne à 49. La note juge la composition, pas l'efficacité, et ne remplace pas l'avis d'un médecin.")
+                    Text("Protéines en poudre : protéines sur 50, sucres sur 20, additifs sur 30. Une barre ou un yaourt protéiné est noté comme un aliment.")
+                    Text("Médicaments (France, Espagne, États-Unis) : les excipients seulement. Additifs à surveiller sur 60 (élevé −20, modéré −8), excipients à effet notoire sur 30 (−5 chacun, liste européenne), sodium par prise sur 10. Le principe actif, l'efficacité et la dose ne sont pas notés. Sans liste officielle : note estimée, d'après des médicaments de même substance et de même forme.")
+                    Text("Produits ménagers : mêmes ingrédients surveillés que les cosmétiques, quand la composition est connue.")
                     Text("Animaux (chats et chiens, méthode Animaux 1.0) : composition sur 45 (viande nommée en premier, part de viande déclarée, céréales en tête, « sous-produits »), protéines sur matière sèche sur 25 (minimum FEDIAF : chat 25 %, chien 18 %), additifs et ingrédients à éviter sur 30 (sucre ajouté −15). Un ingrédient toxique pour l'espèce plafonne à 49. Pas un avis vétérinaire.")
-                    Text("S'il manque un nutriment de base ou la liste des ingrédients : « non évalué », jamais un faux 0 ou 100.")
+                    Text("Alcool : 25 moins le degré, donc jamais une bonne note (bière 5 % : 20, vin 12 % : 13, whisky : 0). L'OMS dit qu'aucune dose n'est sans risque.")
+                    Text("À l'étranger : LifeOS lit aussi les étiquettes en japonais, chinois, coréen, thaï, arabe, russe et autres langues. Les valeurs par portion (États-Unis, Japon) sont ramenées à 100 g, et le sodium est converti en sel.")
+                    Text("Texte absent mais photo de l'étiquette dans la base : LifeOS la lit sur ton appareil et le dit.")
+                    Text("Données absentes d'Open Food Facts : LifeOS cherche le même code dans barcode.tn3w.dev (138 millions de codes, licence ODbL), puis le même produit sous un autre code, par exemple dans une autre taille, puis sur le web. Pour le web, seul le code-barres part vers le serveur de LifeOS, qui vérifie chaque valeur sur la page trouvée. L'écran dit toujours d'où viennent les données.")
+                    Text("Fiche trop vide : note estimée, la médiane d'au moins 3 produits semblables bien renseignés, la table officielle Ciqual pour un aliment brut, au moins 5 produits proches du même fabricant, ou en dernier la médiane de tous les aliments. Elle dit à quoi ressemble ce type de produit, pas ce produit précis. Si rien ne ressemble au produit : photographie l'emballage.")
+                    Text("S'il manque seulement la liste des ingrédients d'un aliment : note provisoire. Les additifs sont inconnus, donc comptés 15 sur 30, et la note peut baisser quand la liste arrive.")
                     Text("Ce n'est pas le score Yuka : même répartition pour les aliments, mais calcul et données différents.")
                 }
                 Section("Couverture réelle") {
-                    Text("Open Food Facts est très complet pour la France et l'Europe de l'Ouest, plus mince en Amérique du Nord et ailleurs. Open Beauty Facts (cosmétiques) est bien plus petit. Beaucoup de fiches sont incomplètes.")
-                    Text("Un produit absent peut être créé sur ton appareil : il reste marqué « non vérifié » et n'est pas envoyé à la base.")
+                    Text("Open Food Facts est très complet pour la France et l'Europe de l'Ouest, plus mince en Amérique du Nord et ailleurs. Tous les cosmétiques connus d'Open Beauty Facts sont dans l'app et marchent sans réseau. Les aliments les plus scannés du monde aussi. Beaucoup de fiches sont incomplètes.")
+                    Text("Produit absent : photographie l'emballage, Apple Intelligence (ou le modèle de ton coach) lit le nom, les ingrédients et les valeurs, et Yuko donne une note. Un nombre qui n'est pas écrit sur la photo n'est jamais gardé. La fiche reste marqué « non vérifié » et n'est pas envoyé à la base.")
                 }
                 Section("Prix") {
                     Text("Aucune source de prix vérifiée n'est branchée. LifeOS n'affiche donc aucun prix plutôt que d'en inventer.")

@@ -1,0 +1,31 @@
+# Serveur de recherche de produits de Yuko. Deploiement: voir README.md (compte Cloudflare 2).
+name = "lifeos-products"
+main = "worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+[vars]
+DAILY_SEARCHES = "60"   # credits Serper par jour, pour tout le monde (1 ou 2 par produit nouveau)
+IP_DAILY = "30"         # produits nouveaux par personne et par jour
+MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "PRODUCTS"
+class_name = "Products"
+
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "Budget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Products", "Budget"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

@@ -9,13 +9,19 @@ import UIKit
 
 enum DocOCR {
     static func recognize(_ image: UIImage) async -> String {
-        guard let cg = image.cgImage else { return "" }
+        await observations(image).map(\.text).joined(separator: "\n")
+    }
+
+    /// Pour un TABLEAU: une ligne de texte par ligne du tableau (voir `LabelOCR.rows`).
+    static func recognizeRows(_ image: UIImage) async -> String { LabelOCR.rows(await observations(image)) }
+
+    private static func observations(_ image: UIImage) async -> [(text: String, box: CGRect)] {
+        guard let cg = image.cgImage else { return [] }
         return await withCheckedContinuation { cont in
             let request = VNRecognizeTextRequest { req, _ in
-                let text = (req.results as? [VNRecognizedTextObservation] ?? [])
-                    .compactMap { $0.topCandidates(1).first?.string }
-                    .joined(separator: "\n")
-                cont.resume(returning: text)
+                cont.resume(returning: (req.results as? [VNRecognizedTextObservation] ?? []).compactMap { o in
+                    o.topCandidates(1).first.map { ($0.string, o.boundingBox) }
+                })
             }
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = true

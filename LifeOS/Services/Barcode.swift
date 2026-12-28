@@ -24,6 +24,9 @@ enum Barcode {
     }
 
     static func normalize(_ raw: String) -> Normalized? {
+        // Boites de medicaments: le carre DataMatrix porte "01" + le code sur 14 chiffres,
+        // puis la date et le lot.
+        if let m = raw.firstMatch(of: #/^(?:\][A-Za-z][0-9]|\x{1D})?01([0-9]{14})(?=.)/#), checksumOK(String(m.1)) { return normalize(String(m.1)) }
         // `isNumber` accepte aussi les chiffres arabes ou devanagari: seuls 0-9 comptent.
         let digits = String(raw.filter { $0.isASCII && $0.isNumber })
         guard (6...14).contains(digits.count) else { return nil }
@@ -48,9 +51,37 @@ enum Barcode {
             let short = String(canonical.suffix(8))
             if checksumOK(short) { cands.append(short) }
         }
+        // UPC-E: 8 chiffres qui ne sont pas un EAN-8, a deplier en UPC-A.
+        if digits.count == 8, !checksumOK(digits), let long = upcA(fromE: digits) { cands.append("0" + long); cands.append(long) }
         var seen = Set<String>()
         return Normalized(raw: raw, digits: digits, canonical: canonical,
                           candidates: cands.filter { seen.insert($0).inserted }, checksumValid: checksum, kind: kind)
+    }
+
+    /// Ce que la camera a lu est-il un code de PRODUIT? Beaucoup d'emballages portent aussi un
+    /// QR code vers un site: ses chiffres donnaient un faux code, donc "produit inconnu".
+    static func productCode(_ raw: String) -> String? {
+        // Lien GS1: https://id.gs1.org/01/03017620422003/...
+        if let m = raw.firstMatch(of: #/\/01\/([0-9]{14}|[0-9]{13}|[0-9]{12}|[0-9]{8})(?![0-9])/#), checksumOK(String(m.1)) { return normalize(String(m.1))?.canonical }
+        if let m = raw.firstMatch(of: #/^(?:\][A-Za-z][0-9]|\x{1D})?01([0-9]{14})(?=.)/#), checksumOK(String(m.1)) { return normalize(String(m.1))?.canonical }
+        let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard t.allSatisfy({ $0.isASCII && $0.isNumber }), [8, 12, 13, 14].contains(t.count) else { return nil }
+        guard checksumOK(t) || (t.count == 8 && upcA(fromE: t) != nil) else { return nil }
+        return t
+    }
+
+    static func upcA(fromE e: String) -> String? {
+        let d = Array(e)
+        guard d.count == 8, d[0] == "0" || d[0] == "1" else { return nil }
+        let m = Array(d[1...6])
+        let body: String = switch m[5] {
+        case "0", "1", "2": String([m[0], m[1], m[5]]) + "0000" + String([m[2], m[3], m[4]])
+        case "3": String([m[0], m[1], m[2]]) + "00000" + String([m[3], m[4]])
+        case "4": String([m[0], m[1], m[2], m[3]]) + "00000" + String(m[4])
+        default: String([m[0], m[1], m[2], m[3], m[4]]) + "0000" + String(m[5])
+        }
+        let long = String(d[0]) + body + String(d[7])
+        return checksumOK(long) ? long : nil
     }
 
     /// Chiffre de controle GTIN (modulo 10, poids 3 et 1 depuis la droite).

@@ -9,15 +9,23 @@ import Foundation
 ///
 /// Regles communes:
 ///   - Une donnee absente n'est JAMAIS remplacee par une valeur favorable. Sans les
-///     quatre nutriments de base ou sans liste d'ingredients, pas de note sur 100:
-///     "non evalue", avec la liste de ce qui manque.
+///     quatre nutriments de base, pas de note sur 100: "non evalue", avec la liste de
+///     ce qui manque.
+///   - Seule la liste d'ingredients manque (aliments, eau, proteines en poudre): NOTE
+///     PROVISOIRE. Les additifs sont inconnus, donc comptes a mi-points (15 sur 30,
+///     jamais 30), et la note est toujours affichee comme provisoire.
+///   - Il manque plus que ca (decision de Theo, 27 dec. 2026: "tout est noté"): NOTE
+///     ESTIMEE, mediane de produits semblables notes sur des donnees completes. Elle est
+///     toujours affichee "estimée" et ne sert jamais a proposer une alternative.
+///   - Une fiche abregee (liste de recherche) n'est jamais notee: ses additifs ne sont
+///     pas lus et son Nutri-Score peut etre perime.
 ///   - Le Nutri-Score A-E de la base n'entre PAS dans le calcul: on repart des
 ///     nutriments. Il est affiche a part, sous son vrai nom.
 ///   - Les preferences de l'utilisateur (regime, allergies) ne changent pas la note:
 ///     elles s'affichent a part.
 enum ProductScore {
 
-    static let version = "LifeOS Qualité 2.0 (29 sept. 2026)"
+    static let version = "LifeOS Qualité 3.2 (27 déc. 2026)"
 
     struct Component: Equatable, Identifiable {
         var id: String { name }
@@ -61,8 +69,14 @@ enum ProductScore {
         /// EVALUE, pas seulement reconnu. nil = non renseigne.
         var confidence: Confidence? = nil
 
+        /// Vrai quand la liste d'ingredients manque: additifs inconnus, comptes a mi-points.
+        var provisional = false
+
+        /// Vrai quand une valeur vient de produits semblables. Toujours provisoire aussi.
+        var estimated = false
+
         var value: Int? { if case .scored(let v) = outcome { return v } else { return nil } }
-        var label: String? { value.map(ProductScore.label) }
+        var label: String? { value.map(method == ProductScore.medicineMethod ? ProductScore.medicineLabel : ProductScore.label) }
     }
 
     static func label(_ v: Int) -> String {
@@ -74,17 +88,103 @@ enum ProductScore {
         }
     }
 
+    static let provisionalReason = "Liste d'ingrédients absente, additifs inconnus (comptés 15 sur 30)."
+
     static func evaluate(_ p: CatalogProduct) -> Result {
-        if p.isCosmetic { return cosmetic(p) }
-        if p.isPetFood { return petFood(p) }
-        if p.source == .product {
-            return Result(outcome: .notApplicable("Produit non alimentaire (entretien, maison…) : LifeOS n'a pas encore de méthode de note pour ce type de produit. La fiche reste consultable."),
-                          method: "Produits du quotidien", components: [], flags: [], missing: [])
+        if p.isSummary == true {
+            return Result(outcome: .notEvaluated("Fiche abrégée : ses additifs n'ont pas pu être chargés. Rouvre-la quand la base répond."),
+                          method: "Fiche abrégée", components: [], flags: [], missing: [])
         }
+        if p.isTobacco {
+            return Result(outcome: .scored(0), method: "Tabac", components: [Component(name: "Tabac", points: 0, max: 100, details: ["Cancérogène certain (CIRC, groupe 1), sans dose sûre"])],
+                          flags: [], missing: [])
+        }
+        if p.categories.contains(CatalogProduct.objectTag) {
+            return Result(outcome: .notApplicable("C'est un objet : rien à manger, à boire ni à mettre sur la peau. Il n'y a donc pas de composition à noter."), method: "Objet", components: [], flags: [], missing: [])
+        }
+        if let degree = p.alcoholDegree { return alcohol(p, degree) }
+        var r = direct(p)
+        if r.value == nil, let e = p.estimate { return estimated(p, r, e) }
+        if p.autoRead == true, r.confidence?.level != .low {
+            r.confidence = .init(level: .medium, reason: p.filledFrom.map { "Complété par \($0) : à vérifier sur le paquet." } ?? "Étiquette lue automatiquement sur la photo de la base : à vérifier sur le paquet.")
+        }
+        return r
+    }
+
+    /// "Alcool 1.0": 25 moins le degre, jamais au-dessus de 25. L'OMS (2023) et le CIRC (groupe
+    /// 1) disent qu'aucune dose n'est sans risque; le sucre et le sel n'y changent rien.
+    static func alcohol(_ p: CatalogProduct, _ degree: Double) -> Result {
+        let v = Int(min(25, max(0, 25 - degree)).rounded())
+        return Result(outcome: .scored(v), method: "Alcool",
+                      components: [Component(name: "Alcool", points: Double(v), max: 100,
+                                             details: ["\(fmt(degree)) % vol\(p.alcohol == nil ? " (degré habituel, absent de la fiche)" : "")", "Aucune dose sans risque pour la santé (OMS 2023, CIRC groupe 1)"])],
+                      flags: [], missing: p.alcohol == nil ? ["degré d'alcool"] : [],
+                      confidence: .init(level: p.alcohol == nil ? .low : .high, reason: "l'alcool décide de la note, pas la nutrition."), provisional: p.alcohol == nil)
+    }
+
+    /// Note sur les seules donnees de ce produit.
+    private static func direct(_ p: CatalogProduct) -> Result {
+        if p.isMedicine { return medicine(p) }
+        if p.isCosmetic { return cosmetic(p) }
+        if p.isPetFood { return petFoodAnySpecies(p) }
+        // Des mueslis et de la creatine sont ranges dans la base des produits menagers:
+        // le contenu de la fiche passe devant le rayon.
         if isProteinPowder(p) { return capped(proteinPowder(p)) }
-        if p.isSupplement { return supplement(p) }
+        if p.isSupplement, !isFoodLike(p) { return capped(supplement(p)) }
+        if p.source == .product || p.categories.contains(CatalogProduct.localHouseholdTag), p.nutriments.energyKcal == nil { return household(p) }
         if isPlainWater(p) { return capped(water(p)) }
         return capped(food(p))
+    }
+
+    /// Note estimee. Des valeurs connues sont gardees et seuls les trous sont remplis par
+    /// la mediane; sans aucune valeur, la note est la mediane des notes.
+    private static func estimated(_ p: CatalogProduct, _ r: Result, _ e: ProductEstimate) -> Result {
+        // Une seule reference: la table Ciqual (aliment brut), pas des produits.
+        let who = e.count == 1 ? "la table Ciqual (« \(e.basis) »)" : "\(e.count) produits semblables (« \(e.basis) »)"
+        let foodMethods: Set<String> = ["Aliments", "Boissons", "Eau"]
+        let n = p.nutriments
+        if foodMethods.contains(r.method), [n.energyKcal, n.sugars, n.saturatedFat, n.salt].contains(where: { $0 != nil }) {
+            var q = p
+            q.nutriments = n.filled(with: e.nutriments)
+            let s = direct(q)
+            if s.value != nil {
+                let holes = r.missing.filter { $0 != "liste des ingrédients" }.joined(separator: ", ")
+                return Result(outcome: s.outcome, method: s.method, components: s.components, flags: s.flags, missing: r.missing,
+                              confidence: .init(level: .low, reason: "Estimée : \(holes) absent(s) de la base, remplacé(s) \(e.count == 1 ? "d'après" : "par la médiane de") \(who)."),
+                              provisional: true, estimated: true)
+            }
+        }
+        // Un additif a risque eleve deja connu plafonne aussi une estimation.
+        let cap = r.flags.contains { $0.level == .high } && !p.isCosmetic && !p.isMedicine ? highRiskCap : 100
+        return Result(outcome: .scored(min(cap, e.value)), method: r.method, components: [], flags: r.flags, missing: r.missing,
+                      confidence: .init(level: .low, reason: "Estimée : la fiche est presque vide. C'est la note \(e.count == 1 ? "d'après" : "médiane de") \(who), pas une mesure de ce produit."),
+                      provisional: true, estimated: true)
+    }
+
+    /// Deux methodes dont les notes se comparent (une fiche sans categorie est lue comme
+    /// "Aliments" meme quand c'est une boisson; un aliment animal sans espece aussi).
+    static func sameFamily(_ a: String, _ b: String) -> Bool {
+        let food: Set<String> = ["Aliments", "Boissons", "Eau"]
+        if a == b || (food.contains(a) && food.contains(b)) { return true }
+        return a.hasPrefix(petMethodVersion) && b.hasPrefix(petMethodVersion) && (a == petMethodVersion || b == petMethodVersion)
+    }
+
+    /// Espece inconnue: la plus BASSE des deux notes, provisoire. L'ecran propose de choisir.
+    private static func petFoodAnySpecies(_ p: CatalogProduct) -> Result {
+        let r = petFood(p)
+        guard case .notEvaluated = r.outcome, petIdentity(p).species == nil else { return r }
+        let both = PetLabel.Species.allCases.compactMap { sp -> Result? in
+            var q = p
+            var facts = q.petFacts ?? CatalogProduct.PetFacts()
+            facts.userSpecies = sp
+            q.petFacts = facts
+            let x = petFood(q)
+            return x.value == nil ? nil : x
+        }
+        guard both.count == PetLabel.Species.allCases.count, let low = both.min(by: { $0.value! < $1.value! }) else { return r }
+        return Result(outcome: low.outcome, method: petMethodVersion, components: low.components, flags: low.flags, missing: r.missing,
+                      confidence: .init(level: .low, reason: "Espèce inconnue : c'est la plus basse des notes chat et chien. Choisis l'espèce pour la note exacte."),
+                      provisional: true)
     }
 
     /// Regle publique de Yuka, reprise telle quelle pour tout ce qui se mange ou se
@@ -96,7 +196,7 @@ enum ProductScore {
         return Result(outcome: .scored(highRiskCap), method: r.method,
                       components: r.components + [Component(name: "Plafond", points: nil, max: 0,
                                                             details: ["Additif à risque élevé (\(names)) : note plafonnée à \(highRiskCap)/100 au lieu de \(v)"])],
-                      flags: r.flags, missing: r.missing, confidence: r.confidence)
+                      flags: r.flags, missing: r.missing, confidence: r.confidence, provisional: r.provisional)
     }
 
     // MARK: - Aliments et boissons
@@ -128,7 +228,8 @@ enum ProductScore {
         }
         let total = Int((np + ap + (organic.points ?? 0)).rounded())
         return Result(outcome: .scored(min(100, max(0, total))), method: beverage ? "Boissons" : "Aliments",
-                      components: comps, flags: flags, missing: missing)
+                      components: comps, flags: flags, missing: missing,
+                      confidence: additivesKnown ? nil : .init(level: .low, reason: provisionalReason), provisional: !additivesKnown)
     }
 
     static let highRiskCap = 49
@@ -257,8 +358,8 @@ enum ProductScore {
         return p.additives.isEmpty
     }
 
-    /// Methode "Eau" (donnees exigees: energie ET sucres renseignes, ET liste des
-    /// ingredients). Elle verifie que les valeurs sont celles d'une eau plate
+    /// Methode "Eau" (donnees exigees: energie ET sucres renseignes; sans liste des
+    /// ingredients, note provisoire). Elle verifie que les valeurs sont celles d'une eau plate
     /// (<= 1 kcal, <= 0,5 g de sucre pour 100 ml) et qu'aucun additif n'est
     /// declare. Elle n'evalue PAS la mineralisation, les nitrates ni l'origine: la
     /// base ne les donne pas de facon fiable. Le bio ne s'applique pas: note sur 90
@@ -267,29 +368,46 @@ enum ProductScore {
         var missing: [String] = []
         if p.nutriments.energyKcal == nil { missing.append("énergie") }
         if p.nutriments.sugars == nil { missing.append("sucres") }
-        if p.ingredientsText == nil { missing.append("liste des ingrédients") }
         guard missing.isEmpty else {
+            if p.ingredientsText == nil { missing.append("liste des ingrédients") }
             return Result(outcome: .notEvaluated("Eau : il manque des données pour vérifier qu'il s'agit d'une eau plate sans additif."),
                           method: "Eau", components: [], flags: [], missing: missing)
         }
-        let (additives, flags, _) = additiveComponent(p)
+        let (additives, flags, known) = additiveComponent(p)
         let nutrition = Component(name: "Nutrition", points: 60, max: 60,
                                   details: ["Valeurs d'une eau plate : \(fmt(p.nutriments.energyKcal!)) kcal, \(fmt(p.nutriments.sugars!)) g de sucre"])
         let total = Int(((60 + (additives.points ?? 0)) / 90 * 100).rounded())
-        return Result(outcome: .scored(total), method: "Eau", components: [nutrition, additives], flags: flags, missing: [])
+        return Result(outcome: .scored(total), method: "Eau", components: [nutrition, additives], flags: flags,
+                      missing: known ? [] : ["liste des ingrédients"],
+                      confidence: known ? nil : .init(level: .low, reason: provisionalReason), provisional: !known)
     }
 
     // MARK: - Complements
 
     static func isProteinPowder(_ p: CatalogProduct) -> Bool {
-        let tags = ["en:protein-powders", "en:whey-proteins", "en:bodybuilding-supplements", "en:protein-supplements"]
         let n = p.name.lowercased()
-        return p.categories.contains(where: tags.contains) || n.contains("whey") || n.contains("protéine en poudre")
-            || n.contains("protein powder")
+        if p.categories.contains(where: ["en:protein-powders", "en:whey-proteins"].contains)
+            || n.contains("whey") || n.contains("protéine en poudre") || n.contains("protein powder") { return true }
+        // "bodybuilding-supplements" contient aussi des yaourts, des barres et de la
+        // creatine: seulement si la fiche a vraiment la densite d'une poudre.
+        return p.categories.contains(where: ["en:bodybuilding-supplements", "en:protein-supplements"].contains)
+            && (p.nutriments.proteins ?? 0) >= 40
+    }
+
+    /// Portion ecrite en grammes ou millilitres ("1 bar (40 g)" -> 40).
+    static func servingGrams(_ p: CatalogProduct) -> Double? {
+        p.servingSize?.lowercased().firstMatch(of: #/(\d+(?:[.,]\d+)?)\s*(?:g|ml)\b/#).flatMap { Double($0.1.replacingOccurrences(of: ",", with: ".")) }
+    }
+
+    /// Range dans les complements, mais mange comme un aliment (barre, yaourt, cereales):
+    /// une vraie portion, ou un Nutri-Score sans portion connue.
+    static func isFoodLike(_ p: CatalogProduct) -> Bool {
+        if let g = servingGrams(p) { return g >= 20 && (p.nutriscoreScore != nil || p.nutriments.energyKcal != nil) }
+        return p.nutriscoreScore != nil
     }
 
     /// Methode "Proteines en poudre 1.0" (whey, isolats, vegetales).
-    /// Donnees exigees: proteines, sucres et liste des ingredients.
+    /// Donnees exigees: proteines et sucres (sans liste des ingredients: provisoire).
     ///   - Proteines /50: densite pour 100 g, 0 a 40 g, 50 a 85 g, lineaire entre.
     ///   - Sucres /20: 20 jusqu'a 2 g, 0 a partir de 15 g, lineaire entre.
     ///   - Additifs /30: meme table que les aliments.
@@ -301,8 +419,8 @@ enum ProductScore {
         if p.nutriments.proteins == nil { missing.append("protéines") }
         if p.nutriments.sugars == nil { missing.append("sucres") }
         let (additives, flags, known) = additiveComponent(p)
-        if !known { missing.append("liste des ingrédients") }
         guard missing.isEmpty, let pr = p.nutriments.proteins, let su = p.nutriments.sugars, let ap = additives.points else {
+            if !known { missing.append("liste des ingrédients") }
             return Result(outcome: .notEvaluated("Protéine en poudre : données insuffisantes pour la méthode dédiée."),
                           method: "Protéines en poudre", components: [additives], flags: flags, missing: missing)
         }
@@ -315,20 +433,76 @@ enum ProductScore {
         ]
         let total = Int((proteinPts + sugarPts + ap).rounded())
         return Result(outcome: .scored(min(100, max(0, total))), method: "Protéines en poudre",
-                      components: comps, flags: flags, missing: [])
+                      components: comps, flags: flags, missing: known ? [] : ["liste des ingrédients"],
+                      confidence: known ? nil : .init(level: .low, reason: provisionalReason), provisional: !known)
     }
 
-    /// Autres complements (vitamines, gelules, extraits): pas de note sur 100.
-    /// La grille des aliments ne s'applique pas et LifeOS n'a pas de methode validee.
+    /// Apports maximaux tolerables par jour chez l'ADULTE (EFSA), en grammes. Magnesium:
+    /// limite des complements seuls. Fer et manganese: niveau sans risque de l'EFSA.
+    static let upperLimits: [String: Double] = [
+        "vitamin-a": 0.003, "vitamin-d": 0.0001, "vitamin-e": 0.3, "vitamin-b6": 0.012, "vitamin-b9": 0.001,
+        "calcium": 2.5, "magnesium": 0.25, "zinc": 0.025, "copper": 0.005, "selenium": 0.000255, "iodine": 0.0006,
+        "iron": 0.04, "manganese": 0.008,
+    ]
+    static let microNames: [String: String] = [
+        "vitamin-a": "vitamine A", "vitamin-d": "vitamine D", "vitamin-e": "vitamine E", "vitamin-b6": "vitamine B6",
+        "vitamin-b9": "vitamine B9", "calcium": "calcium", "magnesium": "magnésium", "zinc": "zinc", "copper": "cuivre",
+        "selenium": "sélénium", "iodine": "iode", "iron": "fer", "manganese": "manganèse",
+    ]
+
+    /// Methode "Compléments 1.0" (vitamines, mineraux, gelules, extraits).
+    ///   - Additifs /60: meme table que les aliments, comptee double.
+    ///   - Dose /30: chaque vitamine ou mineral connu, par portion, compare a l'apport
+    ///     maximal EFSA. 30 sous 80 % de la limite, 15 au-dessus de 80 %, 0 au-dela de la
+    ///     limite (et note plafonnee a 49). Aucune dose connue: 15, note provisoire.
+    ///   - Sucres /10: par portion, 10 jusqu'a 1 g, 0 a partir de 5 g. Inconnus: 5.
+    /// Elle juge la composition et la dose, PAS l'efficacite ni l'interet pour une personne.
     static func supplement(_ p: CatalogProduct) -> Result {
-        let (_, flags, known) = additiveComponent(p)
-        var details: [String] = []
-        if let pr = p.nutriments.proteins { details.append("Protéines : \(fmt(pr)) g pour 100 g") }
-        if let s = p.nutriments.sugars { details.append("Sucres : \(fmt(s)) g pour 100 g") }
-        if !known { details.append("Ingrédients non renseignés") }
-        return Result(outcome: .notApplicable("Complément alimentaire : pas de note sur 100. LifeOS n'a pas de méthode validée pour ce type de complément (seules les protéines en poudre en ont une). Composition et additifs affichés tels quels."),
-                      method: "Complément", components: [Component(name: "Composition", points: nil, max: 0, details: details)],
-                      flags: flags, missing: known ? [] : ["liste des ingrédients"])
+        let (additives, additiveFlags, known) = additiveComponent(p)
+        var flags = additiveFlags
+        let additivesC = Component(name: "Additifs", points: (additives.points ?? 0) * 2, max: 60, details: additives.details)
+
+        var worst = 0.0, dose: [String] = []
+        for (k, v) in (p.micros ?? [:]).sorted(by: { $0.key < $1.key }) {
+            guard let limit = upperLimits[k], let name = microNames[k], v > 0 else { continue }
+            let share = v / limit
+            // Plus de dix fois la limite: une erreur d'unite dans la base, pas un produit reel.
+            guard share <= 10 else { dose.append("\(name.capitalized) : valeur incohérente dans la base, ignorée"); continue }
+            worst = max(worst, share)
+            dose.append("\(name.capitalized) : \(Int((share * 100).rounded())) % de l'apport maximal par jour (EFSA, adulte)")
+            if share > 1 {
+                let title = "Dose élevée de \(name)"
+                flags.append(Flag(code: title.lowercased(), name: title, level: .high,
+                                  reason: "Une portion dépasse l'apport maximal conseillé par l'EFSA pour un adulte, d'après la base. Vérifie sur le paquet."))
+            }
+        }
+        let doseKnown = worst > 0
+        let dosePts: Double = !doseKnown ? 15 : worst > 1 ? 0 : worst > 0.8 ? 15 : 30
+        let doseC = Component(name: "Dose", points: dosePts, max: 30, details: doseKnown ? dose : dose + ["Doses inconnues : comptées à mi-points"])
+
+        var sugarPts = 5.0, sugarText = "Sucres par portion inconnus : comptés à mi-points"
+        if let s = p.nutriments.sugars, let g = s == 0 ? 0 : servingGrams(p) {
+            let per = s * g / 100
+            sugarPts = min(10, max(0, (5 - per) / 4 * 10)).rounded()
+            sugarText = "\(fmt(per)) g de sucres par portion"
+        }
+        let sugarC = Component(name: "Sucres", points: sugarPts, max: 10, details: [sugarText])
+        let total = Int(((additivesC.points ?? 0) + dosePts + sugarPts).rounded())
+        return Result(outcome: .scored(min(100, max(0, total))), method: "Compléments", components: [additivesC, doseC, sugarC],
+                      flags: flags, missing: (known ? [] : ["liste des ingrédients"]) + (doseKnown ? [] : ["doses par portion"]),
+                      confidence: .init(level: known && doseKnown ? .medium : .low,
+                                        reason: (known ? "" : "Liste d'ingrédients absente. ") + (doseKnown ? "" : "Doses inconnues. ")
+                                            + "La note juge la composition, pas l'efficacité."),
+                      provisional: !known || !doseKnown)
+    }
+
+    /// Produits menagers: memes substances surveillees que les cosmetiques (allergenes
+    /// et conservateurs a declarer dans l'UE sont les memes sur une lessive).
+    static func household(_ p: CatalogProduct) -> Result {
+        let r = cosmetic(p)
+        let outcome: Outcome = r.value == nil ? .notEvaluated("Produit ménager : la base n'a pas sa composition. Photographie-la pour obtenir une note.") : r.outcome
+        return Result(outcome: outcome, method: "Produits ménagers", components: r.components, flags: r.flags, missing: r.missing,
+                      confidence: r.confidence, provisional: r.provisional)
     }
 
     // MARK: - Cosmetiques
@@ -350,7 +524,8 @@ enum ProductScore {
     /// 3. **confiance**: part reconnue, taille de la formule, contexte d'usage
     ///    inconnu (rince ou non, concentration).
     /// La note dit donc "ce que la liste de surveillance trouve", jamais "sans danger".
-    /// Pas de note si moins de 80 % des ingredients sont reconnus. Une formule tres
+    /// Sous 80 % d'ingredients reconnus la note est provisoire, sous 30 % il n'y en a pas.
+    /// Une formule tres
     /// courte (1 ou 2 ingredients, tous reconnus) est notee avec une confiance faible
     /// au lieu d'etre exclue.
     static func cosmetic(_ p: CatalogProduct) -> Result {
@@ -397,16 +572,20 @@ enum ProductScore {
         let coverage = tokens.isEmpty ? 0 : Double(recognized) / Double(tokens.count)
         let coverageLine = "\(recognized) ingrédient(s) reconnu(s) sur \(tokens.count) (\(CosmeticINCI.version))"
         let shortFormula = !tokens.isEmpty && tokens.count < CosmeticINCI.minimumRecognized && unknown.isEmpty
-        guard shortFormula || (recognized >= CosmeticINCI.minimumRecognized && coverage >= CosmeticINCI.minimumCoverage) else {
+        let reliable = shortFormula || (recognized >= CosmeticINCI.minimumRecognized && coverage >= CosmeticINCI.minimumCoverage)
+        // Entre 30 et 80 % reconnus: note provisoire, un ingredient inconnu compte a moitie.
+        guard reliable || (recognized > 0 && coverage >= CosmeticINCI.provisionalCoverage) else {
             return Result(outcome: .notEvaluated("Trop d'ingrédients non reconnus pour noter ce cosmétique : \(coverageLine)."),
                           method: "Cosmétiques",
                           components: [Component(name: "Ingrédients", points: nil, max: 100,
                                                  details: [coverageLine, "Non reconnus : " + unknown.prefix(6).joined(separator: ", ")])],
-                          flags: flags, missing: ["ingrédients reconnus (au moins 80 %)"])
+                          flags: flags, missing: ["ingrédients reconnus (au moins 30 %)"])
         }
         let penalty = flags.reduce(0) { $0 + ($1.level == .high ? 30 : $1.level == .moderate ? 10 : 3) }
-        let pts = max(0, 100 - penalty)
+        let unknownCost = reliable ? 0 : Int((50 * (1 - coverage)).rounded())
+        let pts = max(0, 100 - penalty - unknownCost)
         var details = [coverageLine]
+        if unknownCost > 0 { details.append("Ingrédients non reconnus, comptés à moitié : -\(unknownCost)") }
         details += flags.isEmpty
             ? ["Aucun ingrédient de la \(watchListVersion) (\(watchListCount) entrées) trouvé dans cette liste."]
             : flags.map { "\($0.name) (\($0.level.rawValue)) : -\($0.level == .high ? 30 : $0.level == .moderate ? 10 : 3)" }
@@ -419,7 +598,9 @@ enum ProductScore {
         if !unknown.isEmpty { details.append("Non reconnus, donc non évalués : " + unknown.prefix(6).joined(separator: ", ")) }
 
         let confidence: Confidence
-        if shortFormula {
+        if !reliable {
+            confidence = .init(level: .low, reason: "Note provisoire : \(Int((coverage * 100).rounded())) % seulement des ingrédients reconnus.")
+        } else if shortFormula {
             confidence = .init(level: .low, reason: "Formule très courte (\(tokens.count) ingrédient\(tokens.count > 1 ? "s" : "")) : peu d'éléments pour juger.")
         } else if coverage >= 0.95 {
             confidence = .init(level: .high, reason: "\(Int((coverage * 100).rounded())) % des ingrédients reconnus. Concentrations et usage (rincé ou non) inconnus.")
@@ -428,7 +609,7 @@ enum ProductScore {
         }
         return Result(outcome: .scored(pts), method: "Cosmétiques",
                       components: [Component(name: "Ingrédients à surveiller", points: Double(pts), max: 100, details: details)],
-                      flags: flags, missing: [], confidence: confidence)
+                      flags: flags, missing: [], confidence: confidence, provisional: !reliable)
     }
 
     /// Decoupe une liste INCI en ingredients.
@@ -442,6 +623,10 @@ enum ProductScore {
         var t = text.lowercased()
             .replacingOccurrences(of: "®", with: "")
             .replacingOccurrences(of: "™", with: "")
+        // Puces et titres en tete ("Ingrédients (dont ALLERGENES) Aqua"), retours a la ligne:
+        // un nom peut etre coupe en fin de ligne, donc espace d'abord.
+        t = t.replacingOccurrences(of: #"^\s*(ingr[ée]dients?|composition)\b\s*(\([^)]*\)\s*:?|:)\s*"#, with: "", options: .regularExpression)
+        t = t.replacingOccurrences(of: "·", with: ",").replacingOccurrences(of: "●", with: ",")
         // Codes de formule ("F.I.L. Z288697/2", "FIL B267999", "FLL C274733"): pas des ingredients.
         t = t.replacingOccurrences(of: #"\(?\s*\bf\.?\s*i?\.?\s*l\.?\s*l?\.?\s*[a-z]{0,2}\s*[0-9]{4,}[^,;)]*\)?"#, with: "", options: .regularExpression)
         t = t.replacingOccurrences(of: #"\(([^()]*)\)\s*(?=[a-z])"#, with: " ", options: .regularExpression)
@@ -451,6 +636,12 @@ enum ProductScore {
             let whole = tidy(piece)
             if whole.isEmpty { continue }
             let n = CosmeticINCI.normalize(whole)
+            // Une liste sans virgule, un ingredient par ligne.
+            let lines = piece.components(separatedBy: "\n").map(tidy).filter { !$0.isEmpty }
+            if lines.count > 1 {
+                let known = lines.filter { CosmeticINCI.isKnown(CosmeticINCI.normalize($0)) }.count
+                if known == lines.count || (known * 2 >= lines.count && !CosmeticINCI.isKnown(n)) { out += lines; continue }
+            }
             if CosmeticINCI.isKnown(n) || cosmeticTable.contains(where: { n == $0.0 }) || CosmeticRegulation.lookup(n) != nil {
                 out.append(whole); continue
             }
@@ -469,26 +660,40 @@ enum ProductScore {
     // MARK: - Additifs
 
     /// Sur 30: 30 - 15 par additif "élevé" - 6 par "modéré", borne a 0.
-    /// Ingredients inconnus: composante NON evaluee (pas 30/30 par defaut).
+    /// Ingredients inconnus: 15 au plus (mi-points), jamais 30/30 par defaut.
     static func additiveComponent(_ p: CatalogProduct)
         -> (Component, [Flag], known: Bool) {
         // Connu seulement avec la liste des ingredients: des etiquettes d'additifs
         // sans la liste ne disent pas qu'il n'y en a pas d'autres.
-        let known = p.ingredientsText != nil
+        let known = p.ingredientsText != nil || p.additivesKnown == true
         let flags: [Flag] = p.additives.compactMap { tag in
             let code = CatalogProduct.plain(tag).lowercased().replacingOccurrences(of: " ", with: "")
             guard let (name, level, reason) = additiveTable[code] else { return nil }
             return Flag(code: code.uppercased(), name: name, level: level, reason: reason)
         }
-        guard known else {
-            return (Component(name: "Additifs", points: nil, max: 30, details: ["Liste des ingrédients non renseignée"]), [], false)
-        }
         let high = flags.filter { $0.level == .high }.count
         let moderate = flags.filter { $0.level == .moderate }.count
-        let pts = max(0, 30 - 15 * high - 6 * moderate)
-        var details = ["\(p.additives.count) additif(s) déclaré(s)"]
+        let full = max(0, 30 - 15 * high - 6 * moderate)
+        let pts = known ? full : min(unknownAdditivePoints, full)
+        var details = [known ? "\(p.additives.count) additif(s) déclaré(s)"
+                             : "Liste des ingrédients non renseignée : additifs inconnus, comptés à mi-points au plus"]
         details += flags.map { "\($0.code) \($0.name) (\($0.level.rawValue))" }
-        return (Component(name: "Additifs", points: Double(pts), max: 30, details: details), flags, true)
+        return (Component(name: "Additifs", points: Double(pts), max: 30, details: details), flags, known)
+    }
+
+    static let unknownAdditivePoints = 15
+
+    /// Additifs surveilles cites dans une liste d'ingredients PHOTOGRAPHIEE: la base ne
+    /// les a pas releves, donc sans cette lecture un nitrite passait pour "0 additif".
+    /// Cherche les codes ("E250", "E 150d") et les noms de la table.
+    static func additives(inText text: String) -> [String] {
+        let t = PetLabel.fold(text)
+        var codes = t.matches(of: #/\be\s?-?\s?(\d{3,4}[a-z]?)\b(?!\s?(?:mg|g|ml|kcal|kj)\b)/#).map { "e" + String($0.1) }
+        for (code, entry) in additiveTable {
+            let name = PetLabel.fold(entry.0)
+            if hasTerm(t, [name, name.hasSuffix("s") ? String(name.dropLast()) : name]) { codes.append(code) }
+        }
+        return Set(codes + WorldLabels.additives(in: text)).sorted().map { "en:\($0)" }
     }
 
     static let sweeteners: Set<String> = ["en:e950", "en:e951", "en:e952", "en:e954", "en:e955", "en:e960", "en:e961", "en:e962", "en:e969"]

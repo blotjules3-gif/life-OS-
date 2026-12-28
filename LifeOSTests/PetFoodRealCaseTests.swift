@@ -130,7 +130,7 @@ S. SANS AROMES NI CONSERVATEURS ARTIFICIELS AJOUTE ALINENT COMPLET POUR CHATONS.
         var p = CatalogProduct(barcode: "1", source: .pet, name: "Croquettes chats et chiens")
         p.ingredientsText = "Poulet 30 %, riz"
         let r = ProductScore.evaluate(p)
-        XCTAssertNil(r.value)
+        XCTAssertTrue(r.provisional, "depuis le 27 dec. : la plus basse des deux notes, en attendant le choix")
         XCTAssertTrue(ProductScore.petIdentity(p).ambiguous)
         XCTAssertTrue(r.missing.first?.contains("chat ET de chien") == true)
     }

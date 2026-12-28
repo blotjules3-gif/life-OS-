@@ -64,6 +64,8 @@ enum FoodPhotoAnalyzer {
     private static let routes: [VisionRoute] = [
         .init(slot: .openai, model: "gpt-4o-mini",
               family: .openAICompatible(url: "https://api.openai.com/v1/chat/completions")),
+        .init(slot: .gemini, model: "gemini-3.8-flash",
+              family: .openAICompatible(url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")),
         .init(slot: .openrouter, model: "openai/gpt-4o-mini",
               family: .openAICompatible(url: "https://openrouter.ai/api/v1/chat/completions")),
         .init(slot: .xai, model: "grok-2-vision-1212",
@@ -86,6 +88,17 @@ enum FoodPhotoAnalyzer {
     // MARK: - Analyse
 
     static func analyze(_ image: UIImage) async -> Result<Analysis, Failure> {
+        switch await ask(prompt, images: [image]) {
+        case .failure(let f): return .failure(f)
+        case .success(let r):
+            guard let a = parse(r.text) else { return .failure(.unreadable(String(r.text.prefix(120)))) }
+            return .success(a)
+        }
+    }
+
+    /// Une question sur des photos, au premier fournisseur configure qui sait voir. Sert au
+    /// repas (768 px suffisent) et aux emballages (petits caracteres: `maxSide` plus grand).
+    static func ask(_ prompt: String, images: [UIImage], maxSide: CGFloat = 768) async -> Result<(text: String, engine: String), Failure> {
         let picked: (VisionRoute, String)? = await MainActor.run {
             for r in routes {
                 if let k = AIProviderCredentials.shared.key(for: r.slot) { return (r, k) }
@@ -93,16 +106,15 @@ enum FoodPhotoAnalyzer {
             return nil
         }
         guard let (route, apiKey) = picked else { return .failure(.noVisionKey) }
-        guard let b64 = jpegBase64(image) else {
-            return .failure(.unreadable("photo illisible"))
-        }
+        let b64 = images.compactMap { jpegBase64($0, maxSide: maxSide) }
+        guard !b64.isEmpty else { return .failure(.unreadable("photo illisible")) }
 
         let req: URLRequest
         switch route.family {
         case .openAICompatible(let url):
-            req = openAIRequest(url: url, model: route.model, key: apiKey, imageB64: b64)
+            req = openAIRequest(url: url, model: route.model, key: apiKey, prompt: prompt, imagesB64: b64)
         case .anthropic:
-            req = anthropicRequest(model: route.model, key: apiKey, imageB64: b64)
+            req = anthropicRequest(model: route.model, key: apiKey, prompt: prompt, imagesB64: b64)
         }
 
         do {
@@ -119,10 +131,7 @@ enum FoodPhotoAnalyzer {
             guard let text = extractText(data, family: route.family) else {
                 return .failure(.unreadable("pas de texte dans la réponse"))
             }
-            guard let a = parse(text) else {
-                return .failure(.unreadable(String(text.prefix(120))))
-            }
-            return .success(a)
+            return .success((text, route.slot.displayName))
         } catch {
             return .failure(.network(error.localizedDescription))
         }
@@ -166,18 +175,16 @@ enum FoodPhotoAnalyzer {
     - Si ce n'est pas de la nourriture, renvoie "items": [].
     """
 
-    private static func openAIRequest(url: String, model: String, key: String, imageB64: String) -> URLRequest {
+    private static func openAIRequest(url: String, model: String, key: String, prompt: String, imagesB64: [String]) -> URLRequest {
         let payload: [String: Any] = [
             "model": model,
-            "max_tokens": 900,
+            "max_tokens": 1500,
             "temperature": 0.2,   // une estimation chiffrée n'a pas à être créative
             "messages": [[
                 "role": "user",
-                "content": [
-                    ["type": "text", "text": prompt],
-                    ["type": "image_url",
-                     "image_url": ["url": "data:image/jpeg;base64,\(imageB64)"]],
-                ],
+                "content": [["type": "text", "text": prompt]] + imagesB64.map {
+                    ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64,\($0)"]]
+                } as [[String: Any]],
             ]],
         ]
         var r = URLRequest(url: URL(string: url)!)
@@ -191,18 +198,16 @@ enum FoodPhotoAnalyzer {
         return r
     }
 
-    private static func anthropicRequest(model: String, key: String, imageB64: String) -> URLRequest {
+    private static func anthropicRequest(model: String, key: String, prompt: String, imagesB64: [String]) -> URLRequest {
         let payload: [String: Any] = [
             "model": model,
-            "max_tokens": 900,
+            "max_tokens": 1500,
             "temperature": 0.2,
             "messages": [[
                 "role": "user",
-                "content": [
-                    ["type": "image",
-                     "source": ["type": "base64", "media_type": "image/jpeg", "data": imageB64]],
-                    ["type": "text", "text": prompt],
-                ],
+                "content": imagesB64.map {
+                    ["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": $0]]
+                } + [["type": "text", "text": prompt]] as [[String: Any]],
             ]],
         ]
         var r = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)

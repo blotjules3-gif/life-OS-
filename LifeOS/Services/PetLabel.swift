@@ -246,10 +246,13 @@ enum PetLabel {
             if let d = dogWords.first(where: w.contains) { dog += weight; id.evidence.append("« \(d) » \(what)") }
         }
         let tags = categories.map(fold)
-        if tags.contains(where: { $0.contains("cat-food") || $0.contains("cat-treat") || $0.contains("kitten") || $0.contains("katzenfutter") || $0.contains("kattenvoer") }) {
+        // "en:dog-and-cat-food" est la categorie PARENTE des deux especes: elle contient
+        // "cat-food" et rendait ambigue une "Pâtée pour chien". Elle ne prouve rien.
+        let speciesTags = tags.filter { !$0.contains("dog-and-cat") && !$0.contains("cat-and-dog") }
+        if speciesTags.contains(where: { $0.contains("cat-food") || $0.contains("cat-treat") || $0.contains("kitten") || $0.contains("katzenfutter") || $0.contains("kattenvoer") }) {
             cat += 3; id.evidence.append("catégorie « aliment pour chat » de la base")
         }
-        if tags.contains(where: { $0.contains("dog-food") || $0.contains("dog-treat") || $0.contains("puppy") || $0.contains("hundefutter") || $0.contains("hondenvoer") }) {
+        if speciesTags.contains(where: { $0.contains("dog-food") || $0.contains("dog-treat") || $0.contains("puppy") || $0.contains("hundefutter") || $0.contains("hondenvoer") }) {
             dog += 3; id.evidence.append("catégorie « aliment pour chien » de la base")
         }
         hit(declaration, 3, "sur l'étiquette")

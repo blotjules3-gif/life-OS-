@@ -7,13 +7,13 @@ Quatre mesures séparées, comme demandé :
 - **Identification** (espèce reconnue) : 56/63
 - **Composition** disponible : 38/63 (dont lue sur l'étiquette : 15/63)
 - **Photo** : face 59/63, étiquette 39/63
-- **Note /100** : 35/63
+- **Note /100** : 38/63
 
 Fiches SANS catégorie chat ni chien (comme « one junior ») : 15 tirées.
 Espèce reconnue 9
 (chat 8, chien 1),
 ambiguë 0, autre animal 0,
-notées 6. Ici l'identification se mesure vraiment : le reste du
+notées 8. Ici l'identification se mesure vraiment : le reste du
 corpus vient de la catégorie « aliment pour chat », donc l'espèce y est donnée par la base.
 
 | Code | Produit | Tirage | Identité | Composition | Photos | Note | Confiance |
@@ -47,7 +47,7 @@ corpus vient de la catégorie « aliment pour chat », donc l'espèce y est donn
 | 3275970001112 | Chaton mousses à la dinde | cat-food France, rang 521/732 | chat · jeune · type ? | absente | face | pas de note | — |
 | 4011905426822 | Creamy Snack avec des crevettes | cat-food France, rang 541/732 | chat · stade ? · friandise | absente | face | pas de note | — |
 | 0052742933900 | Sterilised cat young adult with tuna | cat-food France, rang 561/732 | chat · adulte · complet | étiquette lue | face + étiquette | 46/100 | medium |
-| 3182550724388 | Royal Canin - Croquettes Veterinary Care Young F | cat-food France, rang 581/732 | ambigu chat/chien | base | étiquette | pas de note | — |
+| 3182550724388 | Royal Canin - Croquettes Veterinary Care Young F | cat-food France, rang 581/732 | ambigu chat/chien | base | étiquette | 69/100 | low |
 | 3344951102756 | IRC Hypoallergénique -  Chat stérilisé | cat-food France, rang 601/732 | chat · stade ? · type ? | base | face + étiquette | 44/100 | high |
 | 3256220739115 | Croquettes Pour Chat Stérilisé Premium U, | cat-food France, rang 641/732 | chat · stade ? · type ? | base | face + étiquette | 55/100 | low |
 | 4008239367549 | Freija soft snack à la viande et au fromage | cat-food France, rang 661/732 | chat · stade ? · complémentaire | étiquette lue | face + étiquette | 19/100 | low |
@@ -67,12 +67,12 @@ corpus vient de la catégorie « aliment pour chat », donc l'espèce y est donn
 | 3250391945191 | Terrine pour Chaton de la marque Canaillou | recherche « chaton », rang 16 | chat · jeune · type ? | base | face | 58/100 | high |
 | 5900951308154 | Perfect fit senior +7 chats stérilisés | fiche sans catégorie chat/chien, rang 1/190 | chat · senior · type ? | étiquette lue | face + étiquette | 48/100 | medium |
 | 7613036724272 | Dentalife Daily Oral Care Treats | fiche sans catégorie chat/chien, rang 3/190 | chat · adulte · complémentaire | étiquette lue | face + étiquette | 64/100 | low |
-| 3760080533450 | Physyo | fiche sans catégorie chat/chien, rang 5/190 | espèce inconnue | base | face + étiquette | pas de note | — |
+| 3760080533450 | Physyo | fiche sans catégorie chat/chien, rang 5/190 | espèce inconnue | base | face + étiquette | 56/100 | low |
 | 7613287328366 | Félix | fiche sans catégorie chat/chien, rang 7/190 | chat · stade ? · type ? | absente | face | pas de note | — |
 | 5010394984577 | pedigree | fiche sans catégorie chat/chien, rang 9/190 | chien · stade ? · type ? | base | face + étiquette | 60/100 | medium |
 | 7613036885300 | Purina beyond | fiche sans catégorie chat/chien, rang 11/190 | espèce inconnue | absente | face | pas de note | — |
 | 8445290497987 | Félix tendres effilés | fiche sans catégorie chat/chien, rang 13/190 | chat · adulte · complet | étiquette lue | face + étiquette | 53/100 | medium |
-| 5425039484389 | Succulent poulet et dinde | fiche sans catégorie chat/chien, rang 15/190 | espèce inconnue | base | face + étiquette | pas de note | — |
+| 5425039484389 | Succulent poulet et dinde | fiche sans catégorie chat/chien, rang 15/190 | espèce inconnue | base | face + étiquette | 82/100 | low |
 | 3564700563700 | Aliment complet pour chat | fiche sans catégorie chat/chien, rang 17/190 | chat · adulte · complet | étiquette lue | face + étiquette | 61/100 | medium |
 | 7613035114890 | adult small&mini sensitive skin | fiche sans catégorie chat/chien, rang 19/190 | espèce inconnue | absente | face | pas de note | — |
 | 8712113501603 | Produit sans nom | fiche sans catégorie chat/chien, rang 21/190 | espèce inconnue | absente | face | pas de note | — |
@@ -109,7 +109,7 @@ corpus vient de la catégorie « aliment pour chat », donc l'espèce y est donn
 | 3336025821922 | Sticks moelleux avec de l'Agneau | manque : composition (aucune photo d'étiquette dans la base) |
 | 3275970001112 | Chaton mousses à la dinde | manque : composition (aucune photo d'étiquette dans la base) |
 | 4011905426822 | Creamy Snack avec des crevettes | manque : composition (aucune photo d'étiquette dans la base) |
-| 3182550724388 | Royal Canin - Croquettes Veterinary Care Young F | manque : espèce (la fiche parle de chat ET de chien) |
+| 3182550724388 | Royal Canin - Croquettes Veterinary Care Young F | note partielle, manque : espèce (la fiche parle de chat ET de chien) |
 | 3256220739115 | Croquettes Pour Chat Stérilisé Premium U, | note partielle, manque : constituants analytiques |
 | 3700654000032 | Aliment complet pour chat | manque : composition (aucune photo d'étiquette dans la base) |
 | 3256220174008 | Les émincés en sauce | note partielle, manque : humidité (ou préciser croquettes / pâtée) |
@@ -117,10 +117,10 @@ corpus vient de la catégorie « aliment pour chat », donc l'espèce y est donn
 | 4002064409801 | Käse-Rollis | note partielle, manque : constituants analytiques |
 | 3564706535855 | Boisson lactée pour chats et chatons de plus de  | manque : composition (aucune photo d'étiquette dans la base) |
 | 3250391800872 | Croquettes Chaton | manque : composition (étiquette lue, composition non trouvée) |
-| 3760080533450 | Physyo | manque : espèce (chat ou chien) |
+| 3760080533450 | Physyo | note partielle, manque : espèce (chat ou chien) |
 | 7613287328366 | Félix | manque : composition (aucune photo d'étiquette dans la base) |
 | 7613036885300 | Purina beyond | manque : espèce (chat ou chien), composition (aucune photo d'étiquette dans la base) |
-| 5425039484389 | Succulent poulet et dinde | manque : espèce (chat ou chien) |
+| 5425039484389 | Succulent poulet et dinde | note partielle, manque : espèce (chat ou chien) |
 | 7613035114890 | adult small&mini sensitive skin | manque : espèce (chat ou chien), composition (aucune photo d'étiquette dans la base) |
 | 8712113501603 | Produit sans nom | manque : espèce (chat ou chien), composition (aucune photo d'étiquette dans la base) |
 | 8715342043616 | Delicious cat treats | manque : composition (aucune photo d'étiquette dans la base) |

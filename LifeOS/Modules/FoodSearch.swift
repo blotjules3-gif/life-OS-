@@ -167,7 +167,7 @@ struct BarcodeScanner: UIViewControllerRepresentable {
         init(onScan: @escaping (String) -> Void) { self.onScan = onScan }
         func dataScanner(_ scanner: DataScannerViewController, didAdd added: [RecognizedItem], allItems: [RecognizedItem]) {
             for item in added {
-                if case let .barcode(b) = item, let code = b.payloadStringValue, !fired {
+                if case let .barcode(b) = item, let raw = b.payloadStringValue, let code = Barcode.productCode(raw), !fired {
                     fired = true
                     onScan(code)
                     // ré-armer après un court délai pour permettre un nouveau scan

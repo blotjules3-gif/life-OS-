@@ -69,7 +69,7 @@ final class PetFoodCorpusTests: XCTestCase {
             // Regles, sur chaque fiche.
             XCTAssertTrue(ProductFit.evaluate(p, goals: Set(ProductGoal.allCases)).verdicts.isEmpty, item.code)
             if let v = r.value {
-                XCTAssertNotNil(id.species, "\(item.code) : note sans espece")
+                XCTAssertTrue(id.species != nil || r.provisional, "\(item.code) : sans espece, la note est provisoire (27 dec.)")
                 XCTAssertNotNil(p.ingredientsText, "\(item.code) : note sans composition")
                 XCTAssertTrue((0...100).contains(v))
                 XCTAssertNotNil(r.confidence, "\(item.code) : note sans confiance")

@@ -18,11 +18,15 @@ final class ProductStore: ObservableObject {
     /// scanne deux fois donne deux lignes datees.
     @Published private(set) var scans: [ScanRecord] = []
     /// Complements ajoutes par l'utilisateur a une fiche de la base (liste
-    /// d'ingredients photographiee quand la base n'en a pas). Gardes a part: la
+    /// d'ingredients et tableau nutritionnel photographies quand la base n'en a pas). Gardes a part: la
     /// fiche d'origine n'est jamais modifiee, et la provenance reste visible.
     @Published private(set) var enrichments: [Enrichment] = []
     /// Aliments animaux : espece / stade choisis, etiquette lue (voir PetProfile).
     @Published private(set) var petProfiles: [PetProfile] = []
+    /// Photos d'etiquette de la base lues par l'appareil, par code.
+    @Published private(set) var autoLabels: [String: AutoLabel] = [:]
+    /// Medianes de produits semblables, par categorie ou nom.
+    @Published private(set) var estimates: [String: ProductEstimate] = [:]
     /// Fichiers illisibles au chargement: mis de cote, jamais ecrases en silence.
     @Published private(set) var loadProblems: [String] = []
 
@@ -45,6 +49,8 @@ final class ProductStore: ObservableObject {
         scans = load("scans.json")
         enrichments = load("enrichments.json")
         petProfiles = load("pets.json")
+        autoLabels = Dictionary(load("autolabels.json").map { (l: AutoLabel) in (l.barcode, l) }, uniquingKeysWith: { a, _ in a })
+        estimates = Dictionary(load("estimates.json").map { (e: ProductEstimate) in (e.key, e) }, uniquingKeysWith: { a, _ in a })
         migrateLegacySpecies()
     }
 
@@ -91,30 +97,162 @@ final class ProductStore: ObservableObject {
     func enrich(barcode: String, ingredientsText: String, at date: Date = Date()) throws {
         let text = ingredientsText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        try updateEnrichment(barcode, at: date) { $0.ingredientsText = text }
+    }
+
+    /// Valeurs lues sur le tableau nutritionnel (ou tapees), pour 100 g.
+    func enrich(barcode: String, nutriments: CatalogProduct.Nutriments, at date: Date = Date()) throws {
+        guard nutriments != .init() else { return }
+        try updateEnrichment(barcode, at: date) { $0.nutriments = nutriments }
+    }
+
+    func removeEnrichment(barcode: String) throws { try updateEnrichment(barcode, at: nil) { $0.ingredientsText = nil } }
+    func removeNutritionEnrichment(barcode: String) throws { try updateEnrichment(barcode, at: nil) { $0.nutriments = nil } }
+
+    /// Un complement par code: la liste et les valeurs s'ajoutent sans s'effacer l'une
+    /// l'autre. Vide des deux, il disparait. `date` nil: la date d'ajout est gardee.
+    private func updateEnrichment(_ barcode: String, at date: Date?, _ change: (inout Enrichment) -> Void) throws {
+        var item = enrichments.first { $0.barcode == barcode } ?? Enrichment(barcode: barcode, ingredientsText: nil, addedAt: date ?? Date())
+        change(&item)
+        if let date { item.addedAt = date }
         var e = enrichments.filter { $0.barcode != barcode }
-        e.insert(Enrichment(barcode: barcode, ingredientsText: text, addedAt: date), at: 0)
+        if item.ingredientsText != nil || item.nutriments != nil { e.insert(item, at: 0) }
         try commit(e, "enrichments.json")
         enrichments = e
     }
 
-    func removeEnrichment(barcode: String) throws {
-        let e = enrichments.filter { $0.barcode != barcode }
-        try commit(e, "enrichments.json")
-        enrichments = e
+    // MARK: Completement automatique
+
+    static let autoLimit = 500
+    /// Une photo sans texte exploitable est retentee apres un mois, une estimation refaite aussi.
+    static let autoAge: TimeInterval = 30 * 86_400
+
+    func autoLabel(for barcode: String, now: Date = Date()) -> AutoLabel? {
+        guard let l = autoLabels[barcode], !l.isEmpty || now.timeIntervalSince(l.readAt) < Self.autoAge else { return nil }
+        return l
     }
 
-    /// La fiche telle qu'affichee: la base d'abord, le complement seulement pour ce
-    /// qui manque (jamais par-dessus une donnee de la base).
+    /// Donnees reconstructibles: un echec d'ecriture est journalise, l'ecran garde la lecture.
+    func saveAutoLabel(_ l: AutoLabel) {
+        autoLabels[l.barcode] = l
+        let kept = autoLabels.values.sorted { $0.readAt > $1.readAt }.prefix(Self.autoLimit)
+        autoLabels = Dictionary(uniqueKeysWithValues: kept.map { ($0.barcode, $0) })
+        do { try commit(Array(kept), "autolabels.json") }
+        catch { AppLog.data.error("Yuko: lecture automatique non gardée: \(error.localizedDescription, privacy: .public)") }
+    }
+
+    func saveEstimate(_ e: ProductEstimate) {
+        estimates[e.key] = e
+        let kept = estimates.values.sorted { $0.madeAt > $1.madeAt }.prefix(Self.autoLimit)
+        estimates = Dictionary(uniqueKeysWithValues: kept.map { ($0.key, $0) })
+        do { try commit(Array(kept), "estimates.json") }
+        catch { AppLog.data.error("Yuko: estimation non gardée: \(error.localizedDescription, privacy: .public)") }
+    }
+
+    /// La fiche telle qu'affichee. Ordre: la base, ce que tu as ajoute, la photo de la base
+    /// lue par l'appareil, puis l'estimation (utilisee seulement sans autre note).
     func enriched(_ p: CatalogProduct) -> CatalogProduct {
+        var q = enrichedByUser(p)
+        if let l = autoLabels[p.barcode], !l.isEmpty, !q.isPetFood, q.source != .local {
+            var read: [String] = []
+            if q.ingredientsText == nil, let text = l.ingredientsText { q.setPhotographedIngredients(text); read.append("ingrédients") }
+            if let n = l.nutriments {
+                let filled = q.nutriments.filled(with: n)
+                if filled != q.nutriments { q.nutriments = filled; read.append("valeurs nutritionnelles") }
+            }
+            if !read.isEmpty {
+                q.autoRead = true
+                q.filledFrom = l.origin
+                q.localNote = [q.localNote, l.origin.map { "\(read.joined(separator: " et ").capitalized) : \($0). À vérifier sur le paquet." } ?? "Lu automatiquement sur la photo de la base : \(read.joined(separator: " et ")). À vérifier sur le paquet."]
+                    .compactMap { $0 }.joined(separator: " ")
+            }
+        }
+        if let key = ProductEstimate.key(q), let e = estimates[key] { q.estimate = e }
+        return q
+    }
+
+    /// La base d'abord, le complement saisi seulement pour ce qui manque (jamais
+    /// par-dessus une donnee de la base).
+    func enrichedByUser(_ p: CatalogProduct) -> CatalogProduct {
         // Aliments animaux : profil de l'appareil (espece, etiquette lue) d'abord,
         // puis la liste d'ingredients photographiee si elle manque encore.
-        let p = PetMerge.apply(p.isPetFood ? petProfile(for: p.barcode) : nil, to: p)
-        guard p.ingredientsText == nil, let e = enrichments.first(where: { $0.barcode == p.barcode }) else { return p }
-        var q = p
-        q.ingredientsText = e.ingredientsText
-        q.localNote = [p.localNote, "Liste d'ingrédients ajoutée par toi le \(e.addedAt.formatted(date: .abbreviated, time: .omitted)) (photo), non vérifiée."]
-            .compactMap { $0 }.joined(separator: " ")
+        var q = PetMerge.apply(p.isPetFood ? petProfile(for: p.barcode) : nil, to: p)
+        // Fiches creees sur l'appareil avant la lecture des additifs.
+        if q.source == .local, q.additives.isEmpty, let text = q.ingredientsText { q.setPhotographedIngredients(text) }
+        guard let e = enrichments.first(where: { $0.barcode == p.barcode }) else { return q }
+        var added: [String] = []
+        if q.ingredientsText == nil, let text = e.ingredientsText {
+            q.setPhotographedIngredients(text)
+            added.append("Liste d'ingrédients ajoutée")
+        }
+        if let n = e.nutriments {
+            let filled = q.nutriments.filled(with: n)
+            if filled != q.nutriments { q.nutriments = filled; added.append("Valeurs nutritionnelles ajoutées") }
+        }
+        guard !added.isEmpty else { return q }
+        q.localNote = ([q.localNote].compactMap { $0 } + added.map {
+            "\($0) par toi le \(e.addedAt.formatted(date: .abbreviated, time: .omitted)) (photo), non vérifiée\($0.hasPrefix("Valeurs") ? "s" : "")."
+        }).joined(separator: " ")
         return q
+    }
+
+    // MARK: Relecture des fiches gardees
+
+    /// Une fiche gardee sans note complete est relue au plus une fois par jour.
+    static let refreshAge: TimeInterval = 86_400
+
+    /// Fiches de l'historique, des scans et des favoris qui n'ont pas de note complete
+    /// et n'ont pas ete relues depuis un jour. La base a pu etre completee depuis.
+    func needingRefresh(limit: Int = 15, now: Date = Date()) -> [CatalogProduct] {
+        var seen = Set<String>()
+        return Array((history + scans.map(\.product) + favorites).filter { p in
+            guard p.source != .local, now.timeIntervalSince(p.fetchedAt) > Self.refreshAge,
+                  seen.insert(p.barcode).inserted else { return false }
+            let r = ProductScore.evaluate(p)
+            return r.value == nil || r.provisional
+        }.prefix(limit))
+    }
+
+    /// Remplace partout la fiche gardee par la version relue (meme code). Les dates de
+    /// scan et l'ordre des listes ne bougent pas. Une version qui aurait PERDU sa note
+    /// (fiche videe dans la base) ne remplace pas la bonne.
+    func replaceSaved(_ fresh: CatalogProduct) throws {
+        func keep(_ old: CatalogProduct) -> Bool {
+            old.barcode != fresh.barcode || old.source == .local
+                || (ProductScore.evaluate(old).value != nil && ProductScore.evaluate(fresh).value == nil)
+        }
+        func swap(_ list: [CatalogProduct]) -> [CatalogProduct] { list.map { keep($0) ? $0 : fresh } }
+        let h = swap(history), f = swap(favorites)
+        let s = scans.map { keep($0.product) ? $0 : ScanRecord(id: $0.id, product: fresh, scannedAt: $0.scannedAt, via: $0.via) }
+        if h != history { try commit(h, "history.json"); history = h }
+        if f != favorites { try commit(f, "favorites.json"); favorites = f }
+        if s != scans { try commit(s, "scans.json"); scans = s }
+    }
+
+    /// Relit les fiches sans note, dans le budget commun de requetes. S'arrete des que
+    /// la base ne repond plus: ce sera pour la prochaine ouverture.
+    func refreshUnscored() async {
+        let stale = needingRefresh()
+        // Toutes en une requete: fiche par fiche, l'ouverture de Yuko usait le quota du scan.
+        let fresh = await ProductCatalog.indexProducts(codes: stale.filter { $0.source == .food }.map(\.barcode)) ?? [:]
+        for f in fresh.values {
+            do { try replaceSaved(f) }
+            catch { AppLog.data.error("Yuko: fiche relue non enregistrée: \(error.localizedDescription, privacy: .public)"); return }
+        }
+        for p in stale where fresh[p.barcode] == nil {
+            guard !Task.isCancelled, await CatalogBudget.shared.take() else { return }
+            let (r, status) = await ProductCatalog.complete(p)
+            switch r {
+            case .found(let fresh):
+                ProductCache.put(fresh)
+                do { try replaceSaved(fresh) }
+                catch { AppLog.data.error("Yuko: fiche relue non enregistrée: \(error.localizedDescription, privacy: .public)"); return }
+            case .notFound: continue
+            case .unavailable:
+                if status == 429 { await CatalogBudget.shared.blocked() }
+                return
+            }
+        }
     }
 
     // MARK: Scans
@@ -185,7 +323,7 @@ final class ProductStore: ObservableObject {
     func eraseAll() throws {
         let fm = FileManager.default
         if fm.fileExists(atPath: directory.path) { try fm.removeItem(at: directory) }
-        history = []; favorites = []; localProducts = []; scans = []; enrichments = []; petProfiles = []; loadProblems = []
+        history = []; favorites = []; localProducts = []; scans = []; enrichments = []; petProfiles = []; autoLabels = [:]; estimates = [:]; loadProblems = []
     }
 
     // MARK: Fichiers
@@ -290,6 +428,8 @@ struct ScanRecord: Codable, Identifiable, Equatable {
 
 struct Enrichment: Codable, Equatable {
     let barcode: String
-    let ingredientsText: String
-    let addedAt: Date
+    var ingredientsText: String?
+    /// Valeurs pour 100 g lues sur le tableau nutritionnel (absent des anciens fichiers).
+    var nutriments: CatalogProduct.Nutriments?
+    var addedAt: Date
 }

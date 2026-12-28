@@ -89,6 +89,8 @@ final class Lot6FoodLogTests: XCTestCase {
         ProductCatalog.session = URLSession(configuration: c)
         defer { ProductCatalog.session = saved }
 
+        WorldFood.current = .empty   // sans la base de l'app, qui repond aussi hors ligne
+        defer { WorldFood.current = .shared }
         StubURLProtocol.failWith = URLError(.notConnectedToInternet)
         let old = await FoodSearchService.search("nutella")
         XCTAssertTrue(old.isEmpty, "l'ancienne API ne sait dire que 'vide'")

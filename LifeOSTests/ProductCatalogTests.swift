@@ -31,6 +31,8 @@ final class ProductCatalogTests: XCTestCase {
         let c = URLSessionConfiguration.ephemeral
         c.protocolClasses = [StubURLProtocol.self]
         ProductCatalog.session = URLSession(configuration: c)
+        WorldFood.current = .empty
+        CosmeticIndex.current = .empty   // ces tests parlent de la base en ligne
         StubURLProtocol.routes = []; StubURLProtocol.failWith = nil; StubURLProtocol.requested = []
         // Budget partage: un 429 simule dans un test ne doit pas suspendre le suivant.
         let reset = expectation(description: "budget")
@@ -38,7 +40,7 @@ final class ProductCatalogTests: XCTestCase {
         wait(for: [reset], timeout: 2)
         ProductCache.directory = FileManager.default.temporaryDirectory.appendingPathComponent("yuko-\(UUID())")
     }
-    override func tearDown() { ProductCache.clear() }
+    override func tearDown() { WorldFood.current = .shared; ProductCache.clear(); CosmeticIndex.current = .shared }
 
     private func json(_ s: String) -> Data { Data(s.utf8) }
 
@@ -88,8 +90,10 @@ final class ProductCatalogTests: XCTestCase {
         // Pas de route: les deux bases repondent 404 {"status":0}.
         let (r, trace) = await ProductCatalog.lookup(barcode: "0000000000017")
         XCTAssertEqual(r, .notFound)
-        XCTAssertTrue(StubURLProtocol.requested.allSatisfy { $0.path.contains("/api/v3/product/") }, "une requête universelle par forme du code")
-        XCTAssertEqual(StubURLProtocol.requested.count, trace.normalized?.candidates.count)
+        // La base de secours est demandee une fois, apres.
+        let main = StubURLProtocol.requested.filter { $0.host != "barcode.tn3w.dev" }
+        XCTAssertTrue(main.allSatisfy { $0.path.contains("/api/v3/product/") }, "une requête universelle par forme du code")
+        XCTAssertEqual(main.count, trace.normalized?.candidates.count)
     }
 
     func testServerErrorIsUnavailable() async {
@@ -178,14 +182,14 @@ final class ProductCatalogTests: XCTestCase {
         XCTAssertNotNil(ProductScore.evaluate(full).value, "la ligne se complete ensuite par l'API produit")
     }
 
-    /// Budget des lectures fiche par fiche: 20 par minute, et arret d'une minute
+    /// Budget des lectures fiche par fiche: 5 par minute, le reste pour les scans, et arret d'une minute
     /// apres un 429 (Open Food Facts bloque l'adresse si on insiste).
     func testRequestBudgetCapsAndPausesAfter429() async {
         let b = CatalogBudget()
         let t0 = Date()
         var ok = 0
         for _ in 0..<70 { if await b.take(now: t0) { ok += 1 } }
-        XCTAssertEqual(ok, 60)
+        XCTAssertEqual(ok, 5)
         let reopened = await b.take(now: t0.addingTimeInterval(61))
         XCTAssertTrue(reopened, "la minute suivante rouvre")
         await b.blocked(now: t0.addingTimeInterval(61))
@@ -207,7 +211,12 @@ final class ProductCatalogTests: XCTestCase {
         StubURLProtocol.routes = [("search.openfoodfacts.org", 200, json(#"{"page_count":1,"hits":[]}"#))]
         _ = await ProductCatalog.search("jambon")
         let first = StubURLProtocol.requested.first?.absoluteString.removingPercentEncoding ?? ""
-        XCTAssertTrue(first.contains(#"countries_tags:"en:france""#), first)
+        XCTAssertTrue(first.contains("cgi/search.pl") && first.contains("tag_0=en:france"), first)
+        // En repli, le moteur de recherche filtre avec le nom ACTUEL du champ: l'ancien
+        // (`countries_tags`) repond 400 depuis son renommage (mesure le 27 dec.).
+        let index = StubURLProtocol.requested.first { $0.host == "search.openfoodfacts.org" }?.absoluteString.removingPercentEncoding ?? ""
+        XCTAssertTrue(index.contains(#"countries:"en:france""#), index)
+        XCTAssertFalse(index.contains(#"countries_tags:"#), index)
     }
 
     func testMatchingNamesComeFirst() {
@@ -456,7 +465,9 @@ final class ProductScoreTests: XCTestCase {
         XCTAssertNil(r.value)
         XCTAssertEqual(Set(r.missing), ["énergie", "sucres", "liste des ingrédients"])
         let valuesNoList = product("Eau", categories: ["en:waters"], ingredients: nil, kcal: 0, sugars: 0, sat: nil, salt: nil)
-        XCTAssertNil(ProductScore.evaluate(valuesNoList).value, "sans liste, les additifs ne sont pas supposés absents")
+        let p = ProductScore.evaluate(valuesNoList)
+        XCTAssertTrue(p.provisional)
+        XCTAssertEqual(p.value, 83, "sans liste, les additifs ne sont pas supposés absents : (60 + 15) / 90")
     }
 
     func testSugaryWaterIsNotPlainWater() {
@@ -492,7 +503,9 @@ final class ProductScoreTests: XCTestCase {
 
     func testMostlyUnrecognisedCosmeticIsNotEvaluatedButMostlyKnownIs() {
         let mixed = product("Y", source: .beauty, ingredients: "Aqua, Glycerin, Zorblax, Quintex-9, Frumple Acid")
-        XCTAssertNil(ProductScore.evaluate(mixed).value, "2 inconnus sur 5 = 60 % reconnus")
+        let half = ProductScore.evaluate(mixed)
+        XCTAssertTrue(half.provisional, "3 inconnus sur 5 = 40 % reconnus")
+        XCTAssertEqual(half.value, 70, "les inconnus coûtent la moitié de leur part : 100 - 50 x 60 %")
         let mostly = product("Z", source: .beauty,
             ingredients: "Aqua, Glycerin, Cetearyl Alcohol, Dimethicone, Phenoxyethanol, Simmondsia Chinensis Seed Oil, Tocopherol, Xanthan Gum, Citric Acid, Zorblax")
         let r = ProductScore.evaluate(mostly)
@@ -563,13 +576,41 @@ final class ProductScoreTests: XCTestCase {
         // Aspartame: risque eleve (CIRC 2B) -> plafond de 49.
         XCTAssertEqual(ProductScore.evaluate(sweetened).value, 49)
         let incomplete = product("Whey", categories: ["en:protein-powders"], ingredients: nil, protein: 78)
-        XCTAssertNil(ProductScore.evaluate(incomplete).value)
+        XCTAssertTrue(ProductScore.evaluate(incomplete).provisional)
+        XCTAssertNil(ProductScore.evaluate(product("Whey", categories: ["en:protein-powders"], ingredients: nil)).value, "sans protéines : pas de note")
         XCTAssertTrue(ProductScore.evaluate(incomplete).missing.contains("liste des ingrédients"))
     }
 
-    func testOtherSupplementsAreNotScored() {
-        let vit = product("Vitamine D3", categories: ["en:dietary-supplements", "en:vitamins"], kcal: nil, sugars: nil)
-        guard case .notApplicable = ProductScore.evaluate(vit).outcome else { return XCTFail() }
+    /// Demande du 27 dec.: les complements ont une note, sur leur propre methode.
+    func testSupplementsHaveTheirOwnScore() {
+        var vit = product("Vitamine D3", categories: ["en:dietary-supplements", "en:vitamins"], kcal: nil, sugars: 0)
+        vit.micros = ["vitamin-d": 0.000025]
+        let ok = ProductScore.evaluate(vit)
+        XCTAssertEqual(ok.method, "Compléments")
+        XCTAssertEqual(ok.value, 100, "aucun additif surveillé, 25 % de la limite, sans sucre")
+        XCTAssertFalse(ok.provisional)
+        vit.micros = ["vitamin-d": 0.00015]
+        let high = ProductScore.evaluate(vit)
+        XCTAssertEqual(high.value, 49, "150 µg dépassent la limite de 100 µg : plafond")
+        XCTAssertTrue(high.flags.contains { $0.name.contains("vitamine D") })
+        vit.micros = ["vitamin-d": 5]
+        XCTAssertFalse(ProductScore.evaluate(vit).flags.contains { $0.name.contains("Dose") }, "5 g : erreur d'unité de la base, pas une alerte")
+        vit.micros = nil
+        XCTAssertEqual(ProductScore.evaluate(vit).value, 85, "dose inconnue : mi-points")
+        XCTAssertTrue(ProductScore.evaluate(vit).provisional)
+        vit.ingredientsText = nil
+        XCTAssertTrue(ProductScore.evaluate(vit).provisional)
+    }
+
+    /// Fiches reelles: une barre et un yaourt proteine sont ranges dans "bodybuilding".
+    func testFoodSoldAsASupplementIsScoredAsFood() {
+        var bar = product("Protein Bar", categories: ["en:bodybuilding-supplements", "en:protein-bars"], kcal: 380, sugars: 3, sat: 4, salt: 0.5, protein: 30)
+        bar.servingSize = "1 bar (50 g)"
+        XCTAssertEqual(ProductScore.evaluate(bar).method, "Aliments")
+        var creatine = product("Creatine", categories: ["en:bodybuilding-supplements"], kcal: nil, sugars: nil, sat: nil, salt: nil)
+        creatine.servingSize = "3.4 g"
+        XCTAssertEqual(ProductScore.evaluate(creatine).method, "Compléments")
+        XCTAssertNotNil(ProductScore.evaluate(creatine).value)
     }
 
     func testCosmeticUsesIngredientMethod() {
@@ -587,7 +628,7 @@ final class ProductScoreTests: XCTestCase {
         XCTAssertNil(r.value)
         XCTAssertTrue(r.missing.contains("sucres"))
         let noIngredients = ProductScore.evaluate(product(ingredients: nil))
-        XCTAssertNil(noIngredients.value)
+        XCTAssertTrue(noIngredients.provisional, "note provisoire, jamais une note normale")
         XCTAssertTrue(noIngredients.missing.contains("liste des ingrédients"))
         let cosmetic = ProductScore.evaluate(product(source: .beauty, ingredients: nil))
         XCTAssertNil(cosmetic.value)
@@ -648,7 +689,7 @@ final class ProductScoreTests: XCTestCase {
     func testDeterministicAndVersioned() {
         let p = product(kcal: 250, sugars: 12, sat: 3, salt: 0.8, fiber: 2, protein: 5)
         XCTAssertEqual(ProductScore.evaluate(p), ProductScore.evaluate(p))
-        XCTAssertTrue(ProductScore.version.hasPrefix("LifeOS Qualité 2.0"))
+        XCTAssertTrue(ProductScore.version.hasPrefix("LifeOS Qualité 3.2"))
         XCTAssertFalse(ProductScore.version.lowercased().contains("yuka"))
     }
 

@@ -27,6 +27,8 @@ enum CosmeticINCI {
 
     /// Part minimale d'ingredients reconnus pour noter.
     static let minimumCoverage = 0.8
+    /// En dessous de cette part, meme une note provisoire ne voudrait rien dire.
+    static let provisionalCoverage = 0.3
     /// Nombre minimal d'ingredients reconnus (une liste de deux mots ne suffit pas).
     static let minimumRecognized = 3
 
