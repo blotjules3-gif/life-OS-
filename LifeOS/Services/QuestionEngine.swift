@@ -136,7 +136,7 @@ enum QuestionEngine {
         let conversationBlock = recentConversation.suffix(6).map { "[\($0.role)] \($0.text)" }.joined(separator: "\n")
 
         let instructions = """
-        Tu es le coach LifeOS. Tu dois formuler la PROCHAINE question à poser à l'utilisateur pour compléter son profil.
+        Tu es le coach Re:solve. Tu dois formuler la PROCHAINE question à poser à l'utilisateur pour compléter son profil.
 
         Champs prioritaires à demander (le premier est le plus important) :
         \(candidateList)

@@ -902,7 +902,7 @@ enum ProductCatalog {
         guard !product.isMedicine else { return .none("Pas d'alternative pour un médicament : demande à ton pharmacien.") }
         guard product.source != .local else { return .none("Fiche créée sur l'appareil : pas de catégorie pour chercher.") }
         let current = ProductScore.evaluate(product)
-        guard let currentValue = current.value else { return .none("Pas de comparaison possible : ce produit n'a pas de note LifeOS.") }
+        guard let currentValue = current.value else { return .none("Pas de comparaison possible : ce produit n'a pas de note Re:solve.") }
         let generic: Set<String> = ["en:non-food-products", "en:open-beauty-facts", "en:beverages", "en:plant-based-foods-and-beverages",
                                     "en:open-pet-food-facts"]
         // Seulement une etiquette bien formee: la base contient aussi des etiquettes

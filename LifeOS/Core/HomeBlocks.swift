@@ -530,7 +530,7 @@ struct HomeTodayBlock: View {
             .foregroundStyle(Theme.textPrimary)
             .accessibilityHint("Demande l'accès au calendrier du téléphone")
         case .denied:
-            Text("Calendrier non autorisé : Réglages > LifeOS > Calendriers.")
+            Text("Calendrier non autorisé : Réglages > Re:solve > Calendriers.")
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
         default:
@@ -788,7 +788,7 @@ struct HomeWatchBlock: View {
                            progress: sleepGoal > 0 ? h / sleepGoal : nil, empty: false)
         case .budget:
             guard let left = v.budgetLeftCents else {
-                return Reading(value: "–", detail: "Aucune enveloppe. Crée un budget dans Ynabi.", progress: nil, empty: true)
+                return Reading(value: "–", detail: "Aucune enveloppe. Crée un budget par enveloppes.", progress: nil, empty: true)
             }
             let euros = Double(left) / 100
             return Reading(value: euros.formatted(.currency(code: "EUR").precision(.fractionLength(0))),

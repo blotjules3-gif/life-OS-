@@ -66,7 +66,7 @@ enum CVDocument {
 
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = [kCGPDFContextTitle as String: f.name.isEmpty ? "CV" : "CV \(f.name)",
-                               kCGPDFContextCreator as String: "LifeOS"]
+                               kCGPDFContextCreator as String: "Re:solve"]
         return UIGraphicsPDFRenderer(bounds: frame, format: format).pdfData { ctx in
             for c in containers {
                 let range = layout.glyphRange(for: c)
@@ -81,7 +81,7 @@ enum CVDocument {
     static func write(_ f: Fields) throws -> URL {
         let safe = f.name.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: "-")
             .trimmingCharacters(in: .whitespaces)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("CV \(safe.isEmpty ? "LifeOS" : safe).pdf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("CV \(safe.isEmpty ? "Resolve" : safe).pdf")
         try pdf(f).write(to: url, options: .atomic)
         return url
     }

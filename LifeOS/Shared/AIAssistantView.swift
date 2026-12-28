@@ -610,7 +610,7 @@ final class AIAssistantViewModel: ObservableObject {
         case .scheduleReminder:
             if let body = action.reminderBody {
                 let delay = TimeInterval(action.delaySeconds ?? 3600)
-                scheduleLocalNotification(title: "LifeOS", body: body, delay: delay)
+                scheduleLocalNotification(title: "Re:solve", body: body, delay: delay)
                 showToast("Rappel programmé", module: nil)
             }
         case .createChallenge:
@@ -1349,7 +1349,7 @@ struct AIAssistantView: View {
             .accessibilitySortPriority(-1)
             VStack(spacing: 3) {
                 HStack(spacing: 6) {
-                    Text("Assistant LifeOS")
+                    Text("Assistant Re:solve")
                         .font(.system(size: 16, weight: .semibold))
                     // Loop 23 fix M1 — indicateur visuel Voice Mode ON
                     if CoachVoiceMode.shared.isActive {

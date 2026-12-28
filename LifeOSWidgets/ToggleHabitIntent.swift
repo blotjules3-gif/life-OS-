@@ -11,7 +11,7 @@ import WidgetKit
 @available(iOS 17.0, *)
 struct SetHabitIntent: AppIntent {
     static let title: LocalizedStringResource = "Cocher une habitude"
-    static let description = IntentDescription("Coche ou décoche une habitude depuis le widget, sans ouvrir LifeOS.")
+    static let description = IntentDescription("Coche ou décoche une habitude depuis le widget, sans ouvrir Re:solve.")
 
     @Parameter(title: "Identifiant de l'habitude")
     var habitID: String

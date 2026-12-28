@@ -156,7 +156,7 @@ struct MCPConsent: Sendable, Codable, Hashable {
 struct DefaultLifeOSMCPBridge: MCPServerBridge {
 
     let id = "lifeos.mcp.v1"
-    let displayName = "LifeOS"
+    let displayName = "Re:solve"
 
     var availableResources: [MCPResource] {
         [

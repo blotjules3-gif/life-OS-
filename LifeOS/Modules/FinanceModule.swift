@@ -224,7 +224,7 @@ struct BudgetView: View {
                     monthBar
                     if let error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(Theme.warning) }
                     if envelopes.isEmpty {
-                        EmptyState(icon: "tray.2", title: "Aucune enveloppe", message: "Crée des enveloppes (Courses, Loisirs…) avec un plafond mensuel. Les dépenses Bankino de la même catégorie y sont comptées.")
+                        EmptyState(icon: "tray.2", title: "Aucune enveloppe", message: "Crée des enveloppes (Courses, Loisirs…) avec un plafond mensuel. Les dépenses de tes comptes de la même catégorie y sont comptées.")
                     } else {
                         ForEach(envelopes) { e in envelopeCard(e) }
                     }
@@ -282,7 +282,7 @@ struct BudgetView: View {
                         .glassControl(Capsule()).foregroundStyle(Theme.textPrimary)
                 }.buttonStyle(.plain)
             }
-            Text("Compte les opérations Bankino « \(e.countedCategory) »" + (e.carryOver ? " · report du reste activé" : ""))
+            Text("Compte les opérations « \(e.countedCategory) »" + (e.carryOver ? " · report du reste activé" : ""))
                 .font(.caption2).foregroundStyle(Theme.textSecondary)
             ForEach(mine) { entry in
                 Button { editingEntry = entry } label: {
@@ -337,7 +337,7 @@ struct EnvelopeEditor: View {
             Form {
                 TextField("Nom (ex: Courses)", text: $name)
                 AmountRow(title: "Plafond mensuel", text: $budget)
-                Picker("Opérations Bankino comptées", selection: $category) {
+                Picker("Opérations comptées", selection: $category) {
                     Text("Catégorie du même nom").tag("")
                     ForEach(cats, id: \.self) { Text($0).tag($0) }
                 }

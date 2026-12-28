@@ -487,7 +487,7 @@ private struct WeeklyShareCard: View {
             HStack(spacing: 6) {
                 Image(systemName: "infinity")
                     .font(.system(size: 13, weight: .semibold))
-                Text("LifeOS")
+                Text("Re:solve")
                     .font(.system(size: 15, weight: .bold))
             }
             .foregroundStyle(Color.white.opacity(0.5))

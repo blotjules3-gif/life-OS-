@@ -91,7 +91,7 @@ struct StepsView: View {
                         VStack(spacing: 12) {
                             EmptyState(icon: "figure.walk",
                                        title: "Aucun pas pour l'instant",
-                                       message: "LifeOS lit tes pas dans Apple Santé. Si tu as refusé l'accès, tu peux l'autoriser dans Réglages.")
+                                       message: "Re:solve lit tes pas dans Apple Santé. Si tu as refusé l'accès, tu peux l'autoriser dans Réglages.")
                             Button {
                                 Task {
                                     _ = await HealthService.shared.requestAuthorization()
@@ -164,7 +164,7 @@ struct StepsView: View {
             Image(systemName: "trophy.fill").foregroundStyle(.fitTint)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Record : \(r.steps) pas").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary)
-                Text("Le \(r.day.formatted(.dateTime.day().month().year())) · plus haut jour vu par LifeOS dans Santé")
+                Text("Le \(r.day.formatted(.dateTime.day().month().year())) · plus haut jour vu par Re:solve dans Santé")
                     .font(.caption).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
@@ -176,10 +176,10 @@ struct StepsView: View {
             Toggle("Me prévenir quand l'objectif est atteint", isOn: $goalNotify).tint(.fitTint)
             // Dit clairement: c'est l'app qui constate, pas un declencheur Sante
             // en arriere-plan. Promettre l'inverse serait faux.
-            Text("Une notification par jour au plus, envoyée quand LifeOS voit l'objectif atteint (à l'ouverture de cet écran ou en tirant pour rafraîchir). Ce n'est pas un suivi en arrière-plan.")
+            Text("Une notification par jour au plus, envoyée quand Re:solve voit l'objectif atteint (à l'ouverture de cet écran ou en tirant pour rafraîchir). Ce n'est pas un suivi en arrière-plan.")
                 .font(.caption).foregroundStyle(Theme.textSecondary)
             if notifyDenied {
-                FitnessPermissionDenied(message: "Notifications refusées : LifeOS ne peut pas te prévenir.")
+                FitnessPermissionDenied(message: "Notifications refusées : Re:solve ne peut pas te prévenir.")
             }
         }
         .card()
@@ -229,7 +229,7 @@ struct SetsCSVFile: Transferable {
     let text: String
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { file in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("LifeOS-series.csv")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Resolve-series.csv")
             try file.text.write(to: url, atomically: true, encoding: .utf8)
             return SentTransferredFile(url)
         }
@@ -379,7 +379,7 @@ struct StrengthView: View {
         VStack(alignment: .leading, spacing: 8) {
             SectionHeader(title: "Export", subtitle: "\(sets.count) séries · CSV lisible par Numbers, Excel, Sheets")
             ShareLink(item: SetsCSVFile(text: SetsCSV.make(sets)),
-                      preview: SharePreview("Séries LifeOS (CSV)", image: Image(systemName: "tablecells"))) {
+                      preview: SharePreview("Séries Re:solve (CSV)", image: Image(systemName: "tablecells"))) {
                 Label("Exporter mes séries", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
             }
             .buttonStyle(LifeOSGlassButtonStyle(prominent: true))
@@ -554,7 +554,7 @@ struct ExerciseLibraryView: View {
             }
             Section {
                 // Dependance de contenu, dite telle quelle: aucune video n'est inventee.
-                Text("Démonstrations en vidéo : pas encore disponibles dans LifeOS.")
+                Text("Démonstrations en vidéo : pas encore disponibles dans Re:solve.")
                     .font(.caption).foregroundStyle(Theme.textSecondary)
             }
         }
@@ -977,7 +977,7 @@ struct MobilityRoutineView: View {
 
                     Toggle("Son entre les exercices", isOn: $soundOn).tint(.fitTint).card()
                     historyCard
-                    Text("Démonstrations en vidéo : pas encore disponibles dans LifeOS.")
+                    Text("Démonstrations en vidéo : pas encore disponibles dans Re:solve.")
                         .font(.caption).foregroundStyle(Theme.textSecondary)
                 }
                 .padding(Theme.pad)
@@ -1436,7 +1436,7 @@ struct StreaksView: View {
         guard await FitnessNotify.ensureAuthorized() else { reminderOn = false; reminderDenied = true; return }
         reminderDenied = false
         let c = UNMutableNotificationContent()
-        c.title = "Streakz"
+        c.title = "Séries d'habitudes"
         c.body = "Objectif : \(weeklyTarget) jour\(weeklyTarget > 1 ? "s" : "") actif\(weeklyTarget > 1 ? "s" : "") cette semaine. Muscu, Tabata ou mobilité, tout compte."
         c.sound = .default
         c.userInfo = ["route": "streakz"]

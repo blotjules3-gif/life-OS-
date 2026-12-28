@@ -112,7 +112,7 @@ final class ScreenTimeBlocker: ObservableObject {
         }
         #endif
         if String(describing: error).lowercased().contains("entitlement") {
-            return "Le blocage réel attend l'autorisation « Family Controls » d'Apple pour LifeOS. En attendant, le suivi manuel ci-dessous reste disponible."
+            return "Le blocage réel attend l'autorisation « Family Controls » d'Apple pour Re:solve. En attendant, le suivi manuel ci-dessous reste disponible."
         }
         return "Temps d'écran n'a pas pu être autorisé : \(error.localizedDescription). Sans l'autorisation Apple « Family Controls », c'est attendu ; le suivi manuel reste disponible."
     }
@@ -129,7 +129,7 @@ final class ScreenTimeBlocker: ObservableObject {
         record(end: end)
         scheduleSystemEnd(from: now, to: end)
         NotificationManager.shared.schedule(id: Self.endNotificationID, title: "Blocage terminé",
-                                            body: "Ouvre LifeOS pour libérer tes apps.", at: end)
+                                            body: "Ouvre Re:solve pour libérer tes apps.", at: end)
         lastError = nil
         #endif
     }
@@ -154,7 +154,7 @@ final class ScreenTimeBlocker: ObservableObject {
         } catch {
             // Le blocage reste actif et la fin sera appliquee a l'ouverture ; on dit
             // seulement que la fin automatique systeme n'est pas posee.
-            systemScheduleError = "Fin automatique non programmée par iOS (\(error.localizedDescription)) : le blocage sera levé à la prochaine ouverture de LifeOS."
+            systemScheduleError = "Fin automatique non programmée par iOS (\(error.localizedDescription)) : le blocage sera levé à la prochaine ouverture de Re:solve."
         }
     }
     #endif
@@ -233,7 +233,7 @@ struct ScreenBlockCard: View {
             Button(role: .destructive) { blocker.unblock() } label: {
                 Text("Débloquer maintenant").frame(maxWidth: .infinity)
             }.buttonStyle(LifeOSGlassButtonStyle())
-            Text("À l'heure de fin, une notification te prévient ; le blocage est levé dès que LifeOS s'ouvre, sur n'importe quel écran.").font(.caption2).foregroundStyle(.secondary)
+            Text("À l'heure de fin, une notification te prévient ; le blocage est levé dès que Re:solve s'ouvre, sur n'importe quel écran.").font(.caption2).foregroundStyle(.secondary)
             if let e = blocker.systemScheduleError { Text(e).font(.caption2).foregroundStyle(Theme.warning) }
         } else {
             Button { showPicker = true } label: {

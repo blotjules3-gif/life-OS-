@@ -29,7 +29,7 @@ enum DemoSeed {
             ("Boire 2 L d'eau",   "drop.fill",         8, 0,  0x4CC38A),
             ("Marcher 8 000 pas", "figure.walk",      12, 30, 0x618EF1),
             ("Lire 20 minutes",   "book.fill",        21, 0,  0xC98FE8),
-            ("Etirements",        "figure.flexibility", 7, 15, 0xF2A65A)
+            ("Étirements",        "figure.flexibility", 7, 15, 0xF2A65A)
         ]
         for (i, h) in habits.enumerated() {
             let habit = Habit(name: h.0, icon: h.1, colorHex: h.4,
@@ -46,7 +46,7 @@ enum DemoSeed {
         // Taches du jour.
         let todos: [(String, Int, Int, Bool, Int)] = [
             ("Appeler le dentiste",        10, 0,  true,  1),
-            ("Preparer la reunion equipe", 14, 0,  false, 2),
+            ("Préparer la réunion d'équipe", 14, 0,  false, 2),
             ("Courses de la semaine",      18, 30, false, 0)
         ]
         for t in todos {
@@ -55,8 +55,8 @@ enum DemoSeed {
 
         // Nutrition du jour.
         let meals: [(String, Int, Double, Double, Double, String, Int)] = [
-            ("Flocons d'avoine, banane", 420, 14, 68, 9,  "Petit-dejeuner", 8),
-            ("Poulet, riz, brocoli",     610, 45, 62, 18, "Dejeuner",       13),
+            ("Flocons d'avoine, banane", 420, 14, 68, 9,  "Petit-déjeuner", 8),
+            ("Poulet, riz, brocoli",     610, 45, 62, 18, "Déjeuner",       13),
             ("Yaourt grec, amandes",     230, 18, 12, 12, "Collation",      16)
         ]
         for m in meals {
@@ -83,13 +83,13 @@ enum DemoSeed {
 
         // Argent. Les soldes passent par LedgerService, jamais ecrits a la main.
         let courant = Account(name: "Compte courant", kind: "Courant", balance: 2480)
-        let epargne = Account(name: "Livret", kind: "Epargne", balance: 6150)
+        let epargne = Account(name: "Livret", kind: "Épargne", balance: 6150)
         ctx.insert(courant); ctx.insert(epargne)
         let ops: [(Double, String, String, Int)] = [
-            (-38.40,  "Courses",    "Supermarche",       0),
+            (-38.40,  "Courses",    "Supermarché",       0),
             (-12.90,  "Transport",  "Abonnement bus",    1),
             (-64.00,  "Sorties",    "Restaurant",        2),
-            (2150.00, "Salaire",    "Salaire septembre", 4),
+            (2150.00, "Salaire",    "Salaire", 4),
             (-29.99,  "Abonnement", "Salle de sport",    5)
         ]
         for o in ops {

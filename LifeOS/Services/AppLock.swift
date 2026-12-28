@@ -67,7 +67,7 @@ final class AppLock {
         do {
             let ok = try await context.evaluatePolicy(
                 .deviceOwnerAuthentication,
-                localizedReason: "Déverrouille LifeOS pour accéder à tes données."
+                localizedReason: "Déverrouille Re:solve pour accéder à tes données."
             )
             if ok { isLocked = false }
         } catch {
@@ -89,7 +89,7 @@ struct AppLockScreen: View {
                     .font(.system(size: 44, weight: .semibold))
                     .foregroundStyle(Color.accentColor)
                 VStack(spacing: 6) {
-                    Text("LifeOS est verrouillé")
+                    Text("Re:solve est verrouillé")
                         .font(.system(size: 22, weight: .bold))
                     Text("Tes données restent privées.")
                         .font(.subheadline)

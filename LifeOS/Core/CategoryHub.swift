@@ -16,13 +16,11 @@ import SwiftUI
 struct CategoryTool: Identifiable, Hashable {
     let id = UUID()
     let icon: String
-    /// Nom ecrit dans le code. Le nom affiche vient de Notion s'il existe.
+    /// Identifiant stable (liens, reglages, widgets). Jamais affiche: voir `title`.
     let defaultTitle: String
-    var title: String { ToolNames.name(for: alias) ?? defaultTitle }
+    var title: String { ToolNames.display(alias: alias, code: defaultTitle) }
     var subtitle: String = ""
-    /// Nom descriptif d'origine ("Langues", "Medicaments"). Les outils portent
-    /// maintenant un nom proche de l'app qu'ils remplacent ("Trilingo" pour
-    /// Duolingo); celui-ci reste cherchable pour qui tape ce qu'il veut faire.
+    /// Nom descriptif ("Langues", "Medicaments"): c'est lui que l'utilisateur voit.
     var alias: String = ""
     var tint: Color = Theme.accent
     var fullScreen: Bool = false        // true = présenté en plein écran (cache la barre LifeOS)
@@ -675,7 +673,7 @@ private var sleepTools: [CategoryTool] { [
 ] }
 
 private var nutritionTools: [CategoryTool] { [
-    .init("timer", "Zerø", "16:8, 18:6, OMAD — façon Zero", alias: "Jeûne intermittent", tint: .nutriTint) { FastingView() },
+    .init("timer", "Zerø", "16:8, 18:6, un repas par jour", alias: "Jeûne intermittent", tint: .nutriTint) { FastingView() },
     .init("chart.pie.fill", "Yumzio", "Journal du jour + objectifs", alias: "Calories & macros", tint: .nutriTint) { CalAIView() },
     .init("refrigerator.fill", "Fridgy", "Inventaire + idées repas", alias: "Mon frigo", tint: .nutriTint) { FridgeView() },
     .init("cart.fill", "Bringo", "Par rayon, cochable", alias: "Liste de courses", tint: .nutriTint) { ShoppingListView() },
@@ -724,7 +722,7 @@ private var financeTools: [CategoryTool] { [
     .init("building.columns.fill", "Bankino", "Solde + transactions + alertes", alias: "Comptes & dépenses", tint: .finTint) { AccountsView() },
     .init("tray.2.fill", "Ynabi", "Catégorise et plafonne", alias: "Budget par enveloppes", tint: .finTint) { BudgetView() },
     .init("repeat.circle.fill", "Pocket Money", "Détecte les oubliés + résilie", alias: "Abonnements", tint: .finTint) { SubscriptionsView() },
-    .init("person.2.circle.fill", "Quadricount", "Tricount intégré", alias: "Split entre potes", tint: .finTint) { SplitView() },
+    .init("person.2.circle.fill", "Quadricount", "Qui a payé, qui doit combien", alias: "Split entre potes", tint: .finTint) { SplitView() },
     .init("target", "Kapital", "Projection temps restant", alias: "Objectifs d'épargne", tint: .finTint) { SavingsView() },
     .init("link.circle.fill", "Linxa", "Tous tes comptes agrégés", alias: "Solde global", tint: .finTint) { BankOverviewView() },
 ] }
@@ -748,7 +746,7 @@ private var learningTools: [CategoryTool] { [
     .init("character.bubble.fill", "Trilingo", "Cours quotidien : placement, écoute, oral, révisions", alias: "Langues", tint: .learnTint) { TrilingoView() },
     .init("rectangle.on.rectangle.angled", "Anko", "Répétition espacée (SM-2)", alias: "Flashcards", tint: .learnTint) { FlashcardsView() },
     .init("lightbulb.max.fill", "Headwave", "Une pépite par jour", alias: "Micro-learning du jour", tint: .learnTint) { MicroLearningView() },
-    .init("books.vertical.fill", "Blinklist", "Tes idées clés — Blinkist", alias: "Résumés de livres", tint: .learnTint) { BookSummariesView() },
+    .init("books.vertical.fill", "Blinklist", "Tes idées clés", alias: "Résumés de livres", tint: .learnTint) { BookSummariesView() },
     .init("chart.bar.fill", "Coursia", "Skill → jalons", alias: "Plan de montée en compétence", tint: .learnTint) { SkillPlanView() },
 ] }
 
@@ -784,6 +782,6 @@ private var travelTools: [CategoryTool] { [
     .init("coloncurrencysign.circle.fill", "Xchange", "27 devises, taux BCE du jour, hors ligne", alias: "Convertisseur", tint: .travelTint) { CurrencyConverterView() },
     .init("character.bubble.fill", "iTraduis", "5 langues, prononcées à voix haute", alias: "Phrases de voyage", tint: .travelTint) { PhrasebookView() },
     .init("globe", "Goggle Traduction", "12 langues, hors-ligne (Apple Translation)", alias: "Traduction", tint: .travelTint) { TranslationView() },
-    .init("airplane.departure", "Envol", "Comparateur de vols, moteur LifeOS multi-sources", alias: "Comparateur de vols", tint: .travelTint) { FlightCompareView() },
+    .init("airplane.departure", "Envol", "Comparateur de vols, moteur Re:solve multi-sources", alias: "Comparateur de vols", tint: .travelTint) { FlightCompareView() },
     .init("airplane.circle.fill", "Flighto", "Compte à rebours & statut", alias: "Suivi des vols", tint: .travelTint) { FlightTrackerView() },
 ] }

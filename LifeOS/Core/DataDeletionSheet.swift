@@ -26,7 +26,7 @@ struct DataDeletionSheet: View {
         NavigationStack {
             List {
                 Section {
-                    Text("Toutes tes données LifeOS sont stockées **uniquement sur cet appareil**. Aucun serveur ne les conserve. Cette action est **irréversible**.")
+                    Text("Toutes tes données Re:solve sont stockées **uniquement sur cet appareil**. Aucun serveur ne les conserve. Cette action est **irréversible**.")
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
                 }

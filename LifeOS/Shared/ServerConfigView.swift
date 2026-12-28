@@ -42,7 +42,7 @@ struct ServerConfigView: View {
                     }
                     .padding(.vertical, 4)
                 } header: {
-                    Text("Connexion backend LifeOS")
+                    Text("Connexion backend Re:solve")
                 } footer: {
                     Text("Lance le serveur sur ton Mac puis entre son adresse IP locale (même réseau Wi-Fi). Exemple : http://192.168.1.7:8000")
                         .font(.caption)

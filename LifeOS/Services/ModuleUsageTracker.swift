@@ -109,7 +109,7 @@ final class ModuleUsageTracker: @unchecked Sendable {
     /// Résumé texte prêt pour la console ou un rapport.
     func textReport() -> String {
         let rows = report()
-        var out = "═══ Module Usage LifeOS ═══\n"
+        var out = "═══ Module Usage Re:solve ═══\n"
         for r in rows {
             let count = String(r.count).padding(toLength: 5, withPad: " ", startingAt: 0)
             let perDay = String(format: "%.2f", r.perDay).padding(toLength: 6, withPad: " ", startingAt: 0)

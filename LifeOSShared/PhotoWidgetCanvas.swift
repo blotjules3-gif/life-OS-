@@ -166,9 +166,9 @@ struct PhotoWidgetContentView: View {
             message(icon: "photo.on.rectangle.angled",
                     title: hasConfigs ? "Choisis un widget" : "Aucun widget photo",
                     detail: hasConfigs ? "Touche longuement ce widget, puis Modifier pour choisir lequel afficher."
-                                       : "Crée-le dans LifeOS : Profil, Widgets photo.")
+                                       : "Crée-le dans Re:solve : Profil, Widgets photo.")
         case .deleted:
-            message(icon: "trash.slash", title: "Widget supprimé dans LifeOS",
+            message(icon: "trash.slash", title: "Widget supprimé dans Re:solve",
                     detail: "Choisis-en un autre : touche longuement, puis Modifier.")
         case .placeholder:
             message(icon: "photo.on.rectangle.angled", title: "Widget photo",
@@ -181,7 +181,7 @@ struct PhotoWidgetContentView: View {
     @ViewBuilder
     private func content(_ c: PhotoWidgetConfig) -> some View {
         if let missing = c.missingContent {
-            message(icon: c.template.icon, title: c.name, detail: missing + " Ouvre LifeOS pour le faire.",
+            message(icon: c.template.icon, title: c.name, detail: missing + " Ouvre Re:solve pour le faire.",
                     ink: PhotoWidgetLayoutRules.ink(on: c.style.backgroundColor).color)
         } else {
             switch c.template {

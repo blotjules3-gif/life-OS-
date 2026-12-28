@@ -714,7 +714,7 @@ struct AnkoImportExportSheet: View {
         let notes = FlashcardCSV.notes(from: cards)
         exportCount = notes.count
         guard !notes.isEmpty else { exportURL = nil; return }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("LifeOS-flashcards.csv")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Resolve-flashcards.csv")
         do { try FlashcardCSV.export(notes).write(to: url, atomically: true, encoding: .utf8); exportURL = url }
         catch { exportURL = nil; show("Export impossible: \(error.localizedDescription)", error: true) }
     }
@@ -768,7 +768,7 @@ struct MicroLearningView: View {
                         }
                         ForEach(shown) { n in notionRow(n) }
                     }
-                    Text("Pas de catalogue de contenus pour l'instant: Headwave fait revenir les notions que tu notes, avec la même répétition espacée que tes flashcards.")
+                    Text("Pas de catalogue de contenus pour l'instant: cet outil fait revenir les notions que tu notes, avec la même répétition espacée que tes flashcards.")
                         .font(.caption).foregroundStyle(Theme.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(Theme.pad).frame(maxWidth: 760).frame(maxWidth: .infinity)

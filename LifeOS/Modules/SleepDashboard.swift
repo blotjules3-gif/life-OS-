@@ -640,14 +640,14 @@ struct BedtimeCalculatorView: View {
                     if let last = nights.first { lastNightCard(last) }
                     if !trend.isEmpty { trendCard }
                     historyCard
-                    IntegrationNotice(text: "Le réveil « intelligent » qui sonne pendant ton sommeil léger demande une analyse des mouvements la nuit, que LifeOS ne fait pas encore. Ici on calcule la fenêtre idéale par cycles de 90 min.")
+                    IntegrationNotice(text: "Le réveil « intelligent » qui sonne pendant ton sommeil léger demande une analyse des mouvements la nuit, que Re:solve ne fait pas encore. Ici on calcule la fenêtre idéale par cycles de 90 min.")
                 }
                 .frame(maxWidth: 720)
                 .frame(maxWidth: .infinity)
                 .padding(Theme.pad)
             }
         }
-        .navigationTitle("Sleep Circle").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Sommeil").navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) {
             Button { showLog = true } label: { Image(systemName: "plus") }.accessibilityLabel("Noter une nuit")
         } }
@@ -717,7 +717,7 @@ struct BedtimeCalculatorView: View {
             SectionHeader(title: "Cette nuit dans Santé")
             switch healthState {
             case .idle:
-                Text("Si ton Apple Watch ou une autre app suit ton sommeil, LifeOS peut lire la nuit dernière dans Santé.")
+                Text("Si ton Apple Watch ou une autre app suit ton sommeil, Re:solve peut lire la nuit dernière dans Santé.")
                     .font(.footnote).foregroundStyle(Theme.textSecondary)
                 PrimaryButton(title: "Lire ma nuit dans Santé", icon: "heart.text.square", tint: .sleepTint) {
                     Task { await loadHealth() }
@@ -725,7 +725,7 @@ struct BedtimeCalculatorView: View {
             case .loading:
                 ProgressView().tint(.sleepTint).frame(maxWidth: .infinity)
             case .none:
-                Text("Aucune nuit trouvée dans Santé. Si tu n'as pas autorisé LifeOS : Réglages › Santé › Accès aux données › LifeOS. Sinon, note ta nuit à la main.")
+                Text("Aucune nuit trouvée dans Santé. Si tu n'as pas autorisé Re:solve : Réglages › Santé › Accès aux données › Re:solve. Sinon, note ta nuit à la main.")
                     .font(.footnote).foregroundStyle(Theme.textSecondary)
                 HStack(spacing: 10) {
                     PrimaryButton(title: "Noter à la main", icon: "square.and.pencil", tint: .sleepTint) { showLog = true }
@@ -758,7 +758,7 @@ struct BedtimeCalculatorView: View {
         if b.deepHours > 0 { parts.append("profond \(fmtH(b.deepHours))") }
         if b.remHours > 0 { parts.append("paradoxal \(fmtH(b.remHours))") }
         if b.awakenings > 0 { parts.append("\(b.awakenings) réveil\(b.awakenings > 1 ? "s" : "")") }
-        return parts.joined(separator: " · ") + ". Phases mesurées par ta montre, pas par LifeOS."
+        return parts.joined(separator: " · ") + ". Phases mesurées par ta montre, pas par Re:solve."
     }
 
     private func alreadyLogged(_ wake: Date) -> Bool {
@@ -834,7 +834,7 @@ struct BedtimeCalculatorView: View {
             HStack {
                 SectionHeader(title: "Historique")
                 if !nights.isEmpty {
-                    ShareLink(item: SleepCSVFile(name: "LifeOS-nuits.csv",
+                    ShareLink(item: SleepCSVFile(name: "Resolve-nuits.csv",
                                                  text: SleepCSV.make(SleepNightStore.csvRows(nights, details: allDetails, defaultLatency: latency))),
                               preview: SharePreview("Nuits de sommeil (CSV)")) {
                         Label("Exporter", systemImage: "square.and.arrow.up").font(.subheadline)

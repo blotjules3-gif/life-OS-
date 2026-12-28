@@ -176,7 +176,7 @@ struct DocScanView: View {
                     Text("Supporte les images et les documents PDF").font(.caption).foregroundStyle(Theme.textSecondary)
                     #else
                     Text("Scanne ou choisis un document").font(.subheadline).foregroundStyle(Theme.textSecondary)
-                    Text("LifeOS lit le texte, devine la catégorie et le range tout seul.")
+                    Text("Re:solve lit le texte, devine la catégorie et le range tout seul.")
                         .font(.caption).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
                     #endif
                 }

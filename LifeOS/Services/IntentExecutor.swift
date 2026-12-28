@@ -265,7 +265,7 @@ enum IntentExecutor {
 
         case .createReminder:
             let content = UNMutableNotificationContent()
-            content.title = "LifeOS"
+            content.title = "Re:solve"
             content.body = intent.title
             content.sound = .default
             let delay = TimeInterval(intent.delaySeconds ?? 3600)

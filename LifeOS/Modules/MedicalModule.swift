@@ -571,7 +571,7 @@ struct MedicationView: View {
                 SectionHeader(title: "Observance")
                 Spacer()
                 ShareLink(item: MedicalCSVFile(text: MedicalCSV.adherence(rows)),
-                          preview: SharePreview("Observance LifeOS")) {
+                          preview: SharePreview("Observance Re:solve")) {
                     Label("CSV", systemImage: "square.and.arrow.up")
                 }
                 .font(.caption.weight(.semibold))
@@ -1198,7 +1198,7 @@ enum MedicationReminders {
         default:
             guard raw.hasPrefix("until:"), let t = Double(raw.dropFirst(6)) else { return nil }
             let d = Date(timeIntervalSince1970: t)
-            return "Rappels programmés jusqu'au \(d.formatted(date: .abbreviated, time: .shortened)). Ouvre LifeOS avant pour prolonger."
+            return "Rappels programmés jusqu'au \(d.formatted(date: .abbreviated, time: .shortened)). Ouvre Re:solve avant pour prolonger."
         }
     }
 
@@ -1492,7 +1492,7 @@ struct AppointmentEditor: View {
                         Text(AppointmentStatus.cancelled.label).tag(AppointmentStatus.cancelled)
                     }
                 } footer: {
-                    Text("LifeOS ne réserve rien chez le praticien : ce statut est celui que tu indiques. Un RDV passé devient « Passé » tout seul.")
+                    Text("Re:solve ne réserve rien chez le praticien : ce statut est celui que tu indiques. Un RDV passé devient « Passé » tout seul.")
                 }
                 Section("Notes") {
                     TextField("Motif, résultats, ordonnances…", text: $notes, axis: .vertical).lineLimit(2...5)
@@ -1647,7 +1647,7 @@ enum VitalHealthImport {
         }
         LifeOSTry(try ctx.save(), context: "import sante", category: AppLog.data)
         if added == 0 {
-            return "Rien de nouveau à importer. Si tu attendais des données, vérifie l'accès dans Réglages > Santé > Accès aux données > LifeOS."
+            return "Rien de nouveau à importer. Si tu attendais des données, vérifie l'accès dans Réglages > Santé > Accès aux données > Re:solve."
         }
         return "\(added) mesure\(added > 1 ? "s" : "") importée\(added > 1 ? "s" : "") depuis Apple Santé."
     }

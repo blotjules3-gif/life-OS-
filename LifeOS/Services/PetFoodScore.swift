@@ -110,7 +110,7 @@ extension ProductScore {
         let id = petIdentity(p)
         let composition = (p.ingredientsText?.count ?? 0) > 10 ? p.ingredientsText : nil
         if id.species == nil, let other = id.otherAnimal {
-            return Result(outcome: .notApplicable("Aliment pour \(other) : la méthode animaux de LifeOS ne couvre que les chats et les chiens. La fiche reste consultable."),
+            return Result(outcome: .notApplicable("Aliment pour \(other) : la méthode animaux de Re:solve ne couvre que les chats et les chiens. La fiche reste consultable."),
                           method: petMethodVersion, components: [identityComponent(id)], flags: [], missing: [])
         }
         var missing: [String] = []

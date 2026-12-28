@@ -130,7 +130,7 @@ struct LifeOSApp: App {
                 Button("Réessayer") { Task { await buildContainer() } }
                 Button("Continuer (données perdues)", role: .destructive) { migrationFailed = false }
             } message: {
-                Text("LifeOS n'a pas pu charger ta base de données. Tes données sont en sécurité — réessaie ou contacte le support.")
+                Text("Re:solve n'a pas pu charger ta base de données. Tes données sont en sécurité — réessaie ou contacte le support.")
             }
             .alert("Restauration", isPresented: Binding(get: { restoreMessage != nil },
                                                         set: { if !$0 { restoreMessage = nil } })) {

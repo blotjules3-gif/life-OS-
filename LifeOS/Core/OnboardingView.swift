@@ -355,7 +355,7 @@ struct OnboardingWelcome: View {
                 }
 
                 VStack(spacing: 12) {
-                    Text("Bienvenue sur LifeOS")
+                    Text("Bienvenue sur Re:solve")
                         .font(AppFont.sans(size: 32, weight: .black))
                         .multilineTextAlignment(.center)
                     Text("Ton système personnel pour tout\norganiser et progresser chaque jour.")

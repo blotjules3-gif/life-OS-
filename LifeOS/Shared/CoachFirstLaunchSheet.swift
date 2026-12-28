@@ -206,7 +206,7 @@ struct CoachFirstLaunchSheet: View {
             Text("Sécurité et confidentialité")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text("Ta clé est stockée dans le Trousseau iOS. Elle n'est envoyée qu'au provider que tu choisis. LifeOS ne voit rien.")
+            Text("Ta clé est stockée dans le Trousseau iOS. Elle n'est envoyée qu'au provider que tu choisis. Re:solve ne voit rien.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)

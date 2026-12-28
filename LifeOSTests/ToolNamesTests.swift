@@ -44,4 +44,15 @@ final class ToolNamesTests: XCTestCase {
         d.set(#"{"names":{"Langues":"Trilingo"}}"#, forKey: ToolNames.storageKey)
         XCTAssertEqual(ToolNames.current(d)["Langues"], "Trilingo")
     }
+
+    /// Refus d'Apple du 16 oct. 2026 (4.3): aucun outil n'affiche un nom calque sur une autre app.
+    func testNoToolShowsALookAlikeName() {
+        let kept: Set<String> = ["Réveil", "Nuit sonore"]
+        for c in AppCategory.allCases { for t in c.tools {
+            let shown = ToolNames.display(alias: t.alias, code: t.defaultTitle)
+            XCTAssertFalse(shown.isEmpty)
+            if !t.alias.isEmpty, !kept.contains(t.defaultTitle) { XCTAssertNotEqual(shown, t.defaultTitle) }
+        } }
+        XCTAssertEqual(ToolNames.display(alias: "Langues", code: "Trilingo"), "Langues")
+    }
 }

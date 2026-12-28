@@ -212,7 +212,7 @@ struct UniversalCaptureSheet: View {
                 Text("Une dépense doit appartenir à un compte pour compter dans ton solde.")
                     .font(.caption).foregroundStyle(Theme.textSecondary)
                 NavigationLink { AccountsView() } label: {
-                    Label("Créer un compte dans Bankino", systemImage: "building.columns.fill")
+                    Label("Créer un compte", systemImage: "building.columns.fill")
                         .frame(minHeight: 44)
                 }
             }

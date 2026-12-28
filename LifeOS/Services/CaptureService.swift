@@ -15,7 +15,7 @@ enum CaptureService {
             switch self {
             case .emptyTitle: return "Écris au moins un mot."
             case .missingAmount: return "Indique un montant valide."
-            case .noAccount: return "Crée d'abord un compte dans Bankino : une dépense doit appartenir à un compte."
+            case .noAccount: return "Crée d'abord un compte dans Comptes & dépenses : une dépense doit appartenir à un compte."
             case .accountNotFound: return "Compte introuvable. Choisis un compte existant."
             case .unresolved: return "Confirme les champs surlignés avant d'enregistrer."
             }

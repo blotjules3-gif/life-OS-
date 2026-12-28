@@ -82,7 +82,7 @@ struct MindReminderCard: View {
                 DatePicker("Heure", selection: time, displayedComponents: .hourAndMinute)
             }
             if denied {
-                Text("Les notifications sont refusées pour LifeOS : le rappel ne peut pas sonner.")
+                Text("Les notifications sont refusées pour Re:solve : le rappel ne peut pas sonner.")
                     .font(.caption).foregroundStyle(Theme.warning)
                 Button("Ouvrir Réglages") { MindNotifications.openSettings() }.font(.subheadline)
             }
@@ -827,7 +827,7 @@ struct MeditationView: View {
                     historyCard
                     MindReminderCard(id: "meditation", label: "Rappel quotidien", title: "Méditation",
                                      message: "Un moment pour méditer.", route: "headplace", defaultHour: 8)
-                    Text("Méditations guidées, histoires et musiques : pas de catalogue dans LifeOS. Importe tes propres audios.")
+                    Text("Méditations guidées, histoires et musiques : pas de catalogue dans Re:solve. Importe tes propres audios.")
                         .font(.caption).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
                 }
                 .padding(Theme.pad)
@@ -857,7 +857,7 @@ struct MeditationView: View {
                 pendingDeleteAudio = nil
             }
             Button("Annuler", role: .cancel) { pendingDeleteAudio = nil }
-        } message: { Text("Le fichier est retiré de LifeOS. L'historique est conservé.") }
+        } message: { Text("Le fichier est retiré de Re:solve. L'historique est conservé.") }
         .confirmationDialog("Supprimer ce minuteur ?",
                             isPresented: Binding(get: { pendingDeletePreset != nil }, set: { if !$0 { pendingDeletePreset = nil } }),
                             titleVisibility: .visible) {
@@ -2083,7 +2083,7 @@ struct MorningBriefingView: View {
                     DayBriefingFactsCard(briefing: briefing, showAgenda: showAgenda, showHabits: showHabits, showSleep: showSleep)
                     routineCard
                     reflectionCard
-                    Text("Parcours et programmes coachés : pas de contenu dans LifeOS pour l'instant. Ta routine, c'est toi qui la construis.")
+                    Text("Parcours et programmes coachés : pas de contenu dans Re:solve pour l'instant. Ta routine, c'est toi qui la construis.")
                         .font(.caption).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
                 }
                 .padding(Theme.pad)

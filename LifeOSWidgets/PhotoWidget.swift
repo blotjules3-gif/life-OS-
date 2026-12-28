@@ -54,7 +54,7 @@ struct PhotoWidgetConfigQuery: EntityStringQuery {
 @available(iOS 17.0, *)
 struct SelectPhotoWidgetIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Choisir un widget photo"
-    static let description = IntentDescription("Choisis lequel de tes widgets créés dans LifeOS afficher ici.")
+    static let description = IntentDescription("Choisis lequel de tes widgets créés dans Re:solve afficher ici.")
 
     @Parameter(title: "Widget")
     var config: PhotoWidgetConfigEntity?
@@ -148,7 +148,7 @@ struct PhotoWidget: Widget {
             PhotoWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Widget photo")
-        .description("Tes photos, une note, un compte à rebours ou un objectif, créés dans LifeOS.")
+        .description("Tes photos, une note, un compte à rebours ou un objectif, créés dans Re:solve.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
         .contentMarginsDisabled()
     }

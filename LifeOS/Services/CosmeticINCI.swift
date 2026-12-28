@@ -13,7 +13,7 @@ import Foundation
 /// ingredients a surveiller. Ce n'est pas un certificat d'innocuite.
 enum CosmeticINCI {
 
-    static let version = "INCI LifeOS 1.1 + CosIng (29 sept. 2026)"
+    static let version = "INCI Re:solve 1.1 + CosIng (29 sept. 2026)"
 
     /// Liste officielle des noms INCI de la Commission europeenne (base CosIng,
     /// 33 602 noms, releve du 24 sept. 2026, licence CC BY 4.0). Elle dit qu'un nom

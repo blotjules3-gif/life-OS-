@@ -105,7 +105,7 @@ struct AgendaWidgetView: View {
     @ViewBuilder
     private func list(max: Int, showTomorrow: Bool) -> some View {
         if entry.snapshot == nil {
-            WidgetEmptyState(icon: "calendar", title: "Agenda", message: "Ouvre LifeOS une fois pour afficher ta journée ici.", tint: WTint.work)
+            WidgetEmptyState(icon: "calendar", title: "Agenda", message: "Ouvre Re:solve une fois pour afficher ta journée ici.", tint: WTint.work)
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 WidgetHeader(icon: "calendar", title: entry.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "fr_FR"))).uppercased(),
@@ -128,10 +128,10 @@ struct AgendaWidgetView: View {
                 }
                 Spacer(minLength: 0)
                 if !(entry.snapshot?.calendarAccess ?? false) {
-                    Text("Calendrier non lu : autorise-le dans LifeOS pour voir tes rendez-vous.")
+                    Text("Calendrier non lu : autorise-le dans Re:solve pour voir tes rendez-vous.")
                         .font(.system(size: 9, weight: .medium)).foregroundStyle(.tertiary).lineLimit(2)
                 } else if entry.stale {
-                    Text("Ouvre LifeOS pour actualiser").font(.system(size: 9, weight: .medium)).foregroundStyle(.tertiary)
+                    Text("Ouvre Re:solve pour actualiser").font(.system(size: 9, weight: .medium)).foregroundStyle(.tertiary)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -168,7 +168,7 @@ struct AgendaWidgetView: View {
                 Text(n.title).font(.system(size: 12, weight: .semibold)).lineLimit(1).privacySensitive()
                 Text("\(timeText(n)) · \(Self.sourceName(n.source))").font(.system(size: 10)).foregroundStyle(.secondary)
             } else {
-                Text(entry.snapshot == nil ? "Ouvre LifeOS une fois" : "Plus rien aujourd'hui").font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(entry.snapshot == nil ? "Ouvre Re:solve une fois" : "Plus rien aujourd'hui").font(.system(size: 11)).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

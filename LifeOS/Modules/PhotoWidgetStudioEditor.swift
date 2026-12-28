@@ -296,7 +296,7 @@ struct PhotoWidgetEditorView: View {
                     numberField("À atteindre", text: $goalTargetText) { config.content.goalTarget = max(0, $0) }
                 }
                 field("Unité (facultatif, ex. livres)", text: $config.content.goalUnit)
-                Text("Tu mets ce chiffre à jour ici. Il n'est pas relié à un autre outil de LifeOS.")
+                Text("Tu mets ce chiffre à jour ici. Il n'est pas relié à un autre outil de Re:solve.")
                     .font(.caption2).foregroundStyle(Theme.textSecondary)
             }
             if config.template != .collage {
@@ -408,7 +408,7 @@ struct PhotoWidgetEditorView: View {
             sectionTitle("Quand on touche le widget", icon: "hand.tap")
             Picker("Ouvrir", selection: $config.action.kind) {
                 Text("Ce widget dans le studio").tag(PhotoWidgetTapAction.Kind.studio)
-                Text("L'accueil de LifeOS").tag(PhotoWidgetTapAction.Kind.home)
+                Text("L'accueil de Re:solve").tag(PhotoWidgetTapAction.Kind.home)
                 Text("Un outil").tag(PhotoWidgetTapAction.Kind.tool)
             }
             .pickerStyle(.menu)
@@ -422,7 +422,7 @@ struct PhotoWidgetEditorView: View {
                 if let cat = AppCategory(rawValue: config.action.category) {
                     Picker("Outil", selection: $config.action.toolName) {
                         Text("Choisir").tag("")
-                        ForEach(cat.tools.map(\.defaultTitle), id: \.self) { Text($0).tag($0) }
+                        ForEach(cat.tools, id: \.defaultTitle) { Text($0.title).tag($0.defaultTitle) }
                     }
                     .pickerStyle(.menu)
                 }

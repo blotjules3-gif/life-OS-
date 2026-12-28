@@ -94,7 +94,7 @@ struct FlightCompareView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Moteur de vols pas encore branché", systemImage: "antenna.radiowaves.left.and.right.slash")
                 .font(.headline).foregroundStyle(Theme.textPrimary)
-            Text("Le comparateur interroge le serveur LifeOS, qui garde les clés des compagnies et distributeurs. Ce serveur n'est pas encore en ligne, donc aucune recherche ne peut partir. Aucun prix n'est inventé en attendant.")
+            Text("Le comparateur interroge le serveur Re:solve, qui garde les clés des compagnies et distributeurs. Ce serveur n'est pas encore en ligne, donc aucune recherche ne peut partir. Aucun prix n'est inventé en attendant.")
                 .font(.footnote).foregroundStyle(Theme.textSecondary)
         }.frame(maxWidth: .infinity, alignment: .leading).card()
     }
@@ -154,7 +154,7 @@ struct FlightCompareView: View {
             // Seulement un prix reel, aux frais connus, facture dans la devise de la recherche.
             let best = shown.flatMap(\.offers).filter { !$0.demo && $0.price.taxesKnown && $0.price.original == nil }.map(\.price.total).min()
             if info?.alerts.serverChecks != true {
-                Text("La surveillance des prix n'est pas encore activée sur le serveur LifeOS. Aucune alerte ne peut être créée pour l'instant.")
+                Text("La surveillance des prix n'est pas encore activée sur le serveur Re:solve. Aucune alerte ne peut être créée pour l'instant.")
                     .font(.footnote).foregroundStyle(Theme.textSecondary)
             } else if let best {
                 let threshold = alertDraft ?? (best * 0.9).rounded()
@@ -163,7 +163,7 @@ struct FlightCompareView: View {
                 }
                 Button { createAlert(q, maxPrice: threshold) } label: { Label("Surveiller ce trajet", systemImage: "plus") }
                     .buttonStyle(LifeOSGlassButtonStyle(prominent: true))
-                Text("Le serveur revérifie ce trajet plusieurs fois par jour, sur des prix aux frais connus et facturés en \(q.currency). Quand le prix passe sous le seuil, Envol te le signale à la prochaine ouverture. Désinscription dans Favoris et alertes.")
+                Text("Le serveur revérifie ce trajet plusieurs fois par jour, sur des prix aux frais connus et facturés en \(q.currency). Quand le prix passe sous le seuil, Re:solve te le signale à la prochaine ouverture. Désinscription dans Favoris et alertes.")
                     .font(.caption).foregroundStyle(Theme.textSecondary)
             } else {
                 Text("Pas de surveillance possible ici : aucun prix réel aux frais connus, facturé en \(q.currency).")
@@ -591,7 +591,7 @@ struct OfferCard: View {
 
     private var handoffText: String {
         if offer.demo { return "Démo : rien à réserver." }
-        return "Réservation non activée dans LifeOS : cette source ne fournit pas de lien vers le vendeur, et réserver par son API ferait de LifeOS le vendeur (paiement, émission, service client)."
+        return "Réservation non activée dans Re:solve : cette source ne fournit pas de lien vers le vendeur, et réserver par son API ferait de Re:solve le vendeur (paiement, émission, service client)."
     }
 
     private func check() {
@@ -670,7 +670,7 @@ struct FlightSavedSheet: View {
                         .contextMenu { Button("Désinscrire", role: .destructive) { unsubscribe(a) } }
                     }
                 } header: { Text("Alertes de prix") } footer: {
-                    Text("Le serveur fait la vérification ; Envol te signale une baisse quand tu l'ouvres. Pas encore de notification poussée hors de l'app.")
+                    Text("Le serveur fait la vérification ; Re:solve te signale une baisse quand tu l'ouvres. Pas encore de notification poussée hors de l'app.")
                 }
                 Section("Itinéraires favoris") {
                     if library.saved.favorites.isEmpty { Text("Aucun favori. Touche l'étoile d'un vol.").foregroundStyle(.secondary) }

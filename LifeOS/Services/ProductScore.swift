@@ -25,7 +25,7 @@ import Foundation
 ///     elles s'affichent a part.
 enum ProductScore {
 
-    static let version = "LifeOS Qualité 3.2 (27 déc. 2026)"
+    static let version = "Re:solve Qualité 3.2 (27 déc. 2026)"
 
     struct Component: Equatable, Identifiable {
         var id: String { name }
@@ -301,7 +301,7 @@ enum ProductScore {
         let t = table(for: p)
         let pts = nutritionPoints(own.score, t)
         return Component(name: "Nutrition", points: pts, max: 60, details: [
-            "Nutri-Score 2023 calculé par LifeOS : \(grade(own.score, t).uppercased()) (\(own.score) points, tableau \(t.rawValue))",
+            "Nutri-Score 2023 calculé par Re:solve : \(grade(own.score, t).uppercased()) (\(own.score) points, tableau \(t.rawValue))",
         ] + own.details + [
             "Fruits, légumes et légumineuses : non renseignés, 0 point positif (la note peut être un peu sévère)",
             "Converti en \(Int(pts))/60",
@@ -508,7 +508,7 @@ enum ProductScore {
     // MARK: - Cosmetiques
 
     /// Liste de surveillance LifeOS: les SEULS ingredients evalues un par un.
-    static let watchListVersion = "Liste de surveillance LifeOS 2.0"
+    static let watchListVersion = "Liste de surveillance Re:solve 2.0"
     static let watchListSources = "Règlement (CE) n° 1223/2009 : annexes II (interdits) et III (restreints, allergènes à déclarer) relevées dans CosIng (Commission européenne, CC BY 4.0), plus des ingrédients commentés d'après les avis du SCCS."
     /// Nombre total d'ingredients evalues un par un (commentes + annexes CosIng).
     static var watchListCount: Int {

@@ -701,7 +701,7 @@ struct CycleSettingsView: View {
                         Toggle(kind.label(mode: mode), isOn: reminderBinding(kind))
                     }
                     if authStatus == .denied {
-                        Text("Les notifications sont refusées pour LifeOS. Les rappels ne peuvent pas s'afficher.")
+                        Text("Les notifications sont refusées pour Re:solve. Les rappels ne peuvent pas s'afficher.")
                             .font(.footnote).foregroundStyle(Theme.warning)
                         Button("Ouvrir les Réglages") {
                             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }

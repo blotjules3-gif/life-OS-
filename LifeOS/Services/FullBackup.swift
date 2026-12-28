@@ -60,13 +60,13 @@ enum FullBackup {
 
         var errorDescription: String? {
             switch self {
-            case .notABackup: return "Ce fichier n'est pas une sauvegarde LifeOS."
-            case .newerFormat(let v): return "Sauvegarde faite par une version plus récente de LifeOS (format \(v)). Mets l'app à jour."
+            case .notABackup: return "Ce fichier n'est pas une sauvegarde Re:solve."
+            case .newerFormat(let v): return "Sauvegarde faite par une version plus récente de Re:solve (format \(v)). Mets l'app à jour."
             case .corrupted(let p): return "Sauvegarde abîmée (\(p)). Rien n'a été modifié."
             case .missingDatabase: return "La sauvegarde ne contient pas de base de données."
             case .databaseUnreadable(let m): return "La base de la sauvegarde est illisible : \(m)"
             case .io(let m): return "Erreur de fichier : \(m)"
-            case .unsafeRoot(let p): return "Dossier refusé, il n'appartient pas à LifeOS : \(p)"
+            case .unsafeRoot(let p): return "Dossier refusé, il n'appartient pas à Re:solve : \(p)"
             case .rollbackIncomplete(let m): return m
             }
         }

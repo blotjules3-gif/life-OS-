@@ -78,9 +78,9 @@ struct GymFocusWidgetView: View {
     }
 
     private var detail: String {
-        if entry.week == nil { return "Ouvre LifeOS pour charger ton programme." }
+        if entry.week == nil { return "Ouvre Re:solve pour charger ton programme." }
         guard let d = entry.today else {
-            return (entry.week?.days.isEmpty ?? true) ? "Définis ta semaine dans Fitbot." : "Pas de séance ce jour dans ton programme."
+            return (entry.week?.days.isEmpty ?? true) ? "Définis ta semaine dans Programme de sport." : "Pas de séance ce jour dans ton programme."
         }
         return d.isRest ? "Récupération : étirements, eau, sommeil." : d.focus
     }

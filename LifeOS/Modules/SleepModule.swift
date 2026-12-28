@@ -134,7 +134,7 @@ struct PowerNapView: View {
                 .padding()
             }
         }
-        .navigationTitle("Power nap").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Sieste").navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // L'ecran doit REPRENDRE la session persistee. Sans ca, revenir sur l'ecran
             // pendant une sieste en cours affichait "Demarrer la sieste" alors que le
@@ -422,7 +422,7 @@ struct WindDownView: View {
                     checklistCard
                     if days.contains(where: { !cal.isDate($0.day, inSameDayAs: today) }) { historyCard }
                     if BedtimePlan.calendarReadAvailable { calendarCard }
-                    IntegrationNotice(text: "Pour couper les notifications la nuit, règle le Focus Sommeil dans Réglages › Concentration › Sommeil. LifeOS ne peut pas l'activer à ta place.")
+                    IntegrationNotice(text: "Pour couper les notifications la nuit, règle le Focus Sommeil dans Réglages › Concentration › Sommeil. Re:solve ne peut pas l'activer à ta place.")
                 }
                 .frame(maxWidth: 720)
                 .frame(maxWidth: .infinity)
@@ -450,7 +450,7 @@ struct WindDownView: View {
                 metric(BedtimePlan.label(plan.bedMinutes), "Au lit", "bed.double.fill")
                 metric(BedtimePlan.label(plan.windDownMinutes), "Décompression", "moon.haze.fill")
             }
-            Text("Règle LifeOS : réveil visé moins besoin de sommeil moins délai d'endormissement, décompression 45 min avant. Un calcul simple, pas une prédiction de ton énergie.")
+            Text("Règle Re:solve : réveil visé moins besoin de sommeil moins délai d'endormissement, décompression 45 min avant. Un calcul simple, pas une prédiction de ton énergie.")
                 .font(.caption).foregroundStyle(Theme.textSecondary)
             if !enabled || hour * 60 + minute != plan.windDownMinutes {
                 PrimaryButton(title: "Caler mon rappel sur \(BedtimePlan.label(plan.windDownMinutes))", icon: "bell", tint: .sleepTint) {
@@ -522,7 +522,7 @@ struct WindDownView: View {
             SectionHeader(title: "Dette de sommeil · 14 nuits",
                           subtitle: "\(counted) nuit\(counted > 1 ? "s" : "") notée\(counted > 1 ? "s" : "") sur 14. Les nuits non notées ne comptent pas.")
             if counted == 0 {
-                Text("Note tes nuits dans Sleep Circle ou le tableau Sommeil pour voir ta dette.")
+                Text("Note tes nuits dans Heure de coucher ou le tableau Sommeil pour voir ta dette.")
                     .font(.footnote).foregroundStyle(Theme.textSecondary)
             } else {
                 Text(debt < 0.1 ? "À jour" : "-\(fmtH(debt))")
@@ -539,7 +539,7 @@ struct WindDownView: View {
                 .frame(height: 64, alignment: .bottom)
                 .accessibilityLabel("Barres des 14 dernières nuits")
                 if debt >= 0.5 {
-                    Text("Te coucher un peu plus tôt quelques soirs aide à la rembourser. LifeOS ne décale pas ton heure tout seul.")
+                    Text("Te coucher un peu plus tôt quelques soirs aide à la rembourser. Re:solve ne décale pas ton heure tout seul.")
                         .font(.caption).foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -638,7 +638,7 @@ struct WindDownView: View {
     private var calendarCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: "Ton agenda de demain")
-            Text("LifeOS lit seulement l'heure de ton premier rendez-vous de demain matin, sans rien modifier.")
+            Text("Re:solve lit seulement l'heure de ton premier rendez-vous de demain matin, sans rien modifier.")
                 .font(.caption).foregroundStyle(Theme.textSecondary)
             if let calendarNote { Text(calendarNote).font(.subheadline).foregroundStyle(Theme.textPrimary) }
             PrimaryButton(title: checkingCalendar ? "Lecture…" : "Vérifier demain matin", icon: "calendar", tint: .sleepTint) {
@@ -779,7 +779,7 @@ enum DreamTranscription {
 
     static func message(_ f: Failure) -> String {
         switch f {
-        case .denied: return "Reconnaissance vocale refusée. Autorise LifeOS dans Réglages › Confidentialité › Reconnaissance vocale."
+        case .denied: return "Reconnaissance vocale refusée. Autorise Re:solve dans Réglages › Confidentialité › Reconnaissance vocale."
         case .restricted: return "La reconnaissance vocale est bloquée sur cet appareil."
         case .unavailable: return "La reconnaissance vocale n'est pas disponible pour le moment."
         case .noOnDevice: return "La transcription sur l'appareil n'est pas disponible pour ta langue. Rien n'est envoyé ailleurs, donc pas de transcription."
@@ -1293,7 +1293,7 @@ struct RealityCheckSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Choisis les heures où LifeOS te demande si tu rêves. À force de te poser la question le jour, tu finis par te la poser en rêve.")
+                    Text("Choisis les heures où Re:solve te demande si tu rêves. À force de te poser la question le jour, tu finis par te la poser en rêve.")
                         .font(.subheadline).foregroundStyle(Theme.textSecondary)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
                         ForEach(Array(RealityCheck.allowedHours), id: \.self) { h in
@@ -1360,7 +1360,7 @@ final class AudioRecorder {
     func start() async {
         errorMessage = nil
         guard await AVAudioApplication.requestRecordPermission() else {
-            errorMessage = "Micro refusé. Autorise LifeOS dans Réglages › Confidentialité › Micro."
+            errorMessage = "Micro refusé. Autorise Re:solve dans Réglages › Confidentialité › Micro."
             return
         }
         // Un second enregistrement remplace le premier: l'ancien fichier
@@ -1554,7 +1554,7 @@ struct RecoveryScoreView: View {
             Theme.background
             ScrollView {
                 VStack(spacing: 18) {
-                    Label("Modèle LifeOS, pas un score Whoop", systemImage: "info.circle")
+                    Label("Modèle Re:solve, pas une mesure médicale", systemImage: "info.circle")
                         .font(.caption.weight(.semibold)).foregroundStyle(Theme.textSecondary)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Theme.bg2, in: Capsule())
@@ -1586,7 +1586,7 @@ struct RecoveryScoreView: View {
                         tiles
                     } else {
                         EmptyState(icon: "heart.slash", title: "Pas de données santé",
-                                   message: "Autorise LifeOS à lire la VFC et la FC au repos dans l'app Santé (Partage › Apps › LifeOS). Ces mesures viennent d'une Apple Watch.")
+                                   message: "Autorise Re:solve à lire la VFC et la FC au repos dans l'app Santé (Partage › Apps › Re:solve). Ces mesures viennent d'une Apple Watch.")
                     }
                     if readings.count > 1 { trendCard }
                     sleepContextCard

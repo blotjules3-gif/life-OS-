@@ -258,7 +258,7 @@ enum FlightSearch {
         var req = URLRequest(url: c.url!)
         req.httpMethod = "POST"; req.timeoutInterval = 40
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue(endpoint.key, forHTTPHeaderField: "X-LifeOS-Key")
+        req.setValue(endpoint.key, forHTTPHeaderField: "X-Resolve-Key")
         req.httpBody = try JSONSerialization.data(withJSONObject: q.body(filters: filters))
         let bytes: URLSession.AsyncBytes, resp: URLResponse
         do { (bytes, resp) = try await session.bytes(for: req) }
@@ -303,7 +303,7 @@ enum FlightSearch {
     static func info(endpoint: Endpoint? = endpoint, session: URLSession = .shared) async throws -> Info {
         guard let endpoint else { throw Failure.notConfigured }
         var req = URLRequest(url: endpoint.base.appendingPathComponent("v1/providers"))
-        req.setValue(endpoint.key, forHTTPHeaderField: "X-LifeOS-Key")
+        req.setValue(endpoint.key, forHTTPHeaderField: "X-Resolve-Key")
         let (data, resp) = try await session.data(for: req)
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.server(serverMessage(data) ?? "Serveur injoignable.") }
         return try JSONDecoder().decode(Info.self, from: data)
@@ -326,7 +326,7 @@ enum FlightSearch {
         var c = URLComponents(url: endpoint.base.appendingPathComponent("v1/alerts/\(ticket.id)"), resolvingAgainstBaseURL: false)!
         c.queryItems = [URLQueryItem(name: "token", value: ticket.token)]
         var req = URLRequest(url: c.url!); req.httpMethod = "DELETE"
-        req.setValue(endpoint.key, forHTTPHeaderField: "X-LifeOS-Key")
+        req.setValue(endpoint.key, forHTTPHeaderField: "X-Resolve-Key")
         let (_, resp) = try await session.data(for: req)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         // 404: deja desinscrite cote serveur, ce qui est le resultat voulu.
@@ -345,7 +345,7 @@ enum FlightSearch {
         var c = URLComponents(url: endpoint.base.appendingPathComponent("v1/alerts/\(ticket.id)"), resolvingAgainstBaseURL: false)!
         c.queryItems = [URLQueryItem(name: "token", value: ticket.token)]
         var req = URLRequest(url: c.url!)
-        req.setValue(endpoint.key, forHTTPHeaderField: "X-LifeOS-Key")
+        req.setValue(endpoint.key, forHTTPHeaderField: "X-Resolve-Key")
         let (data, resp) = try await session.data(for: req)
         switch (resp as? HTTPURLResponse)?.statusCode ?? 0 {
         case 200: return try JSONDecoder().decode(AlertState.self, from: data)
@@ -364,7 +364,7 @@ enum FlightSearch {
         req.httpMethod = "POST"
         req.timeoutInterval = 40
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue(endpoint.key, forHTTPHeaderField: "X-LifeOS-Key")
+        req.setValue(endpoint.key, forHTTPHeaderField: "X-Resolve-Key")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
         let data: Data, resp: URLResponse
         do { (data, resp) = try await session.data(for: req) }

@@ -65,7 +65,7 @@ struct YukoView: View {
                 .padding(Theme.pad)
             }
         }
-        .navigationTitle("Yuko").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Scan produits").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { showGoals = true } label: { Image(systemName: "target") }
@@ -769,7 +769,7 @@ struct YukoDetailView: View {
                             .font(.callout).foregroundStyle(.secondary)
                         if let d = label.declaration { Text(d).font(.caption).italic() }
                     } else if (refreshed ?? original).labelPhotos?.isEmpty ?? true {
-                        Text("La base n'a ni la composition ni une photo de l'étiquette. Photographie-la au dos du paquet : LifeOS la lit, tu vérifies.")
+                        Text("La base n'a ni la composition ni une photo de l'étiquette. Photographie-la au dos du paquet : Re:solve la lit, tu vérifies.")
                             .font(.callout).foregroundStyle(.secondary)
                     }
                 }
@@ -992,7 +992,7 @@ struct YukoDetailView: View {
                     Text(f.reason).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Text("Classement LifeOS d'après des avis publics (EFSA, CIRC, règlements UE\(product.isMedicine ? ", liste EMA des excipients à effet notoire" : "")). « À surveiller » ne veut pas dire dangereux à toute dose.")
+            Text("Classement Re:solve d'après des avis publics (EFSA, CIRC, règlements UE\(product.isMedicine ? ", liste EMA des excipients à effet notoire" : "")). « À surveiller » ne veut pas dire dangereux à toute dose.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
         .padding(16).raisedSurface(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
@@ -1080,7 +1080,7 @@ struct YukoDetailView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text(added == nil ? "Liste d'ingrédients manquante" : "Liste d'ingrédients ajoutée par toi").font(.headline)
             Text(added == nil
-                 ? "La base n'a pas la liste de ce produit, donc \(score.estimated ? "la note est estimée" : score.provisional ? "la note est provisoire" : "pas de note"). Photographie \(product.isMedicine ? "« les autres composants » sur la notice" : "la liste au dos") : LifeOS la lit, tu vérifies, et la fiche est notée sur ton appareil."
+                 ? "La base n'a pas la liste de ce produit, donc \(score.estimated ? "la note est estimée" : score.provisional ? "la note est provisoire" : "pas de note"). Photographie \(product.isMedicine ? "« les autres composants » sur la notice" : "la liste au dos") : Re:solve la lit, tu vérifies, et la fiche est notée sur ton appareil."
                  : "Elle sert à la note sur cet appareil. Elle n'est envoyée à aucune base.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack {
@@ -1116,7 +1116,7 @@ struct YukoDetailView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text(added == nil ? "Valeurs nutritionnelles manquantes" : "Valeurs ajoutées par toi").font(.headline)
             Text(added == nil
-                 ? "La base ne donne pas : \(missing.joined(separator: ", ")). Photographie le tableau nutritionnel : LifeOS le lit, tu vérifies, et la fiche est notée sur ton appareil."
+                 ? "La base ne donne pas : \(missing.joined(separator: ", ")). Photographie le tableau nutritionnel : Re:solve le lit, tu vérifies, et la fiche est notée sur ton appareil."
                  : "Elles remplissent seulement ce qui manque dans la base, sur cet appareil. Elles ne sont envoyées nulle part.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack {
@@ -1564,13 +1564,13 @@ struct YukoGoalsEditor: View {
     var body: some View {
         Form {
             Section {
-                Text("Tes objectifs donnent un verdict « Pour toi » sur chaque fiche. Ils ne changent pas la note LifeOS, qui reste la même pour tout le monde.")
+                Text("Tes objectifs donnent un verdict « Pour toi » sur chaque fiche. Ils ne changent pas la note Re:solve, qui reste la même pour tout le monde.")
                     .font(.callout)
             }
             Section("Alimentation") { ForEach(ProductGoal.allCases.filter { !$0.forCosmetics }) { toggle($0) } }
             Section("Cosmétiques") { ForEach(ProductGoal.allCases.filter(\.forCosmetics)) { toggle($0) } }
             Section {
-                Text("Repères utilisés : seuils « faible / élevé » des feux tricolores de la FSA pour sucres, sel et graisses saturées ; allégations nutritionnelles de l'UE pour protéines (12 et 20 % de l'énergie) et fibres (3 et 6 g) ; groupe NOVA ; liste de surveillance LifeOS pour les cosmétiques. Ce ne sont pas des conseils médicaux.")
+                Text("Repères utilisés : seuils « faible / élevé » des feux tricolores de la FSA pour sucres, sel et graisses saturées ; allégations nutritionnelles de l'UE pour protéines (12 et 20 % de l'énergie) et fibres (3 et 6 g) ; groupe NOVA ; liste de surveillance Re:solve pour les cosmétiques. Ce ne sont pas des conseils médicaux.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -1593,9 +1593,9 @@ struct YukoMethodSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("La note LifeOS (\(ProductScore.version))") {
-                    Text("Aliments et boissons : nutrition sur 60, additifs sur 30, label bio sur 10 (même répartition que Yuka). La nutrition vient du Nutri-Score 2023 officiel quand la base le donne, sinon d'un calcul LifeOS du même algorithme. Une lettre E vaut au plus 12/60.")
-                    Text("Un additif à risque élevé plafonne la note à 49/100, comme chez Yuka. Chaque additif à risque élevé retire 15 points, chaque additif à risque modéré 6.")
+                Section("La note Re:solve (\(ProductScore.version))") {
+                    Text("Aliments et boissons : nutrition sur 60, additifs sur 30, label bio sur 10. La nutrition vient du Nutri-Score 2023 officiel quand la base le donne, sinon d'un calcul Re:solve du même algorithme. Une lettre E vaut au plus 12/60.")
+                    Text("Un additif à risque élevé plafonne la note à 49/100. Chaque additif à risque élevé retire 15 points, chaque additif à risque modéré 6.")
                     Text("Eau : pas de nutriment à pénaliser, notée sur la nutrition et les additifs déclarés.")
                     Text("Cosmétiques : 100 moins des pénalités pour chaque ingrédient de la \(ProductScore.watchListVersion) trouvé (élevé -30, modéré -10, sensibilité -3). Seuls ces \(ProductScore.watchListCount) ingrédients sont évalués un par un ; les autres sont seulement reconnus. Sources : \(ProductScore.watchListSources)")
                     Text("Reconnaître un ingrédient n'est pas l'évaluer. La note est provisoire sous 80 % d'ingrédients reconnus, et elle s'accompagne d'un niveau de confiance. Concentrations et usage (rincé ou laissé sur la peau) ne sont pas connus : la note ne les prend pas en compte.")
@@ -1606,19 +1606,19 @@ struct YukoMethodSheet: View {
                     Text("Produits ménagers : mêmes ingrédients surveillés que les cosmétiques, quand la composition est connue.")
                     Text("Animaux (chats et chiens, méthode Animaux 1.0) : composition sur 45 (viande nommée en premier, part de viande déclarée, céréales en tête, « sous-produits »), protéines sur matière sèche sur 25 (minimum FEDIAF : chat 25 %, chien 18 %), additifs et ingrédients à éviter sur 30 (sucre ajouté −15). Un ingrédient toxique pour l'espèce plafonne à 49. Pas un avis vétérinaire.")
                     Text("Alcool : 25 moins le degré, donc jamais une bonne note (bière 5 % : 20, vin 12 % : 13, whisky : 0). L'OMS dit qu'aucune dose n'est sans risque.")
-                    Text("À l'étranger : LifeOS lit aussi les étiquettes en japonais, chinois, coréen, thaï, arabe, russe et autres langues. Les valeurs par portion (États-Unis, Japon) sont ramenées à 100 g, et le sodium est converti en sel.")
-                    Text("Texte absent mais photo de l'étiquette dans la base : LifeOS la lit sur ton appareil et le dit.")
-                    Text("Données absentes d'Open Food Facts : LifeOS cherche le même code dans barcode.tn3w.dev (138 millions de codes, licence ODbL), puis le même produit sous un autre code, par exemple dans une autre taille, puis sur le web. Pour le web, seul le code-barres part vers le serveur de LifeOS, qui vérifie chaque valeur sur la page trouvée. L'écran dit toujours d'où viennent les données.")
+                    Text("À l'étranger : Re:solve lit aussi les étiquettes en japonais, chinois, coréen, thaï, arabe, russe et autres langues. Les valeurs par portion (États-Unis, Japon) sont ramenées à 100 g, et le sodium est converti en sel.")
+                    Text("Texte absent mais photo de l'étiquette dans la base : Re:solve la lit sur ton appareil et le dit.")
+                    Text("Données absentes d'Open Food Facts : Re:solve cherche le même code dans barcode.tn3w.dev (138 millions de codes, licence ODbL), puis le même produit sous un autre code, par exemple dans une autre taille, puis sur le web. Pour le web, seul le code-barres part vers le serveur de Re:solve, qui vérifie chaque valeur sur la page trouvée. L'écran dit toujours d'où viennent les données.")
                     Text("Fiche trop vide : note estimée, la médiane d'au moins 3 produits semblables bien renseignés, la table officielle Ciqual pour un aliment brut, au moins 5 produits proches du même fabricant, ou en dernier la médiane de tous les aliments. Elle dit à quoi ressemble ce type de produit, pas ce produit précis. Si rien ne ressemble au produit : photographie l'emballage.")
                     Text("S'il manque seulement la liste des ingrédients d'un aliment : note provisoire. Les additifs sont inconnus, donc comptés 15 sur 30, et la note peut baisser quand la liste arrive.")
-                    Text("Ce n'est pas le score Yuka : même répartition pour les aliments, mais calcul et données différents.")
+                    Text("Cette note est calculée par Re:solve : elle peut différer de celle d'autres apps.")
                 }
                 Section("Couverture réelle") {
                     Text("Open Food Facts est très complet pour la France et l'Europe de l'Ouest, plus mince en Amérique du Nord et ailleurs. Tous les cosmétiques connus d'Open Beauty Facts sont dans l'app et marchent sans réseau. Les aliments les plus scannés du monde aussi. Beaucoup de fiches sont incomplètes.")
-                    Text("Produit absent : photographie l'emballage, Apple Intelligence (ou le modèle de ton coach) lit le nom, les ingrédients et les valeurs, et Yuko donne une note. Un nombre qui n'est pas écrit sur la photo n'est jamais gardé. La fiche reste marqué « non vérifié » et n'est pas envoyé à la base.")
+                    Text("Produit absent : photographie l'emballage, Apple Intelligence (ou le modèle de ton coach) lit le nom, les ingrédients et les valeurs, et Re:solve donne une note. Un nombre qui n'est pas écrit sur la photo n'est jamais gardé. La fiche reste marqué « non vérifié » et n'est pas envoyé à la base.")
                 }
                 Section("Prix") {
-                    Text("Aucune source de prix vérifiée n'est branchée. LifeOS n'affiche donc aucun prix plutôt que d'en inventer.")
+                    Text("Aucune source de prix vérifiée n'est branchée. Re:solve n'affiche donc aucun prix plutôt que d'en inventer.")
                 }
             }
             .navigationTitle("Méthode").navigationBarTitleDisplayMode(.inline)

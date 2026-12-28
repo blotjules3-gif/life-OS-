@@ -34,7 +34,7 @@ struct GlobalSearchView: View {
             Group {
                 if trimmed.isEmpty {
                     ContentUnavailableView {
-                        Label("Rechercher dans LifeOS", systemImage: "magnifyingglass")
+                        Label("Rechercher dans Re:solve", systemImage: "magnifyingglass")
                     } description: {
                         Text("Un outil, une tâche, une note, un contact, un document, un repas, une dépense ou un voyage.")
                     }

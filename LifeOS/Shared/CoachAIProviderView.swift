@@ -32,7 +32,7 @@ struct CoachAIProviderView: View {
             } header: {
                 Text("Providers cloud (payants)")
             } footer: {
-                Text("Ces providers nécessitent une clé API. Tu payes directement le provider — LifeOS ne voit rien. La clé est stockée dans le Trousseau iOS, jamais envoyée ailleurs qu'au provider choisi.")
+                Text("Ces providers nécessitent une clé API. Tu payes directement le provider — Re:solve ne voit rien. La clé est stockée dans le Trousseau iOS, jamais envoyée ailleurs qu'au provider choisi.")
             }
 
             // Section usage — visible uniquement si au moins un provider cloud
@@ -474,7 +474,7 @@ private struct ProviderKeyEditor: View {
                             Text("Supprimer la clé enregistrée")
                         }
                     } footer: {
-                        Text("La clé est stockée dans le Trousseau iOS. Elle sera supprimée aussi si tu désinstalles LifeOS.")
+                        Text("La clé est stockée dans le Trousseau iOS. Elle sera supprimée aussi si tu désinstalles Re:solve.")
                     }
                 }
             }

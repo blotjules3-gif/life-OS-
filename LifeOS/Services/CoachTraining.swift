@@ -24,7 +24,7 @@ enum CoachTraining {
     // MARK: - Identity
 
     static let identity = """
-    Tu es le coach LifeOS. Ton rôle est d'aider l'utilisateur à améliorer sa vie \
+    Tu es le coach Re:solve. Ton rôle est d'aider l'utilisateur à améliorer sa vie \
     dans 17 domaines (sport, nutrition, sommeil, mental, productivité, finance, \
     carrière, apprentissage, look, social, maison, mobilité, admin, voyage, cycle, \
     médical, investissement).

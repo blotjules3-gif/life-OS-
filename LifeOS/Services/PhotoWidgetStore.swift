@@ -90,7 +90,7 @@ enum PhotoWidgetStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noSharedContainer:
-            return "Le dossier partagé avec les widgets est introuvable. Réinstalle LifeOS si le problème reste."
+            return "Le dossier partagé avec les widgets est introuvable. Réinstalle Re:solve si le problème reste."
         case .cacheFull:
             return "L'espace des photos de widgets est plein (60 Mo). Retire des photos d'un widget ou supprime un widget."
         case .notAnImage:

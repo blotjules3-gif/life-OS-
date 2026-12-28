@@ -335,7 +335,7 @@ struct HabitTrackerTimelineView: View {
     private var headerToolbar: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Habit Tracker")
+                Text("Ma journée")
                     .font(.system(size: 28, weight: .black))
                     .textCase(.uppercase)
                     .kerning(-1)

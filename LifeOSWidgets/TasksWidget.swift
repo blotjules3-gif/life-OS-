@@ -155,7 +155,7 @@ struct TasksWidgetView: View {
                 }
                 Spacer(minLength: 0)
                 if entry.stale {
-                    Text("Ouvre LifeOS pour actualiser")
+                    Text("Ouvre Re:solve pour actualiser")
                         .font(.system(size: 9, weight: .medium))
                         .foregroundStyle(.tertiary)
                 }
@@ -231,7 +231,7 @@ struct TasksWidgetView: View {
                 Text(n.title).font(.system(size: 12, weight: .semibold)).lineLimit(1).privacySensitive()
                 if let due = dueText(n) { Text(due).font(.system(size: 10)).foregroundStyle(.secondary) }
             } else {
-                Text(entry.snapshot == nil ? "Ouvre LifeOS une fois" : "Rien à faire").font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(entry.snapshot == nil ? "Ouvre Re:solve une fois" : "Rien à faire").font(.system(size: 11)).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,6 +243,6 @@ struct TasksWidgetView: View {
 
     private var notLoaded: some View {
         WidgetEmptyState(icon: "checklist", title: "Tâches",
-                         message: "Ouvre LifeOS une fois pour afficher tes tâches ici.", tint: WTint.work)
+                         message: "Ouvre Re:solve une fois pour afficher tes tâches ici.", tint: WTint.work)
     }
 }

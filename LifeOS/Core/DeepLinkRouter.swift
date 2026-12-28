@@ -244,7 +244,7 @@ enum SpotlightToolIndexer {
                 (DeepLink.spotlightID(cat, t.defaultTitle),
                  t.title,
                  [t.subtitle, cat.title].filter { !$0.isEmpty }.joined(separator: " · "),
-                 [t.defaultTitle, t.alias, cat.title].filter { !$0.isEmpty })
+                 [t.alias, cat.title].filter { !$0.isEmpty })
             }
         }
     }

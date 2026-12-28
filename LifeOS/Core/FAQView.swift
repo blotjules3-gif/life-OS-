@@ -37,7 +37,7 @@ struct FAQView: View {
                     Label("Écrire au support", systemImage: "envelope.fill")
                         .foregroundStyle(Theme.accent)
                 }
-                .accessibilityLabel("Envoyer un email au support LifeOS")
+                .accessibilityLabel("Envoyer un email au support Re:solve")
             }
         }
         .navigationTitle("Aide")
@@ -45,7 +45,7 @@ struct FAQView: View {
     }
 
     private func openMail() {
-        let subject = "LifeOS — Support"
+        let subject = "Re:solve — Support"
         let body = """
 
 
@@ -53,7 +53,7 @@ struct FAQView: View {
         Merci de laisser ces infos pour un diagnostic plus rapide :
         • Modèle iPhone :
         • Version iOS :
-        • Version LifeOS : 1.0.0
+        • Version Re:solve : 1.0.0
         • Décris le problème :
         """
         let s = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
@@ -85,7 +85,7 @@ private let sections: [FAQSection] = [
         ),
         FAQItem(
             q: "Pourquoi il répond parfois hors ligne ?",
-            a: "Si le serveur du coach est indisponible, LifeOS bascule sur un mode local qui répond aux commandes simples (créer une habitude, logger un verre d'eau, résumé de ta semaine). Un bandeau te prévient."
+            a: "Si le serveur du coach est indisponible, Re:solve bascule sur un mode local qui répond aux commandes simples (créer une habitude, logger un verre d'eau, résumé de ta semaine). Un bandeau te prévient."
         ),
         FAQItem(
             q: "Est-ce que mes messages sont enregistrés ?",
@@ -93,7 +93,7 @@ private let sections: [FAQSection] = [
         ),
         FAQItem(
             q: "Le coach peut-il me diagnostiquer médicalement ?",
-            a: "Non. LifeOS est un outil d'aide au quotidien, pas un dispositif médical. Pour tout symptôme, consulte un professionnel de santé."
+            a: "Non. Re:solve est un outil d'aide au quotidien, pas un dispositif médical. Pour tout symptôme, consulte un professionnel de santé."
         )
     ]),
 
@@ -103,16 +103,16 @@ private let sections: [FAQSection] = [
             a: "Toutes tes données (sommeil, humeur, finances, photos, chat…) sont dans la base SwiftData locale de ton iPhone. Aucun serveur applicatif ne conserve tes données personnelles. Si tu actives le sync iCloud, elles sont chiffrées et transitent uniquement entre tes propres appareils via ton compte Apple."
         ),
         FAQItem(
-            q: "LifeOS vend mes données ?",
-            a: "Non. LifeOS ne collecte pas de données pour la publicité, ne les revend pas, et n'utilise aucun tracker tiers. Le manifest privacy déclare : NSPrivacyTracking = false."
+            q: "Re:solve vend mes données ?",
+            a: "Non. Re:solve ne collecte pas de données pour la publicité, ne les revend pas, et n'utilise aucun tracker tiers. Le manifest privacy déclare : NSPrivacyTracking = false."
         ),
         FAQItem(
             q: "Comment supprimer toutes mes données ?",
             a: "Profil → Mes données → Tout effacer. Suppression totale et irréversible. Un export JSON peut être partagé avant si tu veux garder une sauvegarde."
         ),
         FAQItem(
-            q: "Que fait LifeOS de mes données Santé ?",
-            a: "Sommeil, HRV et pas sont lus pour calculer ton score de récup. Rien n'est transmis. Tu peux révoquer l'accès à tout moment dans Réglages iOS → Santé → LifeOS."
+            q: "Que fait Re:solve de mes données Santé ?",
+            a: "Sommeil, HRV et pas sont lus pour calculer ton score de récup. Rien n'est transmis. Tu peux révoquer l'accès à tout moment dans Réglages iOS → Santé → Re:solve."
         )
     ]),
 
@@ -123,7 +123,7 @@ private let sections: [FAQSection] = [
         ),
         FAQItem(
             q: "Pourquoi mon rappel n'est pas parti ?",
-            a: "Vérifie : (1) Réglages iOS → Notifications → LifeOS → autorisé, (2) que ton iPhone n'est pas en Focus/Ne pas déranger, (3) que l'heure programmée n'est pas passée. Si ça persiste, écris au support."
+            a: "Vérifie : (1) Réglages iOS → Notifications → Re:solve → autorisé, (2) que ton iPhone n'est pas en Focus/Ne pas déranger, (3) que l'heure programmée n'est pas passée. Si ça persiste, écris au support."
         ),
         FAQItem(
             q: "Puis-je changer l'heure du briefing matinal ?",
@@ -137,8 +137,8 @@ private let sections: [FAQSection] = [
             a: "Oui — Profil → Modules affichés. Décoche ceux que tu veux masquer. Ils ne s'affichent plus dans la grille des catégories mais les données restent stockées."
         ),
         FAQItem(
-            q: "Est-ce que LifeOS marche sur iPad ?",
-            a: "Oui. LifeOS est universel iPhone + iPad. Sur iPad, l'expérience est optimisée en mode portrait."
+            q: "Est-ce que Re:solve marche sur iPad ?",
+            a: "Oui. Re:solve est universel iPhone + iPad. Sur iPad, l'expérience est optimisée en mode portrait."
         ),
         FAQItem(
             q: "Puis-je synchroniser entre mes appareils ?",
@@ -152,12 +152,12 @@ private let sections: [FAQSection] = [
 
     FAQSection(title: "Achat et abonnement", items: [
         FAQItem(
-            q: "LifeOS est-il gratuit ?",
-            a: "Oui. LifeOS est gratuit, sans achat intégré et sans abonnement. Toutes les fonctions de l'app sont disponibles."
+            q: "Re:solve est-il gratuit ?",
+            a: "Oui. Re:solve est gratuit, sans achat intégré et sans abonnement. Toutes les fonctions de l'app sont disponibles."
         ),
         FAQItem(
             q: "Comment restaurer un achat ?",
-            a: "Il n'y a aucun achat intégré dans LifeOS, donc il n'y a rien à restaurer."
+            a: "Il n'y a aucun achat intégré dans Re:solve, donc il n'y a rien à restaurer."
         ),
         FAQItem(
             q: "Comment demander un remboursement ?",

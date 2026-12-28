@@ -149,7 +149,7 @@ struct SpacesView: View {
             .raisedSurface(RoundedRectangle(cornerRadius: Theme.radiusSmall, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Rechercher dans LifeOS")
+        .accessibilityLabel("Rechercher dans Re:solve")
     }
 
     private func sectionTitle(_ text: String) -> some View {

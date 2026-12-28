@@ -465,7 +465,7 @@ final class SoundscapeController: ObservableObject {
         guard isOn || MPNowPlayingInfoCenter.default().nowPlayingInfo != nil else { return }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: mix.label,
-            MPMediaItemPropertyArtist: "Endlo · LifeOS",
+            MPMediaItemPropertyArtist: "Sons relaxants · Re:solve",
             MPNowPlayingInfoPropertyIsLiveStream: true,
             MPNowPlayingInfoPropertyPlaybackRate: isOn ? 1.0 : 0.0
         ]
@@ -806,12 +806,12 @@ struct SoundscapeView: View {
             .tint(.mindTint)
             if scheduleOn {
                 DatePicker("Heure", selection: scheduleTime, displayedComponents: .hourAndMinute)
-                Text("Chaque jour à cette heure, une notification ouvre Endlo et lance le mélange enregistré (\(scheduledLabel)). iOS ne permet pas de démarrer le son sans que tu touches la notification.")
+                Text("Chaque jour à cette heure, une notification ouvre Sons relaxants et lance le mélange enregistré (\(scheduledLabel)). iOS ne permet pas de démarrer le son sans que tu touches la notification.")
                     .font(.caption).foregroundStyle(Theme.textSecondary)
                 Button("Utiliser le mélange actuel") { saveScheduledConfig(); Haptics.soft() }.font(.subheadline)
             }
             if notifDenied {
-                Text("Les notifications sont refusées pour LifeOS.").font(.caption).foregroundStyle(Theme.warning)
+                Text("Les notifications sont refusées pour Re:solve.").font(.caption).foregroundStyle(Theme.warning)
                 Button("Ouvrir Réglages") { MindNotifications.openSettings() }.font(.subheadline)
             }
         }
@@ -858,7 +858,7 @@ struct SoundscapeView: View {
 
     private func reschedule() {
         guard scheduleOn else { return }
-        MindNotifications.scheduleDaily(id: Self.scheduleNotificationID, title: "Endlo",
+        MindNotifications.scheduleDaily(id: Self.scheduleNotificationID, title: "Sons relaxants",
                                         body: "C'est l'heure de ta séance : \(scheduledLabel). Touche pour lancer.",
                                         hour: scheduleHour, minute: scheduleMinute, route: "endlo")
     }

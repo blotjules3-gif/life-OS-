@@ -142,7 +142,7 @@ enum DataExporter {
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd"
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("LifeOS-export-\(df.string(from: Date())).json")
+            .appendingPathComponent("Resolve-export-\(df.string(from: Date())).json")
         try data.write(to: url, options: .atomic)
         return Result(url: url, sections: sections)
     }
@@ -231,7 +231,7 @@ struct DataExportSheet: View {
         } header: {
             Text("Sauvegarde complète")
         } footer: {
-            Text("Tout LifeOS dans un fichier : la base entière, les photos, les documents scannés et les réglages. Il permet de tout restaurer, sur cet appareil ou un autre. Tes clés d'API n'y sont pas incluses.")
+            Text("Tout Re:solve dans un fichier : la base entière, les photos, les documents scannés et les réglages. Il permet de tout restaurer, sur cet appareil ou un autre. Tes clés d'API n'y sont pas incluses.")
         }
     }
 
@@ -242,7 +242,7 @@ struct DataExportSheet: View {
             if pending {
                 Label(staged.map { "Restauration prête : \($0.totalRows) entrées, \($0.fileCount) fichiers." }
                       ?? "Une restauration est prête.", systemImage: "clock.arrow.circlepath")
-                Text("Ferme complètement LifeOS puis rouvre-le pour l'appliquer.")
+                Text("Ferme complètement Re:solve puis rouvre-le pour l'appliquer.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Button("Annuler la restauration", role: .destructive) {
                     FullBackup.cancelPendingRestore(); pending = false; staged = nil
@@ -290,7 +290,7 @@ struct DataExportSheet: View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let stamp = Date().formatted(.iso8601.year().month().day())
         let out = FileManager.default.temporaryDirectory
-            .appendingPathComponent("LifeOS-\(stamp).\(FullBackup.fileExtension)")
+            .appendingPathComponent("Resolve-\(stamp).\(FullBackup.fileExtension)")
         Task.detached(priority: .userInitiated) {
             let result = Result { try FullBackup.make(at: loc, defaults: defaults, appVersion: version, to: out) }
             await MainActor.run {

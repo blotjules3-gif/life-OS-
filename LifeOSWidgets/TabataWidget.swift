@@ -69,7 +69,7 @@ struct TabataWidgetView: View {
             if medium { mediumView(s) } else { smallView(s) }
         } else {
             WidgetEmptyState(icon: "flame.fill", title: "Tabata",
-                             message: "Ouvre Tabata dans LifeOS pour afficher ta séance ici.", tint: WTint.sport)
+                             message: "Ouvre Tabata dans Re:solve pour afficher ta séance ici.", tint: WTint.sport)
         }
     }
 
@@ -156,7 +156,7 @@ struct TabataWidgetView: View {
                 if let s = entry.snapshot {
                     Text("\(s.work) s / \(s.rest) s · \(s.rounds) tours").font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
                 } else {
-                    Text("Ouvre Tabata dans LifeOS").font(.system(size: 10)).foregroundStyle(.secondary)
+                    Text("Ouvre Tabata dans Re:solve").font(.system(size: 10)).foregroundStyle(.secondary)
                 }
             }
         }

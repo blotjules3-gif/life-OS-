@@ -530,7 +530,7 @@ struct PhotoCalorieView: View {
                                          source: .estimate, alternatives: i.alternatives, preparation: i.preparation)
                         }
                         aiNote = a.note; aiQuestion = a.question; usedAI = true; busy = false
-                        engineLine = "Analysé par ton coach avec \(engine). La photo est envoyée à ce service, LifeOS ne la garde pas."
+                        engineLine = "Analysé par ton coach avec \(engine). La photo est envoyée à ce service, Re:solve ne la garde pas."
                         Haptics.medium()
                     }
                     return

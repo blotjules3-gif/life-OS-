@@ -47,7 +47,7 @@ struct PhotoWidgetStudioView: View {
             PhotoWidgetEditorView(draft: draft, store: store, thumbs: thumbs) { saved in
                 editing = nil
                 if let saved {
-                    show(banner: "« \(saved.name) » est enregistré. Pour l'afficher : touche longuement l'écran d'accueil, puis +, cherche LifeOS et choisis Widget photo. Touche ensuite le widget pour choisir « \(saved.name) ».")
+                    show(banner: "« \(saved.name) » est enregistré. Pour l'afficher : touche longuement l'écran d'accueil, puis +, cherche Re:solve et choisis Widget photo. Touche ensuite le widget pour choisir « \(saved.name) ».")
                 }
             }
         }
@@ -106,7 +106,7 @@ struct PhotoWidgetStudioView: View {
             SectionHeader(title: "Mes widgets", subtitle: store.configs.isEmpty ? nil : "\(store.configs.count) enregistré\(store.configs.count > 1 ? "s" : "")")
             if store.configs.isEmpty {
                 EmptyState(icon: "photo.on.rectangle.angled", title: "Aucun widget photo",
-                           message: "Choisis un modèle ci-dessus, ajoute tes photos ou ton texte, puis enregistre. Il apparaîtra ici et dans la liste des widgets de LifeOS.")
+                           message: "Choisis un modèle ci-dessus, ajoute tes photos ou ton texte, puis enregistre. Il apparaîtra ici et dans la liste des widgets de Re:solve.")
                     .card()
             } else {
                 ForEach(store.configs.sorted { $0.updatedAt > $1.updatedAt }) { c in
@@ -319,7 +319,7 @@ struct PhotoWidgetLimitsFootnote: View {
             Group {
                 Text("Tailles : petit, moyen et grand sur l'écran d'accueil. Sur l'écran verrouillé, seulement les modèles Note, Compte à rebours et Objectif, en une seule teinte.")
                 Text("Mises à jour : iOS décide du moment exact. La rotation des photos se fait au mieux toutes les heures, souvent un peu plus tard. Le compte à rebours change à minuit.")
-                Text("Pas d'animation ni de bouton dans ce widget : un appui ouvre LifeOS sur l'action choisie. En mode teinté ou en veille (StandBy), iOS peut retirer le fond et passer les photos en une seule teinte.")
+                Text("Pas d'animation ni de bouton dans ce widget : un appui ouvre Re:solve sur l'action choisie. En mode teinté ou en veille (StandBy), iOS peut retirer le fond et passer les photos en une seule teinte.")
                 Text("Les photos sont réduites (1000 pixels au plus) et gardées sur ton iPhone, sans réseau. Espace utilisé : \(ByteCountFormatter.string(fromByteCount: usedBytes, countStyle: .file)) sur 60 Mo.")
             }
             .font(.caption).foregroundStyle(Theme.textSecondary)

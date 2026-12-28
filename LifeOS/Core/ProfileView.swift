@@ -352,7 +352,7 @@ struct ProfileView: View {
                     Haptics.success()
                 }
             } message: {
-                Text("Voulez-vous vraiment vous déconnecter de votre compte LifeOS ?")
+                Text("Voulez-vous vraiment vous déconnecter de votre compte Re:solve ?")
             }
             .sheet(isPresented: $showAccountSheet) {
                 NavigationStack {
@@ -1083,7 +1083,7 @@ struct ProfileView: View {
             HStack {
                 let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
                 let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "27"
-                Text("LifeOS \(v) (Build \(b)) · Données stockées localement")
+                Text("Re:solve \(v) (Build \(b)) · Données stockées localement")
                     .font(.caption).foregroundStyle(.tertiary)
                 Spacer()
                 Text("\(AppCategory.allCases.count) modules").font(.caption).foregroundStyle(.tertiary)
@@ -1488,7 +1488,7 @@ struct AccountDetailSheet: View {
                     }
                     .padding(.top, 10)
 
-                    Text(name.isEmpty ? (userDisplayName.isEmpty ? "Utilisateur LifeOS" : userDisplayName) : name)
+                    Text(name.isEmpty ? (userDisplayName.isEmpty ? "Utilisateur Re:solve" : userDisplayName) : name)
                         .font(.title2.bold())
                         .foregroundStyle(.primary)
 

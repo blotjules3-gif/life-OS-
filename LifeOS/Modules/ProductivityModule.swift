@@ -316,7 +316,7 @@ struct TodoView: View {
             }
             if undoTask != nil { undoToast }
         }
-        .navigationTitle("Todoo").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Tâches").navigationBarTitleDisplayMode(.inline)
         .searchable(text: $search, prompt: "Rechercher une tâche")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { filterMenu }
@@ -670,7 +670,7 @@ struct TodoView: View {
             }
         }
         store.requestWriteOnlyAccessToEvents { granted, _ in
-            DispatchQueue.main.async { if granted { requestAccess() } else { calendarAlert = "Accès calendrier refusé. Autorise-le dans Réglages > LifeOS > Calendriers." } }
+            DispatchQueue.main.async { if granted { requestAccess() } else { calendarAlert = "Accès calendrier refusé. Autorise-le dans Réglages > Re:solve > Calendriers." } }
         }
     }
 }
@@ -1322,7 +1322,7 @@ struct TimeBlockView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle("Structurd").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Planning du jour").navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showFixed) { FixedBlockEditor(day: day, defaultHour: max(dayStart, min(dayEnd - 1, cal.component(.hour, from: .now) + 1))) }
         .sheet(item: $editing) { TodoEditor(task: $0) }
         .onAppear { TodoIDs.ensure(ctx); reloadCalendar() }
@@ -1380,7 +1380,7 @@ struct TimeBlockView: View {
             Text("APERÇU, RIEN N'EST ENCORE ÉCRIT").font(.caption.bold()).foregroundStyle(Theme.textSecondary)
             let placed = p.placed.sorted { $0.value.start < $1.value.start }
             if placed.isEmpty && p.overflow.isEmpty {
-                Text("Aucune tâche à placer ce jour. Ajoute des tâches dans Todoo.").font(.footnote)
+                Text("Aucune tâche à placer ce jour. Ajoute des tâches dans Tâches.").font(.footnote)
             }
             ForEach(placed, id: \.key) { key, s in
                 HStack {
@@ -1774,7 +1774,7 @@ struct HabitTrackerView: View {
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("OK") { showPending = false } } }
                 }
             }
-            .navigationTitle("Habitly")
+            .navigationTitle("Habitudes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -2792,7 +2792,7 @@ struct FocusTimerView: View {
                             .glassControl(RoundedRectangle(cornerRadius: Theme.radiusSmall, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    IntegrationNotice(text: "Le blocage des autres apps façon Forest demande l'autorisation Temps d'écran d'Apple (FamilyControls), pas encore accordée à LifeOS. La règle de sortie ci-dessus s'applique déjà.")
+                    IntegrationNotice(text: "Le blocage des autres apps demande l'autorisation Temps d'écran d'Apple (FamilyControls), pas encore accordée à Re:solve. La règle de sortie ci-dessus s'applique déjà.")
                 }
                 .padding()
                 .frame(maxWidth: 640)
@@ -3200,7 +3200,7 @@ struct NotesView: View {
             }
         }
         .searchable(text: $search, prompt: "Rechercher dans tes notes")
-        .navigationTitle("Notio").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Notes").navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showAdd = true } label: { Image(systemName: "plus") }.accessibilityLabel("Ajouter") } }
         .sheet(isPresented: $showAdd) {
             NavigationStack { NoteEditor(note: nil, initialFolder: folder) }

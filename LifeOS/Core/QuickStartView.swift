@@ -47,7 +47,7 @@ struct QuickStartView: View {
                 .font(.system(size: 40, weight: .bold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.primary)
-            Text("Choisis ta priorité — on configure LifeOS pour toi automatiquement.")
+            Text("Choisis ta priorité — on configure Re:solve pour toi automatiquement.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -75,7 +75,7 @@ struct QuickStartView: View {
                 QuickStart.apply(goal: goal.rawValue, ctx: ctx)
                 onDone()
             } label: {
-                Text("Créer mon LifeOS")
+                Text("Créer mon Re:solve")
                     .font(.system(size: 16, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)

@@ -572,7 +572,7 @@ struct BarcodeAddSheet: View {
         if cameraStatus == .denied || cameraStatus == .restricted {
             Form {
                 Section("Caméra refusée") {
-                    Text("LifeOS n'a pas accès à la caméra, donc le scan est coupé. Tu peux l'autoriser dans Réglages, ou entrer le code à la main.")
+                    Text("Re:solve n'a pas accès à la caméra, donc le scan est coupé. Tu peux l'autoriser dans Réglages, ou entrer le code à la main.")
                         .font(.callout).foregroundStyle(.secondary)
                     Button("Ouvrir les Réglages") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

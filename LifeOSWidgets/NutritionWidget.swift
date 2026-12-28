@@ -63,7 +63,7 @@ struct NutritionWidgetView: View {
     }
 
     private var notLoaded: some View {
-        WidgetEmptyState(icon: "fork.knife", title: "Nutrition", message: "Ouvre LifeOS une fois pour afficher tes calories ici.", tint: WTint.nutrition)
+        WidgetEmptyState(icon: "fork.knife", title: "Nutrition", message: "Ouvre Re:solve une fois pour afficher tes calories ici.", tint: WTint.nutrition)
     }
 
     private func kcalCaption(_ s: NutritionSnapshot) -> String {
@@ -118,7 +118,7 @@ struct NutritionWidgetView: View {
                     macro("Glucides", s.carbs, s.goals.carbs, WTint.carbs)
                     macro("Lipides", s.fat, s.goals.fat, WTint.fat)
                     if s.goals.macrosAreDefault || s.goals.kcalIsDefault {
-                        Text("Objectifs par défaut, règle-les dans LifeOS")
+                        Text("Objectifs par défaut, règle-les dans Re:solve")
                             .font(.system(size: 9, weight: .medium)).foregroundStyle(.tertiary).lineLimit(1)
                     }
                 }
@@ -166,7 +166,7 @@ struct NutritionWidgetView: View {
                 Text("P \(Int(s.protein.rounded())) g · G \(Int(s.carbs.rounded())) g · L \(Int(s.fat.rounded())) g")
                     .font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
             } else {
-                Text("Ouvre LifeOS une fois").font(.system(size: 10)).foregroundStyle(.secondary)
+                Text("Ouvre Re:solve une fois").font(.system(size: 10)).foregroundStyle(.secondary)
             }
         }
     }

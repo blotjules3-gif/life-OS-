@@ -2098,7 +2098,7 @@ struct TabataView: View {
                 Text(historyError).font(.caption).foregroundStyle(Theme.warning)
             }
             if tabataLogs.isEmpty {
-                Text("Tes séances terminées apparaîtront ici, et comptent dans Streakz.")
+                Text("Tes séances terminées apparaîtront ici, et comptent dans tes séries.")
                     .font(.caption).foregroundStyle(pal.ink.opacity(0.55))
             }
             ForEach(tabataLogs.prefix(15)) { log in

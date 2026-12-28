@@ -11,7 +11,7 @@ import SwiftData
 /// - la phrase Siri « Scanne mon repas »
 struct OpenFoodScanIntent: AppIntent {
     static let title: LocalizedStringResource = "Scanner un repas"
-    static let description = IntentDescription("Ouvre la caméra LifeOS pour analyser une assiette et enregistrer calories + protéines.")
+    static let description = IntentDescription("Ouvre la caméra Re:solve pour analyser une assiette et enregistrer calories + protéines.")
     static let openAppWhenRun: Bool = true
 
     @MainActor
@@ -143,7 +143,7 @@ struct LogMoodIntent: AppIntent {
 
 struct AddTodoIntent: AppIntent {
     static let title: LocalizedStringResource = "Ajouter une tâche"
-    static let description = IntentDescription("Crée une tâche dans ton to-do LifeOS.")
+    static let description = IntentDescription("Crée une tâche dans ton to-do Re:solve.")
 
     @Parameter(title: "Tâche")
     var title: String
@@ -168,7 +168,7 @@ struct AddTodoIntent: AppIntent {
 
 struct OpenCoachIntent: AppIntent {
     static let title: LocalizedStringResource = "Parler à mon coach"
-    static let description = IntentDescription("Ouvre le chat avec ton coach personnel LifeOS.")
+    static let description = IntentDescription("Ouvre le chat avec ton coach personnel Re:solve.")
     static let openAppWhenRun: Bool = true
 
     @MainActor
@@ -226,7 +226,7 @@ enum ModuleChoice: String, AppEnum {
 
 struct OpenModuleIntent: AppIntent {
     static let title: LocalizedStringResource = "Ouvrir un module"
-    static let description = IntentDescription("Ouvre directement l'un des 15 modules LifeOS.")
+    static let description = IntentDescription("Ouvre directement l'un des 15 modules Re:solve.")
     static let openAppWhenRun: Bool = true
 
     @Parameter(title: "Module")
@@ -282,7 +282,7 @@ struct LogWorkoutSetIntent: AppIntent {
 struct IngestProfileTextIntent: AppIntent {
     static let title: LocalizedStringResource = "Ajouter au profil (texte libre)"
     static let description = IntentDescription(
-        "Analyse un texte libre (dictée ou saisie) et met à jour ton profil LifeOS automatiquement."
+        "Analyse un texte libre (dictée ou saisie) et met à jour ton profil Re:solve automatiquement."
     )
 
     @Parameter(title: "Texte à analyser")

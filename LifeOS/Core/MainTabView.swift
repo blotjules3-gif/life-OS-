@@ -232,7 +232,7 @@ struct MainTabView: View {
         // `-shotTool <titre>` ouvre un outil precis, dans sa categorie, pour le
         // regarder sans taper le chemin a chaque passe.
         if let name = DebugLaunchFlags.value("-shotTool"),
-           let tool = AppCategory.allCases.lazy.flatMap(\.tools).first(where: { $0.title == name }) {
+           let tool = AppCategory.allCases.lazy.flatMap(\.tools).first(where: { $0.title == name || $0.defaultTitle == name }) {
             return AnyView(NavigationStack { tool.dest() })
         }
         if PerfProbe.enabled { return AnyView(realBody.onAppear { PerfProbe.shared.firstFrame() }) }

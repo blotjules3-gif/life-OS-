@@ -150,7 +150,7 @@ struct MacDesktopMainView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("LifeOS")
+                    Text("Re:solve")
                         .font(AppFont.heading(size: 19, weight: .black))
                         .foregroundStyle(Color.primary)
                     Text("Système Personnel")
@@ -1314,7 +1314,7 @@ struct MacDesktopDashboardView: View {
             HStack(spacing: 8) {
                 Image(systemName: "sparkles")
                     .foregroundStyle(Color.primary)
-                Text("Conseil Coach LifeOS")
+                Text("Conseil Coach Re:solve")
                     .font(AppFont.sans(size: 14, weight: .black))
                     .foregroundStyle(Color.primary)
             }
@@ -1565,7 +1565,7 @@ struct MacDesktopCategoriesOverview: View {
                         Text("Catégories & Modules")
                             .font(AppFont.heading(size: 28, weight: .black))
                             .foregroundStyle(.primary)
-                        Text("Tous vos modules LifeOS organisés selon vos priorités")
+                        Text("Tous vos modules Re:solve organisés selon vos priorités")
                             .font(AppFont.body(size: 13, weight: .regular))
                             .foregroundStyle(.secondary)
                     }

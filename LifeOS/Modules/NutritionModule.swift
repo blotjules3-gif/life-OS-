@@ -320,7 +320,7 @@ struct FoodEditor: View {
                 if !dietFindings.isEmpty {
                     Section {
                         DietFindingsList(findings: dietFindings)
-                    } header: { Text("Ton profil Figue") } footer: {
+                    } header: { Text("Ton profil alimentaire") } footer: {
                         Text("Lu dans le nom du repas seulement. Vérifie l'étiquette.")
                     }
                 }
@@ -622,7 +622,7 @@ struct FridgeView: View {
 struct NotificationsDeniedNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label("Notifications refusées pour LifeOS. Aucun rappel ne peut partir.", systemImage: "bell.slash.fill")
+            Label("Notifications refusées pour Re:solve. Aucun rappel ne peut partir.", systemImage: "bell.slash.fill")
                 .font(.caption).foregroundStyle(Theme.warning)
             Button("Ouvrir les Réglages") {
                 if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
@@ -836,7 +836,7 @@ struct ShoppingListView: View {
                                     Label("Retirer les articles cochés", systemImage: "trash")
                                 }
                             } footer: {
-                                Text("« Cochés → frigo » les range dans ton frigo (Fridgy) et les retire de la liste.")
+                                Text("« Cochés → frigo » les range dans ton frigo et les retire de la liste.")
                             }
                         }
                     }
@@ -1162,7 +1162,7 @@ struct HydrationView: View {
                                 } else { cancelReminders() }
                             }
                         if reminderDenied {
-                            Text("Notifications refusées pour LifeOS.").font(.caption).foregroundStyle(Theme.warning)
+                            Text("Notifications refusées pour Re:solve.").font(.caption).foregroundStyle(Theme.warning)
                             Button("Ouvrir les Réglages") {
                                 if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                             }.font(.caption)

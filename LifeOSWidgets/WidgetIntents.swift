@@ -11,7 +11,7 @@ import WidgetKit
 @available(iOS 17.0, *)
 struct AddWaterIntent: AppIntent {
     static let title: LocalizedStringResource = "Ajouter de l'eau depuis le widget"
-    static let description = IntentDescription("Ajoute une prise d'eau sans ouvrir LifeOS.")
+    static let description = IntentDescription("Ajoute une prise d'eau sans ouvrir Re:solve.")
     static var isDiscoverable: Bool { false }
 
     @Parameter(title: "Quantité (ml)")
@@ -48,7 +48,7 @@ struct AddWaterIntent: AppIntent {
 @available(iOS 17.0, *)
 struct SetTaskDoneIntent: AppIntent {
     static let title: LocalizedStringResource = "Cocher une tâche depuis le widget"
-    static let description = IntentDescription("Coche ou décoche une tâche sans ouvrir LifeOS.")
+    static let description = IntentDescription("Coche ou décoche une tâche sans ouvrir Re:solve.")
     static var isDiscoverable: Bool { false }
 
     @Parameter(title: "Identifiant de la tâche")

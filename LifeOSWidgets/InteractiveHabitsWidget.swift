@@ -38,8 +38,8 @@ private struct InteractiveHabitsView: View {
             header
             Divider().opacity(0.15).padding(.horizontal, 14)
             if entry.habits.isEmpty {
-                WidgetEmptyState(icon: "checklist", title: entry.data.appGroupWorking ? "Pas encore d'habitudes" : "Ouvre LifeOS une fois",
-                                 message: entry.data.appGroupWorking ? "Ajoute-en dans LifeOS, elles apparaîtront ici." : "Le widget se remplira ensuite.",
+                WidgetEmptyState(icon: "checklist", title: entry.data.appGroupWorking ? "Pas encore d'habitudes" : "Ouvre Re:solve une fois",
+                                 message: entry.data.appGroupWorking ? "Ajoute-en dans Re:solve, elles apparaîtront ici." : "Le widget se remplira ensuite.",
                                  tint: entry.accent)
                     .padding(14)
             } else {

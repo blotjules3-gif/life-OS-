@@ -42,7 +42,7 @@ struct LanguagePickerSheet: View {
                     Text("Langue de l'app")
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Automatique : LifeOS suit la langue de ton iPhone.")
+                        Text("Automatique : Re:solve suit la langue de ton iPhone.")
                         Text("Force le français ou l'anglais si tu préfères ne pas dépendre du système.")
                     }
                     .font(.caption)
@@ -81,7 +81,7 @@ struct LanguagePickerSheet: View {
             .alert("Redémarre l'app", isPresented: $showRestartAlert) {
                 Button("OK") { dismiss() }
             } message: {
-                Text("Ferme complètement LifeOS puis rouvre-le pour appliquer la nouvelle langue.")
+                Text("Ferme complètement Re:solve puis rouvre-le pour appliquer la nouvelle langue.")
             }
         }
     }

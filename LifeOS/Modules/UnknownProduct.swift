@@ -172,7 +172,7 @@ struct UnknownProductView: View {
 
     private var photoSection: some View {
         Section {
-            Text("Ce produit n'est dans aucune base. Photographie l'emballage : la face avant, la liste d'ingrédients et le tableau nutritionnel. Yuko les lit et donne une note.")
+            Text("Ce produit n'est dans aucune base. Photographie l'emballage : la face avant, la liste d'ingrédients et le tableau nutritionnel. Re:solve les lit et donne une note.")
                 .font(.callout)
             if !thumbs.isEmpty {
                 HStack(spacing: 8) {

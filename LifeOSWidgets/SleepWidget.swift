@@ -90,7 +90,7 @@ struct SleepWidgetView: View {
     }
 
     private var empty: some View {
-        WidgetEmptyState(icon: "alarm", title: "Pas de réveil", message: "Règle ton réveil dans LifeOS.", tint: WTint.sleep)
+        WidgetEmptyState(icon: "alarm", title: "Pas de réveil", message: "Règle ton réveil dans Re:solve.", tint: WTint.sleep)
     }
 
     @ViewBuilder
@@ -160,7 +160,7 @@ struct SleepWidgetView: View {
                     Text("Coucher conseillé \(bed)").font(.system(size: 10)).foregroundStyle(.secondary)
                 } else {
                     Text("Pas de réveil").font(.system(size: 12, weight: .bold))
-                    Text("Règle-le dans LifeOS").font(.system(size: 10)).foregroundStyle(.secondary)
+                    Text("Règle-le dans Re:solve").font(.system(size: 10)).foregroundStyle(.secondary)
                 }
             }
         }

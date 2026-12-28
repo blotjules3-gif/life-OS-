@@ -308,7 +308,7 @@ struct ContactImportSheet: View {
                     ProgressView("Chargement des contacts…").frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if denied {
                     ContentUnavailableView("Accès refusé", systemImage: "person.crop.circle.badge.xmark",
-                        description: Text("Autorise l'accès aux Contacts dans Réglages > LifeOS."))
+                        description: Text("Autorise l'accès aux Contacts dans Réglages > Re:solve."))
                 } else if phoneContacts.isEmpty {
                     ContentUnavailableView("Aucun contact", systemImage: "person.2", description: Text("Ton carnet d'adresses est vide."))
                 } else {

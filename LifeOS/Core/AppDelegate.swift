@@ -44,7 +44,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Catégorie alarme — action "Ouvrir" pour amener l'app en foreground immédiatement
         let openAction = UNNotificationAction(
             identifier: "OPEN_ALARM",
-            title: "Ouvrir LifeOS",
+            title: "Ouvrir Re:solve",
             options: [.foreground]
         )
         let alarmCategory = UNNotificationCategory(

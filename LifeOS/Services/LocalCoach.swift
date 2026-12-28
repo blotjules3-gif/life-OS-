@@ -17,7 +17,7 @@ enum LocalCoach {
 
         // Salutations
         if matches(t, ["bonjour", "salut", "coucou", "hello", "hey", "yo ", "cava", "ca va", "comment vas"]) && t.count < 30 {
-            return "\(greet(name)) Je suis ton coach LifeOS, et je marche entièrement sur ton iPhone. "
+            return "\(greet(name)) Je suis ton coach Re:solve, et je marche entièrement sur ton iPhone. "
                 + statusLine(ctx) + "\n\nJe peux te créer une habitude, une tâche, une note, logger un verre d'eau, ou te faire un bilan. Dis-moi."
         }
 
@@ -135,7 +135,7 @@ enum LocalCoach {
 
     /// Message d'accueil au premier lancement — local, sans serveur.
     static func welcome(name: String) -> String {
-        "\(greet(name)) Je suis ton coach LifeOS — je fonctionne directement sur ton iPhone, sans connexion.\n\n"
+        "\(greet(name)) Je suis ton coach Re:solve — je fonctionne directement sur ton iPhone, sans connexion.\n\n"
         + "Je connais tes données (habitudes, eau, calories, tâches, sommeil) et je peux agir pour toi : créer une habitude, ajouter une tâche, logger un verre d'eau, ou te faire un bilan.\n\n"
         + "Par quoi veux-tu commencer ?"
     }

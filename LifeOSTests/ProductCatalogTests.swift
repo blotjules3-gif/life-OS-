@@ -689,7 +689,7 @@ final class ProductScoreTests: XCTestCase {
     func testDeterministicAndVersioned() {
         let p = product(kcal: 250, sugars: 12, sat: 3, salt: 0.8, fiber: 2, protein: 5)
         XCTAssertEqual(ProductScore.evaluate(p), ProductScore.evaluate(p))
-        XCTAssertTrue(ProductScore.version.hasPrefix("LifeOS Qualité 3.2"))
+        XCTAssertTrue(ProductScore.version.hasPrefix("Re:solve Qualité 3.2"))
         XCTAssertFalse(ProductScore.version.lowercased().contains("yuka"))
     }
 

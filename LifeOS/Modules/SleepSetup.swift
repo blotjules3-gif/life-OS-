@@ -46,7 +46,7 @@ struct SleepSetupView: View {
             },
             SetupPage {
                 VStack(spacing: 16) {
-                    SetupHeader(icon: "alarm.fill", title: "Activer le réveil LifeOS ?", accent: tint)
+                    SetupHeader(icon: "alarm.fill", title: "Activer le réveil Re:solve ?", accent: tint)
                     SetupChoice(options: ["Oui", "Non"], selection: $enable, accent: tint,
                                 icons: ["checkmark.circle", "xmark.circle"])
                     summary

@@ -90,7 +90,7 @@ final class NotificationManager {
         for slot in Self.alarmSlots(hour: hour, minute: minute, mondayBasedDays: days ?? Self.storedWakeupDays()) {
             // Alarme principale
             let content = UNMutableNotificationContent()
-            content.title = "Réveil LifeOS"
+            content.title = "Réveil Re:solve"
             content.body = userName.isEmpty
                 ? "C'est l'heure. Lance ta journée."
                 : "Bonjour \(userName) ! C'est l'heure."

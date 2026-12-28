@@ -28,10 +28,10 @@ final class EmailVerificationService {
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-        let subject = "Votre code de confirmation LifeOS : \(code)"
+        let subject = "Votre code de confirmation Re:solve : \(code)"
         let htmlBody = """
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; background-color: #0b0c0e; color: #ffffff; border-radius: 16px;">
-            <h2 style="margin-top: 0; color: #ffffff; font-weight: 800;">LifeOS Sécurité</h2>
+            <h2 style="margin-top: 0; color: #ffffff; font-weight: 800;">Re:solve Sécurité</h2>
             <p style="color: #a0a0a0; font-size: 15px;">Voici votre code d'accès personnel pour valider votre compte :</p>
             <div style="background-color: #1a1c22; padding: 20px; text-align: center; border-radius: 12px; margin: 24px 0; border: 1px solid #2d3139;">
                 <span style="font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #4CC38A;">\(code)</span>
@@ -41,7 +41,7 @@ final class EmailVerificationService {
         """
 
         let payload: [String: Any] = [
-            "from": "LifeOS <onboarding@resend.dev>",
+            "from": "Re:solve <onboarding@resend.dev>",
             "to": [recipient],
             "subject": subject,
             "html": htmlBody

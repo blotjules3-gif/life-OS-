@@ -217,7 +217,7 @@ struct StockSingleView: View {
 
     @ViewBuilder private var content: some View {
         if entry.snapshot?.allItems.isEmpty != false {
-            EmptyStockView(message: "Ajoute des titres dans LifeOS (Finario, Suivis).")
+            EmptyStockView(message: "Ajoute des titres dans Re:solve (Portefeuille, Suivis).")
         } else if let s = entry.symbol, entry.snapshot?.item(symbol: s) == nil {
             EmptyStockView(message: "\(s) n'est plus suivi. Modifie le widget pour choisir un titre.")
         } else if let s = entry.symbol, let q = entry.cache.quotes[s] {
@@ -226,7 +226,7 @@ struct StockSingleView: View {
             let err = entry.cache.failures[s]?.error
             EmptyStockView(message: "\(s) · " + (err?.message ?? (entry.offline ? "Hors ligne, pas encore de cours" : "Cours en attente")))
         } else {
-            EmptyStockView(message: "Ajoute des titres dans LifeOS (Finario, Suivis).")
+            EmptyStockView(message: "Ajoute des titres dans Re:solve (Portefeuille, Suivis).")
         }
     }
 
@@ -304,14 +304,14 @@ struct StockListView: View {
     @ViewBuilder private var content: some View {
         if let l = entry.list {
             if l.items.isEmpty {
-                EmptyStockView(message: "« \(l.name) » est vide. Ajoute des titres dans LifeOS.")
+                EmptyStockView(message: "« \(l.name) » est vide. Ajoute des titres dans Re:solve.")
             } else {
                 listView(l)
             }
         } else if entry.listID != nil {
             EmptyStockView(message: "Cette liste n'existe plus. Modifie le widget pour en choisir une.")
         } else {
-            EmptyStockView(message: "Ajoute des titres dans LifeOS (Finario, Suivis).")
+            EmptyStockView(message: "Ajoute des titres dans Re:solve (Portefeuille, Suivis).")
         }
     }
 
@@ -451,7 +451,7 @@ struct PortfolioWidgetView: View {
                 }
             }
         } else {
-            EmptyStockView(message: "Ajoute tes positions dans LifeOS (Finario).")
+            EmptyStockView(message: "Ajoute tes positions dans Re:solve (Portefeuille).")
         }
     }
 

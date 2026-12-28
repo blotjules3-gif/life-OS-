@@ -44,7 +44,7 @@ struct NightSoundView: View {
             Text("Ce sont des événements estimés par un classifieur sonore : ni un diagnostic, ni une mesure des phases du sommeil. En cas de doute sur ta santé, parle à un médecin.")
                 .font(.caption).foregroundStyle(.secondary)
             Button {
-                Task { if await listener.requestPermission() { consent = true } else { listener.error = "Micro refusé : Réglages > LifeOS > Micro." } }
+                Task { if await listener.requestPermission() { consent = true } else { listener.error = "Micro refusé : Réglages > Re:solve > Micro." } }
             } label: { Text("J'accepte, autoriser le micro").frame(maxWidth: .infinity) }
                 .buttonStyle(LifeOSGlassButtonStyle(prominent: true))
             if let e = listener.error { Text(e).font(.caption).foregroundStyle(Theme.warning) }
@@ -117,11 +117,11 @@ struct NightSoundView: View {
     private var exportCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Exporter").font(.headline)
-            ShareLink(item: SleepCSVFile(name: "LifeOS-nuits-sonores.csv", text: NightSounds.csvSummary(store.sessions)),
+            ShareLink(item: SleepCSVFile(name: "Resolve-nuits-sonores.csv", text: NightSounds.csvSummary(store.sessions)),
                       preview: SharePreview("Résumé des nuits (CSV)")) {
                 Label("Résumé des nuits (CSV)", systemImage: "tablecells")
             }
-            ShareLink(item: SleepCSVFile(name: "LifeOS-evenements-nocturnes.csv", text: NightSounds.csvClips(store.sessions)),
+            ShareLink(item: SleepCSVFile(name: "Resolve-evenements-nocturnes.csv", text: NightSounds.csvClips(store.sessions)),
                       preview: SharePreview("Événements et extraits (CSV)")) {
                 Label("Événements et extraits (CSV)", systemImage: "list.bullet")
             }

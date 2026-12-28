@@ -26,7 +26,7 @@ struct TrilingoView: View {
             }
         }
         .background(Theme.background)
-        .navigationTitle("Trilingo").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Langues").navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -333,7 +333,7 @@ struct TrilingoHomeView: View {
                              : "Cours partiel : \(course.days.count) jours disponibles, moins que les 180 d'un cours complet.")
                             .font(.caption2).foregroundStyle(Theme.warning)
                     }
-                    Text("Progression gardée sur cet appareil et dans la sauvegarde complète. Pas de synchronisation en ligne : il n'y a pas encore de compte LifeOS.")
+                    Text("Progression gardée sur cet appareil et dans la sauvegarde complète. Pas de synchronisation en ligne : il n'y a pas encore de compte Re:solve.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -562,7 +562,7 @@ struct TrilingoSessionView: View {
                 audioButtons(e.item)
                 Button {
                     if speech.listening { speech.stopListening() }
-                    else { Task { if await speech.requestSpeechPermission() { do { try speech.startListening(bcp47: language.bcp47) } catch { micError = error.localizedDescription } } else { micError = "Micro ou reconnaissance vocale refusés : Réglages > LifeOS." } } }
+                    else { Task { if await speech.requestSpeechPermission() { do { try speech.startListening(bcp47: language.bcp47) } catch { micError = error.localizedDescription } } else { micError = "Micro ou reconnaissance vocale refusés : Réglages > Re:solve." } } }
                 } label: { Label(speech.listening ? "J'ai fini" : "Parler", systemImage: speech.listening ? "stop.circle" : "mic.fill").frame(maxWidth: .infinity) }
                     .buttonStyle(LifeOSGlassButtonStyle(prominent: true))
                 if !speech.heard.isEmpty { Text("Compris : « \(speech.heard) »").font(.callout) }

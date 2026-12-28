@@ -174,13 +174,13 @@ enum ProductFit {
             if p.ingredientsText == nil { return .init(goal: goal, status: .unknown, reason: "Liste des ingrédients absente.") }
             let allergens = flags.filter { $0.level == .sensitivity && $0.code != "parfum" }.map(\.name)
             return allergens.isEmpty
-                ? .init(goal: goal, status: .ok, reason: "Aucun des allergènes suivis par LifeOS dans la liste lue.")
+                ? .init(goal: goal, status: .ok, reason: "Aucun des allergènes suivis par Re:solve dans la liste lue.")
                 : .init(goal: goal, status: .against, reason: "Allergènes : " + allergens.joined(separator: ", ") + ".")
         case .avoidRestricted:
             if p.ingredientsText == nil { return .init(goal: goal, status: .unknown, reason: "Liste des ingrédients absente.") }
             let restricted = flags.filter { $0.level == .high }.map(\.name)
             return restricted.isEmpty
-                ? .init(goal: goal, status: .ok, reason: "Aucun ingrédient restreint de la liste LifeOS trouvé.")
+                ? .init(goal: goal, status: .ok, reason: "Aucun ingrédient restreint de la liste Re:solve trouvé.")
                 : .init(goal: goal, status: .against, reason: "Restreint dans l'UE : " + restricted.joined(separator: ", ") + ".")
         }
     }

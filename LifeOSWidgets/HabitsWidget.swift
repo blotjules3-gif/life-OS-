@@ -427,7 +427,7 @@ struct HabitsWidgetView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 22))
                 .foregroundStyle(WidgetPalette.orange)
-            Text("Ouvre LifeOS\nune fois pour activer")
+            Text("Ouvre Re:solve\nune fois pour activer")
                 .font(.system(size: 11, weight: .medium))
                 .multilineTextAlignment(.center)
         }
@@ -439,7 +439,7 @@ struct HabitsWidgetView: View {
             Image(systemName: "plus.circle.fill")
                 .font(.system(size: 28))
                 .foregroundStyle(accent)
-            Text("Pas encore d'habitudes\nAjoute-en dans LifeOS")
+            Text("Pas encore d'habitudes\nAjoute-en dans Re:solve")
                 .font(.system(size: 11, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)

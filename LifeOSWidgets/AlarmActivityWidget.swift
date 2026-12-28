@@ -112,7 +112,7 @@ struct ScheduledView: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("LifeOS")
+                    Text("Re:solve")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }

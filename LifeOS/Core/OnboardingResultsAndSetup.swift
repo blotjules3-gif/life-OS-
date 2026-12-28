@@ -150,7 +150,7 @@ struct OnboardingResults: View {
             }
 
             OnboardingButton(
-                label: selected.isEmpty ? "Sélectionne au moins un module" : "Commencer LifeOS",
+                label: selected.isEmpty ? "Sélectionne au moins un module" : "Commencer Re:solve",
                 enabled: !selected.isEmpty,
                 action: { onDone(recommendations.filter { selected.contains($0) }) }
             )
@@ -511,7 +511,7 @@ struct OnboardingModuleSetup: View {
                 .padding(.bottom, 16)
             }
 
-            OnboardingButton(label: "Demarrer LifeOS", enabled: true) {
+            OnboardingButton(label: "Demarrer Re:solve", enabled: true) {
                 UserDefaults.standard.set(
                     selectedHabitModules.joined(separator: ","),
                     forKey: "habitModulesRaw"
