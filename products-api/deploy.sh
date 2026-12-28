@@ -13,3 +13,5 @@ grep -q '"SERPER_API_KEY"' <<<"$names" && [ "${1:-}" != "--key" ] || val serper.
 grep -q '"IP_SALT"' <<<"$names" || openssl rand -hex 24 | tr -d '\n' | npx --yes wrangler@4 secret put IP_SALT >/dev/null
 sleep 5
 curl -s https://lifeos-products.rsvhost2.workers.dev/health; echo
+# Le M2 republie le catalogue deux fois par jour (tools/worldshops/nightly.sh): il lui faut le meme code.
+[ "$(whoami)" = m2 ] || rsync -a --exclude catalog --exclude .wrangler ./ macmini-m2:worldshops/products-api/ || echo "Copie vers le M2 en echec: relancer deploy.sh avant ce soir."

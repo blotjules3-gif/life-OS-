@@ -1,0 +1,618 @@
+[
+{
+"cc": "PT",
+"host": "www.lidl.pt",
+"kind": "pages",
+"delay": 0.3,
+"workers": 4
+},
+{
+"cc": "PT",
+"host": "www.wells.pt",
+"kind": "pages",
+"delay": 0.3,
+"workers": 4,
+"on": "aucun"
+},
+{
+"cc": "PT",
+"host": "www.continente.pt",
+"kind": "pages",
+"delay": 0.3,
+"max": 80000,
+"workers": 4,
+"first": "suplement|proteina|creatina|nutricao",
+"on": "macbook"
+},
+{
+"cc": "PT",
+"host": "www.auchan.pt",
+"kind": "pages",
+"delay": 0.3,
+"workers": 4,
+"match": "/pt/(alimentacao|biologicos|saude|beleza|produtos-frescos|bebidas|animais|limpeza|o-mundo-do-bebe|congelados)",
+"first": "biologicos|suplement|nutricao"
+},
+{
+"cc": "PT",
+"host": "www.tiendanimal.pt",
+"kind": "pages",
+"delay": 0.3,
+"workers": 4
+},
+{
+"cc": "PT",
+"host": "www.pingodoce.pt",
+"kind": "pages",
+"nocode": true,
+"delay": 0.3,
+"workers": 4,
+"first": "suplement|proteina|creatina|nutricao"
+},
+{
+"cc": "AM",
+"host": "www.yerevan-city.am",
+"kind": "pages"
+},
+{
+"cc": "AR",
+"host": "www.carrefour.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "diaonline.supermercadosdia.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "www.cordiez.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "www.toledodigital.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "www.farmacity.com",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "www.josimar.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "www.disco.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "www.vea.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AR",
+"host": "www.jumbo.com.ar",
+"kind": "vtex"
+},
+{
+"cc": "AT",
+"host": "www.bipa.at",
+"kind": "pages"
+},
+{
+"cc": "AT",
+"host": "www.mpreis.at",
+"kind": "pages"
+},
+{
+"cc": "AT",
+"host": "shop.billa.at",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "AU",
+"host": "www.petbarn.com.au",
+"kind": "pages"
+},
+{
+"cc": "AU",
+"host": "www.aussiehealthproducts.com.au",
+"kind": "pages"
+},
+{
+"cc": "BE",
+"host": "www.newpharma.be",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "BE",
+"host": "www.delhaize.be",
+"kind": "pages"
+},
+{
+"cc": "BR",
+"host": "www.supermuffato.com.br",
+"kind": "vtex"
+},
+{
+"cc": "BR",
+"host": "www.prezunic.com.br",
+"kind": "vtex"
+},
+{
+"cc": "BR",
+"host": "www.gbarbosa.com.br",
+"kind": "vtex"
+},
+{
+"cc": "BR",
+"host": "www.covabra.com.br",
+"kind": "vtex"
+},
+{
+"cc": "BR",
+"host": "www.cobasi.com.br",
+"kind": "vtex"
+},
+{
+"cc": "BR",
+"host": "www.mambo.com.br",
+"kind": "vtex"
+},
+{
+"cc": "BR",
+"host": "www.zonasul.com.br",
+"kind": "pages"
+},
+{
+"cc": "BR",
+"host": "www.tendaatacado.com.br",
+"kind": "pages"
+},
+{
+"cc": "BR",
+"host": "www.sondadelivery.com.br",
+"kind": "pages"
+},
+{
+"cc": "BR",
+"host": "www.condor.com.br",
+"kind": "pages"
+},
+{
+"cc": "BR",
+"host": "www.angeloni.com.br",
+"kind": "pages"
+},
+{
+"cc": "CA",
+"host": "www.walmart.ca",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "CL",
+"host": "www.santaisabel.cl",
+"kind": "pages"
+},
+{
+"cc": "CL",
+"host": "www.lider.cl",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "CO",
+"host": "www.larebajavirtual.com",
+"kind": "vtex"
+},
+{
+"cc": "CO",
+"host": "www.tiendasjumbo.co",
+"kind": "vtex"
+},
+{
+"cc": "CO",
+"host": "www.locatelcolombia.com",
+"kind": "vtex"
+},
+{
+"cc": "CO",
+"host": "domicilios.tiendasd1.com",
+"kind": "vtex"
+},
+{
+"cc": "CO",
+"host": "www.olimpica.com",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "CR",
+"host": "www.masxmenos.cr",
+"kind": "vtex"
+},
+{
+"cc": "CR",
+"host": "www.walmart.co.cr",
+"kind": "vtex"
+},
+{
+"cc": "CR",
+"host": "www.maxipali.co.cr",
+"kind": "vtex"
+},
+{
+"cc": "CZ",
+"host": "www.globus.cz",
+"kind": "pages"
+},
+{
+"cc": "DE",
+"host": "www.mytime.de",
+"kind": "pages"
+},
+{
+"cc": "DE",
+"host": "www.fressnapf.de",
+"kind": "pages"
+},
+{
+"cc": "DK",
+"host": "www.matas.dk",
+"kind": "pages"
+},
+{
+"cc": "DK",
+"host": "www.nemlig.com",
+"kind": "pages"
+},
+{
+"cc": "DO",
+"host": "www.sirena.do",
+"kind": "vtex"
+},
+{
+"cc": "EC",
+"host": "www.fybeca.com",
+"kind": "pages"
+},
+{
+"cc": "EC",
+"host": "www.coralhipermercados.com",
+"kind": "pages"
+},
+{
+"cc": "EG",
+"host": "www.spinneys-egypt.com",
+"kind": "pages"
+},
+{
+"cc": "ES",
+"host": "www.tiendanimal.es",
+"kind": "pages"
+},
+{
+"cc": "FI",
+"host": "www.yliopistonapteekki.fi",
+"kind": "pages"
+},
+{
+"cc": "FI",
+"host": "www.s-kaupat.fi",
+"kind": "pages"
+},
+{
+"cc": "FR",
+"host": "www.picard.fr",
+"kind": "pages"
+},
+{
+"cc": "FR",
+"host": "www.monoprix.fr",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "GB",
+"host": "www.britishcornershop.co.uk",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "GE",
+"host": "2nabiji.ge",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "GH",
+"host": "www.maxmartonline.com",
+"kind": "pages"
+},
+{
+"cc": "GT",
+"host": "www.latorre.com.gt",
+"kind": "vtex"
+},
+{
+"cc": "GT",
+"host": "www.walmart.com.gt",
+"kind": "vtex"
+},
+{
+"cc": "GT",
+"host": "www.paiz.com.gt",
+"kind": "vtex"
+},
+{
+"cc": "HN",
+"host": "www.walmart.com.hn",
+"kind": "vtex"
+},
+{
+"cc": "HN",
+"host": "www.lacolonia.com",
+"kind": "pages"
+},
+{
+"cc": "HU",
+"host": "www.auchan.hu",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "ID",
+"host": "www.sayurbox.com",
+"kind": "pages"
+},
+{
+"cc": "IE",
+"host": "www.dunnesstores.com",
+"kind": "vtex"
+},
+{
+"cc": "IL",
+"host": "www.victoryonline.co.il",
+"kind": "pages"
+},
+{
+"cc": "IT",
+"host": "www.easycoop.com",
+"kind": "pages"
+},
+{
+"cc": "JP",
+"host": "www.kaldi.co.jp",
+"kind": "pages"
+},
+{
+"cc": "JP",
+"host": "www.seijoishii.com",
+"kind": "pages"
+},
+{
+"cc": "KE",
+"host": "greenspoon.co.ke",
+"kind": "pages"
+},
+{
+"cc": "LT",
+"host": "www.lastmile.lt",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "LT",
+"host": "www.rimi.lt",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "MX",
+"host": "www.chedraui.com.mx",
+"kind": "vtex"
+},
+{
+"cc": "NI",
+"host": "www.walmart.com.ni",
+"kind": "vtex"
+},
+{
+"cc": "NL",
+"host": "www.spar.nl",
+"kind": "pages"
+},
+{
+"cc": "NO",
+"host": "www.farmasiet.no",
+"kind": "pages"
+},
+{
+"cc": "NO",
+"host": "www.vitusapotek.no",
+"kind": "pages"
+},
+{
+"cc": "PA",
+"host": "www.superxtra.com",
+"kind": "vtex"
+},
+{
+"cc": "PE",
+"host": "www.plazavea.com.pe",
+"kind": "vtex"
+},
+{
+"cc": "PE",
+"host": "www.metro.pe",
+"kind": "vtex"
+},
+{
+"cc": "PE",
+"host": "www.wong.pe",
+"kind": "vtex"
+},
+{
+"cc": "PE",
+"host": "www.vivanda.com.pe",
+"kind": "pages"
+},
+{
+"cc": "PL",
+"host": "www.rossmann.pl",
+"kind": "pages"
+},
+{
+"cc": "PL",
+"host": "www.doz.pl",
+"kind": "pages"
+},
+{
+"cc": "PL",
+"host": "zakupy.biedronka.pl",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "PY",
+"host": "www.casarica.com.py",
+"kind": "pages"
+},
+{
+"cc": "RO",
+"host": "www.auchan.ro",
+"kind": "vtex"
+},
+{
+"cc": "RO",
+"host": "www.carrefour.ro",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "SA",
+"host": "www.tamimimarkets.com",
+"kind": "pages"
+},
+{
+"cc": "SA",
+"host": "www.panda.sa",
+"kind": "pages"
+},
+{
+"cc": "SE",
+"host": "www.matsmart.se",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "SE",
+"host": "www.apoteket.se",
+"kind": "pages"
+},
+{
+"cc": "SE",
+"host": "www.willys.se",
+"kind": "pages"
+},
+{
+"cc": "SE",
+"host": "www.gymgrossisten.com",
+"kind": "pages"
+},
+{
+"cc": "SI",
+"host": "www.mercatoronline.si",
+"kind": "pages"
+},
+{
+"cc": "SV",
+"host": "www.walmart.com.sv",
+"kind": "vtex"
+},
+{
+"cc": "SV",
+"host": "www.ladespensadedonjuan.com.sv",
+"kind": "vtex"
+},
+{
+"cc": "TH",
+"host": "www.tops.co.th",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "TR",
+"host": "www.gratis.com",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "TW",
+"host": "online.carrefour.com.tw",
+"kind": "pages"
+},
+{
+"cc": "UA",
+"host": "fozzyshop.ua",
+"kind": "pages"
+},
+{
+"cc": "UA",
+"host": "auchan.ua",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "US",
+"host": "www.wegmans.com",
+"kind": "pages"
+},
+{
+"cc": "US",
+"host": "www.gnc.com",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "US",
+"host": "www.walmart.com",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "US",
+"host": "www.swansonvitamins.com",
+"kind": "pages"
+},
+{
+"cc": "UY",
+"host": "www.disco.com.uy",
+"kind": "pages"
+},
+{
+"cc": "VE",
+"host": "www.farmatodo.com.ve",
+"kind": "pages"
+},
+{
+"cc": "VN",
+"host": "nhathuoclongchau.com.vn",
+"kind": "pages",
+"on": "aucun"
+},
+{
+"cc": "ZA",
+"host": "www.woolworths.co.za",
+"kind": "pages",
+"on": "aucun"
+}
+]

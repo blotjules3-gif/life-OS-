@@ -30,6 +30,44 @@ if CommandLine.arguments[1] == "--medicines" {
     exit(0)
 }
 
+// Un scan complet, comme dans l'app, avec le detail de la note.
+if CommandLine.arguments[1] == "--codes" {
+    for code in CommandLine.arguments[2].split(separator: ",").map(String.init) {
+        let t = Date(); let (r, trace) = await ProductCatalog.lookup(barcode: code)
+        guard case .found(let p) = r else { print("\(code) : \(r) \(trace.summary)"); continue }
+        let s = ProductScore.evaluate(p)
+        print("\(code) \(p.name) [\(p.brand ?? "-")] : \(s.value.map(String.init) ?? "sans note")\(s.estimated ? " estimée" : s.provisional ? " provisoire" : "") · \(s.method) · photo \(p.imageURL?.host ?? "aucune") · \(String(format: "%.1f", Date().timeIntervalSince(t))) s")
+        for c in s.components { print("     \(c.name) \(c.points.map { "\(Int($0))" } ?? "?")/\(Int(c.max)) : \(c.details.joined(separator: " ; ").prefix(230))") }
+    }
+    exit(0)
+}
+
+// Notes du catalogue des magasins (`tools/worldshops/build.py`): un fichier sur `step`.
+if CommandLine.arguments[1] == "--catalog" {
+    let dir = CommandLine.arguments[2], step = CommandLine.arguments.count > 3 ? Int(CommandLine.arguments[3])! : 60
+    let only = CommandLine.arguments.count > 4 ? CommandLine.arguments[4] : nil
+    var values: [String: [Double]] = [:], none: [String: Int] = [:], n = 0
+    for i in stride(from: 0, to: 8192, by: step) {
+        guard let d = FileManager.default.contents(atPath: "\(dir)/c/\(i).json"), let o = try? JSONSerialization.jsonObject(with: d) as? [String: [Any]] else { continue }
+        for (code, r) in o {
+            func s(_ k: Int) -> String? { r.count > k ? r[k] as? String : nil }
+            let nut = (r.count > 5 ? r[5] as? [Any] : nil)?.map { $0 as? Double }
+            let kind = s(2) ?? "food"
+            if let only, only != kind { continue }
+            let v = nut.map { ProductServer.Reply.Values(kcal: $0[0], fat: $0[1], saturatedFat: $0[2], carbohydrates: $0[3], sugars: $0[4], salt: $0[5], proteins: $0[6], fiber: $0[7]) }
+            let reply = ProductServer.Reply(status: "found", name: s(0), brand: s(1), kind: kind, category: s(10), ingredients: s(4), source: s(6), nutriments: v, image: s(3), country: s(7), from: s(11),
+                                            actives: r.count > 8 ? r[8] as? [String] : nil, micros: r.count > 9 ? r[9] as? [String: Double] : nil)
+            guard let p = ShopCatalog.product(from: reply, code: code) else { continue }
+            let e = ProductScore.evaluate(p); n += 1
+            if let v = e.value { values["\(kind) / \(e.method)", default: []].append(Double(v)) } else { none["\(kind) / \(e.method)", default: 0] += 1 }
+            if only != nil, n % 25 == 0 { print("  \(e.value.map(String.init) ?? "-") \(p.name.prefix(60)) | \(e.flags.map(\.name).joined(separator: ", ")) | \((p.ingredientsText ?? "").prefix(70))") }
+        }
+    }
+    for (k, v) in values.sorted(by: { $0.value.count > $1.value.count }) { let s = v.sorted(); print("\(k) : mediane \(Int(ProductEstimate.median(v)!)) sur \(v.count), quartiles \(Int(s[s.count / 4]))-\(Int(s[s.count * 3 / 4])), sans note \(none[k] ?? 0)") }
+    for (k, v) in none where values[k] == nil { print("\(k) : aucune note sur \(v)") }
+    print("\(n) fiches"); exit(0)
+}
+
 let store = ProductStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("yuko-bench-store-\(UUID())", isDirectory: true))
 let completer = ProductCompleter(store: store)
 let top = 10

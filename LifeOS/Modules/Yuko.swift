@@ -30,6 +30,10 @@ struct YukoView: View {
     @State private var unknownCode: String?
     @State private var opened: CatalogProduct?
     @State private var showScanner = false
+    /// Photo du produit (ou d'un fruit), a la place du code-barres.
+    @State private var showProductCamera = false
+    @State private var productPick: PhotosPickerItem?
+    @State private var productPhoto: PhotoBox?
     @State private var showGoals = false
     @State private var showAllScans = false
     /// Ce que la derniere recherche par code a essaye (affiche si le produit manque).
@@ -42,6 +46,14 @@ struct YukoView: View {
         return false
         #else
         return DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+        #endif
+    }
+
+    private var photoCamera: Bool {
+        #if targetEnvironment(macCatalyst)
+        return false
+        #else
+        return UIImagePickerController.isSourceTypeAvailable(.camera)
         #endif
     }
 
@@ -80,7 +92,25 @@ struct YukoView: View {
         .sheet(item: Binding(get: { unknownCode.map(CodeBox.init) }, set: { unknownCode = $0?.code })) { box in
             NavigationStack { UnknownProductView(barcode: box.code, trace: lastTrace) { saved in unknownCode = nil; open(saved) } }
         }
+        .sheet(item: $productPhoto) { box in
+            NavigationStack {
+                PhotoSearchView(image: box.image) { code in productPhoto = nil; lookup(code, via: .camera) }
+                    onProduce: { p in productPhoto = nil; recordScan(p, via: .camera); open(p) }
+                    onScan: { productPhoto = nil; afterSheet { showScanner = true } }
+            }
+        }
+        .onChange(of: productPick) { _, item in
+            guard let item else { return }
+            Task {
+                let img = (try? await item.loadTransferable(type: Data.self)).flatMap(UIImage.init)
+                productPick = nil
+                if let img { productPhoto = PhotoBox(image: img) } else { lookupError = "Photo illisible." }
+            }
+        }
         #if !targetEnvironment(macCatalyst)
+        .fullScreenCover(isPresented: $showProductCamera) {
+            CameraPicker { img in showProductCamera = false; if let img { afterSheet { productPhoto = PhotoBox(image: img) } } }.ignoresSafeArea()
+        }
         .fullScreenCover(isPresented: $showScanner) {
             ZStack(alignment: .topTrailing) {
                 BarcodeScanner { scanned in showScanner = false; lookup(scanned, via: .camera) }.ignoresSafeArea()
@@ -98,6 +128,8 @@ struct YukoView: View {
         .onAppear {
             if let c = DebugLaunchFlags.value("-yukoCode"), code.isEmpty { code = c; lookup(c, via: .typedCode) }
             if let q = DebugLaunchFlags.value("-yukoQuery"), query.isEmpty { query = q }
+            // `-yukoPhoto fichier.jpg` : la meme chose que prendre ce produit en photo.
+            if let f = DebugLaunchFlags.value("-yukoPhoto"), let img = UIImage(contentsOfFile: f) { productPhoto = PhotoBox(image: img) }
             if let list = DebugLaunchFlags.value("-yukoCheck") { Task { await runCheck(list) } }
         }
         #endif
@@ -132,6 +164,11 @@ struct YukoView: View {
         try? report.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
     }
     #endif
+
+    private struct PhotoBox: Identifiable { let id = UUID(); let image: UIImage }
+
+    /// Une feuille ne s'ouvre pas pendant qu'une autre se ferme.
+    private func afterSheet(_ go: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: go) }
 
     private struct CodeBox: Identifiable { let code: String; var id: String { code } }
 
@@ -168,6 +205,20 @@ struct YukoView: View {
             } else {
                 Text("Pas de caméra de scan ici : cherche par nom ou tape le code-barres.")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            HStack(spacing: 8) {
+                if photoCamera {
+                    Button { showProductCamera = true } label: {
+                        Label("Photo du produit ou du fruit", systemImage: "camera.viewfinder").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(LifeOSGlassButtonStyle())
+                }
+                PhotosPicker(selection: $productPick, matching: .images) {
+                    if photoCamera { Image(systemName: "photo.on.rectangle") } else {
+                        Label("Choisir la photo d'un produit ou d'un fruit", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity)
+                    }
+                }
+                .buttonStyle(LifeOSGlassButtonStyle()).accessibilityLabel("Choisir la photo d'un produit ou d'un fruit")
             }
         }
         .padding(14).raisedSurface(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
@@ -379,7 +430,7 @@ struct ProductRow: View {
                 Text(product.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary).lineLimit(2)
                 Text([product.brand, product.quantity].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                if product.source == .local { Text("Fiche locale, non vérifiée").font(.caption2).foregroundStyle(Theme.warning) }
+                if product.source == .local, !product.isRawProduce { Text("Fiche locale, non vérifiée").font(.caption2).foregroundStyle(Theme.warning) }
             }
             Spacer(minLength: 6)
             if product.isSummary == true && loading {
@@ -441,7 +492,8 @@ enum ProductImageLoader {
 
     /// Photo prete a afficher: produit detoure sur fond blanc (traitee une fois,
     /// gardee sur l'appareil). Detourage impossible: la photo d'origine.
-    static func load(_ url: URL) async throws -> UIImage {
+    static func load(_ link: URL) async throws -> UIImage {
+        let url = ProductPhoto.current(link)
         if let hit = memory.object(forKey: url as NSURL) { return hit }
         if let done = ProductPhoto.cached(url) { memory.setObject(done, forKey: url as NSURL); return done }
         let (data, response) = try await session.data(from: url)
@@ -585,6 +637,7 @@ struct YukoDetailView: View {
             // La base des medicaments (2,7 Mo) se lit hors de l'ecran.
             if original.isMedicine { await Task.detached { _ = MedicineIndex.shared }.value }
             await refreshIfStale()
+            await completeFromShops()
             ProductCompleter.shared.request(base)
             await readLabelIfNeeded()
             await searchTheWebIfNeeded()
@@ -798,12 +851,24 @@ struct YukoDetailView: View {
         let limit = r.value == nil || r.provisional ? ProductStore.refreshAge : 7 * ProductStore.refreshAge
         // Fiche abregee gardee hors ligne: relue tout de suite.
         guard original.isSummary == true || original.additivesKnown != nil || Date().timeIntervalSince(original.fetchedAt) > limit, await CatalogBudget.shared.take() else { return }
-        guard case .found(let fresh) = await ProductCatalog.complete(original).0 else { return }
+        guard case .found(let fresh) = await ProductCatalog.complete(original, shops: true).0 else { return }
         // Fiche videe entre temps dans la base: l'ancienne, notee, reste affichee.
         guard r.value == nil || ProductScore.evaluate(fresh).value != nil else { return }
         refreshed = fresh
         ProductCache.put(fresh)
         do { try store.replaceSaved(fresh) } catch { favoriteError = error.localizedDescription }
+    }
+
+    /// Liste, valeurs ou photo propre prises sur le site d'un magasin. Gratuit, une fois par ouverture.
+    private func completeFromShops() async {
+        let p = base
+        guard p.source != .local, p.origin == nil || p.imageURL == nil || p.ingredientsText == nil,
+              p.imageFromProducer != true || p.ingredientsText == nil, let shop = await ShopCatalog.product(p.barcode) else { return }
+        let full = ShopCatalog.merged(p, with: shop)
+        guard full != p, ProductScore.evaluate(p).value == nil || ProductScore.evaluate(full).value != nil else { return }
+        refreshed = full
+        ProductCache.put(full)
+        do { try store.replaceSaved(full) } catch { favoriteError = error.localizedDescription }
     }
 
     /// Fiche animale sans composition ou sans valeurs : on lit les photos d'etiquette
@@ -1596,15 +1661,17 @@ struct YukoMethodSheet: View {
                 Section("La note Re:solve (\(ProductScore.version))") {
                     Text("Aliments et boissons : nutrition sur 60, additifs sur 30, label bio sur 10. La nutrition vient du Nutri-Score 2023 officiel quand la base le donne, sinon d'un calcul Re:solve du même algorithme. Une lettre E vaut au plus 12/60.")
                     Text("Un additif à risque élevé plafonne la note à 49/100. Chaque additif à risque élevé retire 15 points, chaque additif à risque modéré 6.")
+                    Text("Fruits et légumes sans étiquette, reconnus en photo : même barème, avec les valeurs de la table Ciqual. Plus un fruit est sucré, plus il perd de points. Un fruit bio gagne 10 points.")
                     Text("Eau : pas de nutriment à pénaliser, notée sur la nutrition et les additifs déclarés.")
                     Text("Cosmétiques : 100 moins des pénalités pour chaque ingrédient de la \(ProductScore.watchListVersion) trouvé (élevé -30, modéré -10, sensibilité -3). Seuls ces \(ProductScore.watchListCount) ingrédients sont évalués un par un ; les autres sont seulement reconnus. Sources : \(ProductScore.watchListSources)")
                     Text("Reconnaître un ingrédient n'est pas l'évaluer. La note est provisoire sous 80 % d'ingrédients reconnus, et elle s'accompagne d'un niveau de confiance. Concentrations et usage (rincé ou laissé sur la peau) ne sont pas connus : la note ne les prend pas en compte.")
                     Text("Ingrédients reconnus grâce à la liste officielle des noms INCI de la Commission européenne (base CosIng, licence CC BY 4.0). Elle dit qu'un nom existe, pas qu'il est sans risque : CosIng n'a qu'une valeur informative.")
-                    Text("Compléments (vitamines, minéraux, gélules) : additifs sur 60, dose par portion sur 30 (comparée à l'apport maximal de l'EFSA pour un adulte), sucres sur 10. Une dose au-dessus de la limite plafonne à 49. La note juge la composition, pas l'efficacité, et ne remplace pas l'avis d'un médecin.")
+                    Text("Compléments (créatine, vitamines, minéraux, gélules) : additifs sur 50, dose par portion sur 30 (comparée aux repères de l'EFSA, de l'ANSES et de l'UE), sucres sur 10, pureté contrôlée sur 10 (Creapure, Informed Sport, NSF, bio…). Ces contrôles sont la seule trace de la fabrication écrite sur un paquet. Une poudre d'un seul ingrédient garde tous ses points de dose : tu la choisis à la cuillère. Une dose au-dessus de la limite plafonne à 49. La note juge la composition, pas l'efficacité, et ne remplace pas l'avis d'un médecin.")
                     Text("Protéines en poudre : protéines sur 50, sucres sur 20, additifs sur 30. Une barre ou un yaourt protéiné est noté comme un aliment.")
-                    Text("Médicaments (France, Espagne, États-Unis) : les excipients seulement. Additifs à surveiller sur 60 (élevé −20, modéré −8), excipients à effet notoire sur 30 (−5 chacun, liste européenne), sodium par prise sur 10. Le principe actif, l'efficacité et la dose ne sont pas notés. Sans liste officielle : note estimée, d'après des médicaments de même substance et de même forme.")
+                    Text("Médicaments : les excipients seulement. Additifs à surveiller sur 60 (élevé −20, modéré −8), excipients à effet notoire sur 30 (−5 chacun, liste européenne), sodium par prise sur 10. Le principe actif, l'efficacité et la dose ne sont pas notés. Sans liste officielle : note estimée, d'après des médicaments de même substance et de même forme.")
                     Text("Produits ménagers : mêmes ingrédients surveillés que les cosmétiques, quand la composition est connue.")
-                    Text("Animaux (chats et chiens, méthode Animaux 1.0) : composition sur 45 (viande nommée en premier, part de viande déclarée, céréales en tête, « sous-produits »), protéines sur matière sèche sur 25 (minimum FEDIAF : chat 25 %, chien 18 %), additifs et ingrédients à éviter sur 30 (sucre ajouté −15). Un ingrédient toxique pour l'espèce plafonne à 49. Pas un avis vétérinaire.")
+                    Text("Animaux (chats et chiens, méthode Animaux 2.0) : composition sur 45 (viande nommée en premier, part de viande déclarée, céréales en tête, « sous-produits »), protéines sur matière sèche sur 25 (minimum FEDIAF : chat 25 %, chien 18 %), additifs et ingrédients à éviter sur 30 (sucre ajouté −15). Un ingrédient toxique pour l'espèce plafonne à 49. Pas un avis vétérinaire.")
+                    Text("Autres animaux (oiseaux, rongeurs, lapins, poissons, reptiles, chevaux) : premier ingrédient adapté à l'animal sur 40, fibres pour les herbivores ou protéines pour les poissons sur 20, additifs et colorants sur 20, sucre ajouté sur 20.")
                     Text("Alcool : 25 moins le degré, donc jamais une bonne note (bière 5 % : 20, vin 12 % : 13, whisky : 0). L'OMS dit qu'aucune dose n'est sans risque.")
                     Text("À l'étranger : Re:solve lit aussi les étiquettes en japonais, chinois, coréen, thaï, arabe, russe et autres langues. Les valeurs par portion (États-Unis, Japon) sont ramenées à 100 g, et le sodium est converti en sel.")
                     Text("Texte absent mais photo de l'étiquette dans la base : Re:solve la lit sur ton appareil et le dit.")
@@ -1615,6 +1682,7 @@ struct YukoMethodSheet: View {
                 }
                 Section("Couverture réelle") {
                     Text("Open Food Facts est très complet pour la France et l'Europe de l'Ouest, plus mince en Amérique du Nord et ailleurs. Tous les cosmétiques connus d'Open Beauty Facts sont dans l'app et marchent sans réseau. Les aliments les plus scannés du monde aussi. Beaucoup de fiches sont incomplètes.")
+                    Text("Supermarchés, parapharmacies et animaleries de \(ShopCatalog.countries) pays : codes-barres, photos sur fond blanc, ingrédients et valeurs, complétés par les registres officiels de compléments et de médicaments. Tous les magasins du monde n'y sont pas : beaucoup refusent les robots ou ne publient pas les codes.")
                     Text("Produit absent : photographie l'emballage, Apple Intelligence (ou le modèle de ton coach) lit le nom, les ingrédients et les valeurs, et Re:solve donne une note. Un nombre qui n'est pas écrit sur la photo n'est jamais gardé. La fiche reste marqué « non vérifié » et n'est pas envoyé à la base.")
                 }
                 Section("Prix") {

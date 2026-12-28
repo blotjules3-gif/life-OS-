@@ -8,6 +8,8 @@ final class StubURLProtocol: URLProtocol {
     nonisolated(unsafe) static var routes: [(match: String, status: Int, body: Data)] = []
     nonisolated(unsafe) static var failWith: URLError?
     nonisolated(unsafe) static var requested: [URL] = []
+    /// Sans le catalogue des magasins, interroge en parallele de chaque scan.
+    static var openRequests: [URL] { requested.filter { !$0.absoluteString.hasPrefix(ProductServer.host) } }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -91,7 +93,7 @@ final class ProductCatalogTests: XCTestCase {
         let (r, trace) = await ProductCatalog.lookup(barcode: "0000000000017")
         XCTAssertEqual(r, .notFound)
         // La base de secours est demandee une fois, apres.
-        let main = StubURLProtocol.requested.filter { $0.host != "barcode.tn3w.dev" }
+        let main = StubURLProtocol.openRequests.filter { $0.host != "barcode.tn3w.dev" }
         XCTAssertTrue(main.allSatisfy { $0.path.contains("/api/v3/product/") }, "une requête universelle par forme du code")
         XCTAssertEqual(main.count, trace.normalized?.candidates.count)
     }
@@ -587,7 +589,7 @@ final class ProductScoreTests: XCTestCase {
         vit.micros = ["vitamin-d": 0.000025]
         let ok = ProductScore.evaluate(vit)
         XCTAssertEqual(ok.method, "Compléments")
-        XCTAssertEqual(ok.value, 100, "aucun additif surveillé, 25 % de la limite, sans sucre")
+        XCTAssertEqual(ok.value, 90, "aucun additif surveillé, 25 % de la limite, sans sucre, aucun contrôle de pureté écrit")
         XCTAssertFalse(ok.provisional)
         vit.micros = ["vitamin-d": 0.00015]
         let high = ProductScore.evaluate(vit)
@@ -596,7 +598,7 @@ final class ProductScoreTests: XCTestCase {
         vit.micros = ["vitamin-d": 5]
         XCTAssertFalse(ProductScore.evaluate(vit).flags.contains { $0.name.contains("Dose") }, "5 g : erreur d'unité de la base, pas une alerte")
         vit.micros = nil
-        XCTAssertEqual(ProductScore.evaluate(vit).value, 85, "dose inconnue : mi-points")
+        XCTAssertEqual(ProductScore.evaluate(vit).value, 75, "dose inconnue : mi-points")
         XCTAssertTrue(ProductScore.evaluate(vit).provisional)
         vit.ingredientsText = nil
         XCTAssertTrue(ProductScore.evaluate(vit).provisional)
@@ -689,7 +691,7 @@ final class ProductScoreTests: XCTestCase {
     func testDeterministicAndVersioned() {
         let p = product(kcal: 250, sugars: 12, sat: 3, salt: 0.8, fiber: 2, protein: 5)
         XCTAssertEqual(ProductScore.evaluate(p), ProductScore.evaluate(p))
-        XCTAssertTrue(ProductScore.version.hasPrefix("Re:solve Qualité 3.2"))
+        XCTAssertTrue(ProductScore.version.hasPrefix("Re:solve Qualité 4.0"))
         XCTAssertFalse(ProductScore.version.lowercased().contains("yuka"))
     }
 

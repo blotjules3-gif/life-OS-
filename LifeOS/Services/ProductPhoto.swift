@@ -13,6 +13,11 @@ import CryptoKit
 enum ProductPhoto {
     private static let context = CIContext()
 
+    /// Photos prises pour un fruit. Le chemin du dossier change a chaque mise a jour de l'app: le
+    /// nom du fichier, lui, ne change pas.
+    static var ownFolder: URL { AppPaths.documents.appendingPathComponent("Yuko/fruits", isDirectory: true) }
+    static func current(_ url: URL) -> URL { url.isFileURL ? ownFolder.appendingPathComponent(url.lastPathComponent) : url }
+
     /// Produit detoure sur blanc, carre, avec une marge. nil si Vision ne trouve pas
     /// de sujet (ou n'est pas disponible, comme dans certains simulateurs).
     static func onWhite(_ image: UIImage, margin: CGFloat = 0.08) -> UIImage? {

@@ -1,0 +1,114 @@
+PT www.continente.pt www.auchan.pt www.pingodoce.pt www.wells.pt www.celeiro.pt www.minipreco.pt www.lidl.pt www.aldi.pt www.zumub.com www.prozis.com www.farmaciasportuguesas.pt www.tiendanimal.pt www.elcorteingles.pt www.goldnutrition.pt www.biotechusa.pt
+ES www.carrefour.es www.mercadona.es www.dia.es www.alcampo.es www.compraonline.alcampo.es www.consum.es tienda.consum.es www.hipercor.es www.eroski.es supermercado.eroski.es www.condisline.com www.bonpreuesclat.cat www.gadisline.com www.froiz.com www.hiperdino.es www.ahorramas.com www.tiendanimal.es www.promofarma.com www.dosfarma.com
+FR www.carrefour.fr www.auchan.fr www.intermarche.com www.coursesu.com www.monoprix.fr www.franprix.fr www.casino.fr www.leclercdrive.fr www.chronodrive.com www.naturalia.fr www.greenweez.com www.picard.fr www.houra.fr www.lafourche.fr www.biocoop.fr www.zooplus.fr www.truffaut.com www.nutrimuscle.com
+IT www.esselunga.it www.conad.it www.carrefour.it www.coopshop.it www.easycoop.com www.tigros.it www.iperal.it www.cicalia.com www.supermercato24.it www.pampanorama.it www.efarma.com www.macrolibrarsi.it
+DE www.rewe.de www.edeka.de www.edeka24.de www.dm.de www.rossmann.de www.mytime.de www.bringmeister.de www.kaufland.de www.fressnapf.de www.globus.de www.shop-apotheke.com www.knuspr.de www.mueller.de
+AT shop.billa.at www.gurkerl.at www.interspar.at www.bipa.at www.dm.at www.mpreis.at
+CH www.migros.ch www.coop.ch www.farmy.ch www.leshop.ch www.volgshop.ch
+BE www.delhaize.be www.colruyt.be www.carrefour.be www.newpharma.be
+NL www.ah.nl www.jumbo.com www.plus.nl www.dirk.nl www.hoogvliet.com www.vomar.nl www.etos.nl www.kruidvat.nl www.ekoplaza.nl www.dekamarkt.nl www.spar.nl www.coop.nl
+LU www.auchan.lu www.cactus.lu
+GB groceries.asda.com www.tesco.com www.sainsburys.co.uk www.waitrose.com www.ocado.com groceries.morrisons.com www.iceland.co.uk www.hollandandbarrett.com www.boots.com www.superdrug.com www.poundland.co.uk www.bmstores.co.uk www.healthysupplies.co.uk www.approvedfood.co.uk www.petsathome.com www.britishcornershop.co.uk
+IE www.supervalu.ie shop.supervalu.ie www.dunnesstores.com www.tesco.ie
+DK www.nemlig.com www.rema1000.dk shop.rema1000.dk www.matas.dk www.foetex.dk hjem.foetex.dk www.bilkatogo.dk
+SE www.coop.se www.ica.se www.willys.se www.hemkop.se www.mathem.se www.apotea.se www.apoteket.se www.gymgrossisten.com www.matsmart.se
+NO oda.com meny.no spar.no joker.no www.vitusapotek.no www.farmasiet.no
+FI www.s-kaupat.fi www.k-ruoka.fi www.yliopistonapteekki.fi www.ruohonjuuri.fi
+IS www.kronan.is www.netto.is www.heimkaup.is
+EE www.selver.ee www.rimi.ee www.barbora.ee www.prismamarket.ee www.coop.ee ecoop.ee
+LV www.rimi.lv www.barbora.lv www.maxima.lv
+LT www.rimi.lt www.barbora.lt www.iki.lt www.lastmile.lt
+PL www.carrefour.pl www.auchan.pl zakupy.auchan.pl www.frisco.pl www.rossmann.pl www.hebe.pl www.ezakupy.tesco.pl www.delio.com.pl www.leclerc.pl www.doz.pl www.biedronka.pl zakupy.biedronka.pl
+CZ www.rohlik.cz www.kosik.cz nakup.itesco.cz www.tesco.cz www.dm.cz www.globus.cz www.alza.cz www.pilulka.cz
+SK www.tesco.sk potravinydomov.itesco.sk www.kaufland.sk www.dm.sk www.pilulka.sk www.yeme.sk
+HU www.auchan.hu bevasarlas.tesco.hu www.kifli.hu www.spar.hu www.rossmann.hu www.dm.hu
+RO www.auchan.ro www.carrefour.ro www.mega-image.ro www.kaufland.ro www.cora.ro www.sezamo.ro www.drmax.ro www.catena.ro
+BG www.ebag.bg shop.kaufland.bg www.kolichka.bg www.dm.bg www.sopharmacy.bg
+GR www.sklavenitis.gr www.ab.gr www.mymarket.gr www.masoutis.gr www.kritikos-sm.gr www.galaxias.shop eshop.masoutis.gr www.marketin.gr www.bazaar-online.gr
+CY www.alphamega.com.cy www.supermarketcy.com.cy
+MT www.welbees.mt www.greens.com.mt www.smartsupermarket.com.mt
+HR www.konzum.hr www.dm.hr www.spar.hr www.interspar.hr
+SI www.spar.si online.spar.si www.mercatoronline.si mercatoronline.si trgovina.mercator.si www.tus.si www.dm.si
+RS www.maxi.rs online.idea.rs www.dis.rs www.univerexport.rs elakolije.rs www.dm.rs
+BA www.konzum.ba www.bingotuzla.ba
+ME www.voli.me
+MK www.vero.com.mk reptil.com.mk
+AL www.spar.al www.conad.al
+UA auchan.ua silpo.ua www.atbmarket.com zakaz.ua novus.zakaz.ua metro.zakaz.ua varus.ua fozzyshop.ua maudau.com.ua
+MD linella.md www.kaufland.md
+RU www.auchan.ru www.perekrestok.ru www.vprok.ru 5ka.ru lenta.com www.vkusvill.ru vkusvill.ru www.globus.ru av.ru samokat.ru
+BY edostavka.by www.e-dostavka.by gippo-market.by
+GE carrefourgeorgia.com www.agrohub.ge 2nabiji.ge zoommer.ge
+AM www.yerevan-city.am www.sas.am
+AZ www.bazarstore.az araz.az www.bravosupermarket.az
+KZ arbuz.kz magnum.kz www.magnum.kz
+UZ korzinka.uz makromarket.uz
+TR www.migros.com.tr www.carrefoursa.com www.a101.com.tr www.sokmarket.com.tr www.macrocenter.com.tr www.gratis.com www.watsons.com.tr
+IL www.shufersal.co.il www.rami-levy.co.il www.yochananof.co.il www.victoryonline.co.il www.tivtaam.co.il
+AE www.carrefouruae.com www.luluhypermarket.com www.spinneys.com www.waitrose.ae www.kibsons.com www.unioncoop.ae www.grandiose.ae
+SA www.carrefourksa.com www.panda.sa www.danube.sa www.tamimimarkets.com www.othaimmarkets.com www.nahdionline.com
+QA www.monoprix.qa www.luluhypermarket.com www.talabat.com
+KW www.sultan-center.com www.carrefourkuwait.com www.xcite.com
+JO www.carrefourjordan.com www.cozmo.jo
+LB www.carrefourlebanon.com www.spinneyslebanon.com
+EG www.carrefouregypt.com www.gourmetegypt.com www.seoudisupermarket.com www.spinneys-egypt.com
+MA www.marjane.ma www.carrefour.ma www.glovoapp.com
+TN www.carrefour.tn www.monoprix.tn courses.monoprix.tn www.geantdrive.tn
+DZ www.ardis.dz www.jumia.dz
+SN www.auchan.sn www.supermarche.sn
+CI www.carrefour.ci www.prosuma.ci
+NG www.shoprite.ng www.supermart.ng www.jumia.com.ng
+GH www.shoprite.com.gh www.maxmartonline.com
+KE www.naivas.online www.carrefour.ke www.quickmart.co.ke greenspoon.co.ke
+UG www.carrefour.ug
+TZ www.shoppers.co.tz
+ZA www.checkers.co.za www.shoprite.co.za www.pnp.co.za www.woolworths.co.za www.spar.co.za www.dischem.co.za www.clicks.co.za www.faithful-to-nature.co.za
+MU www.winners.mu www.superu.mu www.intermart.mu
+RE www.courses-u.re www.carrefour.re
+US www.walmart.com www.target.com www.kroger.com www.wegmans.com www.publix.com www.heb.com www.albertsons.com www.safeway.com www.meijer.com www.hy-vee.com www.giantfood.com www.harristeeter.com www.vitacost.com www.iherb.com www.thrivemarket.com www.wholefoodsmarket.com www.gnc.com www.vitaminshoppe.com www.chewy.com www.cvs.com www.walgreens.com www.sprouts.com www.weee.com www.shoprite.com www.swansonvitamins.com www.luckyvitamin.com www.pricesmart.com
+CA www.metro.ca www.iga.net www.loblaws.ca www.walmart.ca www.saveonfoods.com www.provigo.ca voila.ca www.well.ca well.ca www.longos.com www.realcanadiansuperstore.ca www.jeancoutu.com
+MX www.chedraui.com.mx www.lacomer.com.mx www.soriana.com www.walmart.com.mx super.walmart.com.mx www.heb.com.mx www.fahorro.com www.alsuper.com www.superama.com.mx www.smartnfinal.com.mx
+BR www.paodeacucar.com www.carrefour.com.br mercado.carrefour.com.br www.extra.com.br www.supermuffato.com.br www.angeloni.com.br www.zonasul.com.br www.prezunic.com.br www.gbarbosa.com.br www.bistek.com.br www.superprix.com.br www.drogaraia.com.br www.drogasil.com.br www.mundoverde.com.br www.savegnagoonline.com.br www.cobasi.com.br www.petz.com.br www.sondadelivery.com.br delivery.supermuffato.com.br www.covabra.com.br www.tendaatacado.com.br www.condor.com.br www.mambo.com.br
+AR www.carrefour.com.ar www.jumbo.com.ar www.disco.com.ar www.vea.com.ar www.dia.com.ar diaonline.supermercadosdia.com.ar www.masonline.com.ar www.cotodigital.com.ar www.lagallega.com.ar www.cordiez.com.ar www.toledodigital.com.ar www.hiperlibertad.com.ar www.farmacity.com www.josimar.com.ar supermercado.eldorado.com.ar
+CL www.jumbo.cl www.santaisabel.cl www.lider.cl www.unimarc.cl www.tottus.cl www.cruzverde.cl www.salcobrand.cl www.farmaciasahumada.cl
+PE www.wong.pe www.metro.pe www.plazavea.com.pe www.vivanda.com.pe www.tottus.com.pe www.inkafarma.pe www.makro.plazavea.com.pe www.floraytfauna.com.pe
+CO www.exito.com www.carulla.com www.olimpica.com www.jumbocolombia.com www.tiendasjumbo.co www.metrocolombia.com www.d1.com.co domicilios.tiendasd1.com www.mercadomadrid.com.co www.farmatodo.com.co www.larebajavirtual.com www.locatelcolombia.com www.merqueo.com
+EC www.supermaxi.com www.tia.com.ec www.megamaxi.com www.frecuento.com www.coralhipermercados.com www.fybeca.com
+UY www.disco.com.uy www.devoto.com.uy www.geant.com.uy www.tata.com.uy www.tiendainglesa.com.uy www.farmashop.com.uy
+PY www.superseis.com.py www.stock.com.py www.biggie.com.py www.casarica.com.py
+BO www.hipermaxi.com www.fidalga.com www.ketal.com.bo www.amarket.com.bo
+VE www.farmatodo.com.ve www.centralmadeirense.com www.excelsiorgama.com
+PA www.superxtra.com www.smrey.com www.super99.com www.riba smith.com www.farmaciasarrocha.com
+CR www.automercado.cr www.walmart.co.cr www.masxmenos.cr www.maxipali.co.cr www.megasuper.com
+GT www.walmart.com.gt www.paiz.com.gt www.latorre.com.gt
+SV www.walmart.com.sv www.superselectos.com www.ladespensadedonjuan.com.sv
+HN www.walmart.com.hn www.lacolonia.com
+NI www.walmart.com.ni www.lacolonia.com.ni
+DO www.sirena.do sirena.do www.jumbo.com.do www.supermercadosnacional.com www.bravova.com.do
+JM www.hiloshoppingjm.com www.loshusansupermarket.com
+TT www.massystorestt.com
+JP www.aeonnetshop.com shop.aeon.com www.iy-net.jp www.kenkocom.com www.matsukiyococokara-online.com www.sugi-net.jp www.topvalu.net kakaku.com lohaco.yahoo.co.jp www.kaldi.co.jp www.seijoishii.com
+KR www.ssg.com www.lotteon.com www.homeplus.co.kr www.kurly.com www.coupang.com www.oliveyoung.co.kr front.homeplus.co.kr
+CN www.yhd.com www.jd.com www.suning.com
+TW www.rt-mart.com.tw www.pxmart.com.tw online.carrefour.com.tw www.carrefour.com.tw www.watsons.com.tw www.cosmed.com.tw
+HK www.parknshop.com www.pns.hk www.wellcome.com.hk www.hktvmall.com www.watsons.com.hk www.mannings.com.hk www.city-super.com.hk www.marketplacehk.com
+TH www.tops.co.th www.bigc.co.th www.lotuss.com www.makro.co.th www.villamarket.com shoponline.villamarket.com www.watsons.co.th www.gourmetmarketthailand.com
+VN www.bachhoaxanh.com winmart.vn www.lottemart.vn cooponline.vn www.aeoneshop.com nhathuoclongchau.com.vn www.pharmacity.vn
+ID www.klikindomaret.com www.alfagift.id www.lottemart.co.id www.hypermart.co.id www.watsons.co.id www.sayurbox.com
+MY www.lotuss.com.my www.tescoonline.com.my www.jayagrocer.com www.villagegrocer.com.my www.watsons.com.my www.mydin.my www.aeonbig.com.my myaeon2go.com
+SG www.fairprice.com.sg coldstorage.com.sg giant.sg shengsiong.com.sg www.redmart.com www.watsons.com.sg www.guardian.com.sg
+PH www.metromart.com www.smmarkets.ph www.landers.ph www.robinsonssupermarket.com.ph www.waltermartdelivery.com.ph www.watsons.com.ph www.puregold.com.ph www.merrymartgrocery.com
+KH www.aeononlineshopping.com www.l192.com
+MM www.citymall.com.mm www.shop.com.mm
+LK www.keellssuper.com cargillsonline.com www.arpicosupercentre.com glomark.lk
+BD www.shwapno.com chaldal.com www.meenabazaaronline.com
+PK www.metro-online.pk www.alfatah.pk www.imtiaz.com.pk naheed.pk www.naheed.pk www.carrefour.pk
+IN www.bigbasket.com www.jiomart.com www.dmart.in www.spencers.in www.naturesbasket.co.in www.1mg.com www.pharmeasy.in www.netmeds.com www.healthkart.com www.starquik.com
+NP www.bhatbhatenionline.com
+MN emartmall.mn www.emartmall.mn
+AU www.woolworths.com.au www.coles.com.au www.chemistwarehouse.com.au www.iga.com.au www.iga shop.com.au www.harrisfarm.com.au www.priceline.com.au www.goodprice pharmacy.com.au www.drakes.com.au 013.drakes.com.au www.petbarn.com.au www.aussiehealthproducts.com.au
+NZ www.countdown.co.nz www.woolworths.co.nz www.newworld.co.nz www.paknsave.co.nz www.farro.co.nz www.chemistwarehouse.co.nz www.healthpost.co.nz www.supievalue.co.nz
+PG www.cpl.com.pg www.stopandshop.com.pg www.svs.com.pg shop.cpl.com.pg www.brianbell.com.pg
+FJ www.mhcc.com.fj www.newworld.com.fj www.rbpatel.com.fj shop.rbpatel.com.fj www.maxvalu.com.fj
+NC www.carrefour.nc www.geant.nc www.casino.nc
+PF www.carrefour.pf www.hyperu.pf

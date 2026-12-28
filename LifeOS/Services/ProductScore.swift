@@ -25,7 +25,7 @@ import Foundation
 ///     elles s'affichent a part.
 enum ProductScore {
 
-    static let version = "Re:solve Qualité 3.2 (27 déc. 2026)"
+    static let version = "Re:solve Qualité 4.0 (28 déc. 2026)"
 
     struct Component: Equatable, Identifiable {
         var id: String { name }
@@ -219,7 +219,7 @@ enum ProductScore {
         let (additives, flags, additivesKnown) = additiveComponent(p)
         if !additivesKnown { missing.append("liste des ingrédients") }
         let organic = Component(name: "Bio", points: p.isOrganic ? 10 : 0, max: 10,
-                                details: [p.isOrganic ? "Label bio déclaré" : "Aucun label bio déclaré"])
+                                details: [p.isOrganic ? "Label bio déclaré" : p.isRawProduce ? "Compte 10 points de plus s'il est bio" : "Aucun label bio déclaré"])
         let comps = [nutrition, additives, organic]
 
         guard let np = nutrition.points, let ap = additives.points else {
@@ -303,7 +303,7 @@ enum ProductScore {
         return Component(name: "Nutrition", points: pts, max: 60, details: [
             "Nutri-Score 2023 calculé par Re:solve : \(grade(own.score, t).uppercased()) (\(own.score) points, tableau \(t.rawValue))",
         ] + own.details + [
-            "Fruits, légumes et légumineuses : non renseignés, 0 point positif (la note peut être un peu sévère)",
+            p.isRawProduce ? "Plus un fruit est sucré, plus il perd de points : même barème que tous les aliments" : "Fruits, légumes et légumineuses : non renseignés, 0 point positif (la note peut être un peu sévère)",
             "Converti en \(Int(pts))/60",
         ])
     }
@@ -329,6 +329,8 @@ enum ProductScore {
                                                    : steps($0, [2.4, 4.8, 7.2, 9.6, 12, 14, 17]) } ?? 0
         // Regle 2023: pour un aliment, les proteines ne comptent que si le negatif est < 11.
         let countedProtein = (beverage || negative < 11) ? proteinPts : 0
+        // Fruit ou legume brut: plus de 80 % de fruits et legumes, 5 points positifs (Nutri-Score).
+        let producePts = p.isRawProduce ? 5 : 0
         var details = [
             "Énergie \(fmt(kcal)) kcal : \(energyPts) pt négatif",
             "Sucres \(fmt(sugars)) g : \(sugarPts)",
@@ -339,7 +341,8 @@ enum ProductScore {
         details.append(n.fiber == nil ? "Fibres : non renseignées, 0 pt positif" : "Fibres \(fmt(n.fiber!)) g : \(fiberPts) pt positif")
         details.append(n.proteins == nil ? "Protéines : non renseignées, 0"
                        : "Protéines \(fmt(n.proteins!)) g : \(countedProtein)" + (countedProtein < proteinPts ? " (ne comptent pas : négatif ≥ 11)" : ""))
-        return (negative - fiberPts - countedProtein, details)
+        if producePts > 0 { details.append("Fruit ou légume brut (plus de 80 %) : 5 pt positifs") }
+        return (negative - fiberPts - countedProtein - producePts, details)
     }
 
     /// Routage vers la methode "Eau": categorie eau, sans categorie ni ingredient
@@ -449,52 +452,6 @@ enum ProductScore {
         "vitamin-b9": "vitamine B9", "calcium": "calcium", "magnesium": "magnésium", "zinc": "zinc", "copper": "cuivre",
         "selenium": "sélénium", "iodine": "iode", "iron": "fer", "manganese": "manganèse",
     ]
-
-    /// Methode "Compléments 1.0" (vitamines, mineraux, gelules, extraits).
-    ///   - Additifs /60: meme table que les aliments, comptee double.
-    ///   - Dose /30: chaque vitamine ou mineral connu, par portion, compare a l'apport
-    ///     maximal EFSA. 30 sous 80 % de la limite, 15 au-dessus de 80 %, 0 au-dela de la
-    ///     limite (et note plafonnee a 49). Aucune dose connue: 15, note provisoire.
-    ///   - Sucres /10: par portion, 10 jusqu'a 1 g, 0 a partir de 5 g. Inconnus: 5.
-    /// Elle juge la composition et la dose, PAS l'efficacite ni l'interet pour une personne.
-    static func supplement(_ p: CatalogProduct) -> Result {
-        let (additives, additiveFlags, known) = additiveComponent(p)
-        var flags = additiveFlags
-        let additivesC = Component(name: "Additifs", points: (additives.points ?? 0) * 2, max: 60, details: additives.details)
-
-        var worst = 0.0, dose: [String] = []
-        for (k, v) in (p.micros ?? [:]).sorted(by: { $0.key < $1.key }) {
-            guard let limit = upperLimits[k], let name = microNames[k], v > 0 else { continue }
-            let share = v / limit
-            // Plus de dix fois la limite: une erreur d'unite dans la base, pas un produit reel.
-            guard share <= 10 else { dose.append("\(name.capitalized) : valeur incohérente dans la base, ignorée"); continue }
-            worst = max(worst, share)
-            dose.append("\(name.capitalized) : \(Int((share * 100).rounded())) % de l'apport maximal par jour (EFSA, adulte)")
-            if share > 1 {
-                let title = "Dose élevée de \(name)"
-                flags.append(Flag(code: title.lowercased(), name: title, level: .high,
-                                  reason: "Une portion dépasse l'apport maximal conseillé par l'EFSA pour un adulte, d'après la base. Vérifie sur le paquet."))
-            }
-        }
-        let doseKnown = worst > 0
-        let dosePts: Double = !doseKnown ? 15 : worst > 1 ? 0 : worst > 0.8 ? 15 : 30
-        let doseC = Component(name: "Dose", points: dosePts, max: 30, details: doseKnown ? dose : dose + ["Doses inconnues : comptées à mi-points"])
-
-        var sugarPts = 5.0, sugarText = "Sucres par portion inconnus : comptés à mi-points"
-        if let s = p.nutriments.sugars, let g = s == 0 ? 0 : servingGrams(p) {
-            let per = s * g / 100
-            sugarPts = min(10, max(0, (5 - per) / 4 * 10)).rounded()
-            sugarText = "\(fmt(per)) g de sucres par portion"
-        }
-        let sugarC = Component(name: "Sucres", points: sugarPts, max: 10, details: [sugarText])
-        let total = Int(((additivesC.points ?? 0) + dosePts + sugarPts).rounded())
-        return Result(outcome: .scored(min(100, max(0, total))), method: "Compléments", components: [additivesC, doseC, sugarC],
-                      flags: flags, missing: (known ? [] : ["liste des ingrédients"]) + (doseKnown ? [] : ["doses par portion"]),
-                      confidence: .init(level: known && doseKnown ? .medium : .low,
-                                        reason: (known ? "" : "Liste d'ingrédients absente. ") + (doseKnown ? "" : "Doses inconnues. ")
-                                            + "La note juge la composition, pas l'efficacité."),
-                      provisional: !known || !doseKnown)
-    }
 
     /// Produits menagers: memes substances surveillees que les cosmetiques (allergenes
     /// et conservateurs a declarer dans l'UE sont les memes sur une lessive).
@@ -725,6 +682,8 @@ enum ProductScore {
         "e407": ("Carraghénanes", .moderate, "Émulsifiant étudié pour ses effets sur l'intestin."),
         "e433": ("Polysorbate 80", .moderate, "Émulsifiant étudié pour ses effets sur l'intestin."),
         "e466": ("Carboxyméthylcellulose", .moderate, "Émulsifiant étudié pour ses effets sur l'intestin."),
+        "e950": ("Acésulfame K", .moderate, "Édulcorant : l'OMS (2023) déconseille les édulcorants pour contrôler le poids ; lien avec plus de cancers dans la cohorte NutriNet-Santé (2022)."),
+        "e955": ("Sucralose", .moderate, "Édulcorant : l'OMS (2023) déconseille les édulcorants pour contrôler le poids ; lien avec plus de maladies du cœur dans la cohorte NutriNet-Santé (2022)."),
         "e951": ("Aspartame", .high, "Classé cancérogène possible (CIRC groupe 2B, 2023) ; DJA maintenue par l'OMS."),
     ]
 

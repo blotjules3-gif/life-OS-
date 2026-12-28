@@ -64,6 +64,8 @@ struct CatalogProduct: Codable, Hashable, Identifiable {
     var petFacts: PetFacts?
     /// Vitamines et mineraux par portion, en grammes (complements): "zinc" -> 0,015.
     var micros: [String: Double]?
+    /// Principes actifs d'un complement avec leur dose, comme sur l'etiquette.
+    var actives: [String]?
     /// Composition lue automatiquement sur la photo de la base: a verifier.
     var autoRead: Bool?
     /// Mediane de produits semblables, posee par `ProductStore.enriched`, jamais enregistree.
@@ -145,6 +147,10 @@ struct CatalogProduct: Codable, Hashable, Identifiable {
     static let objectTag = "lifeos:object"
     var isCosmetic: Bool { (source == .beauty && !looksLikeSupplement) || categories.contains(Self.localCosmeticTag) }
 
+    /// Pomme, carotte, poignee d'amandes: un fruit ou un legume brut, sans etiquette.
+    static let rawProduceTag = "lifeos:raw-produce"
+    var isRawProduce: Bool { categories.contains(Self.rawProduceTag) }
+
     var isBeverage: Bool { categories.contains("en:beverages") || categories.contains("en:waters") }
     var isWater: Bool {
         categories.contains { ["en:waters", "en:mineral-waters", "en:spring-waters", "en:natural-mineral-waters"].contains($0) }
@@ -170,18 +176,32 @@ struct CatalogProduct: Codable, Hashable, Identifiable {
         let tags = Set(categories.map { String($0.split(separator: ":").last ?? "") })
         if !tags.isDisjoint(with: ["non-alcoholic-beverages", "alcohol-free-beers", "non-alcoholic-beers", "alcohol-free-wines"])
             || ["sans alcool", "alcohol free", "alcohol-free", "non alcoholic", "non-alcoholic", "alkoholfrei", "sin alcohol", "sem alcool", "analcolic", "0.0", "0,0"].contains(where: words.contains) { return nil }
+        guard !ProductScore.hasTerm(words, ["vinaigre", "vinagre", "vinegar", "aceto", "essig", "ocet"]) else { return nil }
         let kinds: [(tags: Set<String>, names: [String], degree: Double)] = [
             (["spirits", "whiskies", "whisky", "vodkas", "rums", "gins", "tequilas", "brandies", "cognacs", "liqueurs", "eaux-de-vie", "hard-liquors"],
              ["whisky", "whiskey", "vodka", "gin", "tequila", "mezcal", "cognac", "armagnac", "bourbon", "calvados", "pastis", "soju", "baijiu", "cachaca", "raki", "ouzo", "grappa", "rum", "liqueur", "spirits", "wodka", "водка", "коньяк", "焼酎", "ウイスキー"], 40),
+            (["fortified-wines", "ports", "port-wines"], ["vinho do porto", "port wine", "vinho da madeira"], 19),
             (["wines", "red-wines", "white-wines", "rose-wines", "sparkling-wines", "champagnes", "sakes"],
              ["champagne", "prosecco", "cava", "vino tinto", "vin rouge", "vin blanc", "vin rose", "red wine", "white wine", "rotwein", "weisswein", "vinho tinto", "sake", "wine", "вино", "日本酒", "ワイン"], 12),
             (["beers", "ciders", "hard-seltzers"], ["biere", "beer", "bier", "cerveza", "cerveja", "birra", "lager", "pilsner", "ipa", "cider", "пиво", "piwo", "ビール", "맥주"], 5),
+        ]
+        // Mots courts ou courants ("vin", "ron"): seulement pour une fiche rangee dans les boissons,
+        // et jamais pour un vinaigre.
+        let drinkNames: [(names: [String], degree: Double)] = [
+            (["aguardente", "licor", "licores", "liquore", "likor", "schnaps", "rhum", "ron", "brandy", "uisque", "absinthe", "bagaco", "ginja", "poncha", "whiskies"], 40),
+            (["porto tawny", "porto ruby", "porto branco", "moscatel", "moscato", "sherry", "jerez", "vermute", "vermouth", "favaios"], 19),
+            (["vinho", "vinhos", "espumante", "vino", "vinos", "spumante", "wein", "sekt", "wino", "vin", "vins", "vinul", "rodvin", "hvidvin", "hvitvin", "punaviini", "valkoviini", "viini", "vorosbor", "feherbor", "κρασι", "와인", "葡萄酒"], 12),
+            (["bira", "pivo", "olut", "olu", "bere", "sidra", "啤酒", "בירה"], 5),
         ]
         let byTag = kinds.first { !$0.tags.isDisjoint(with: tags) }
         // Le nom seul ne suffit pas quand la fiche a un autre rayon ("terrine au cognac").
         let vague = tags.isSubset(of: ["beverages"])
         let byName = vague || tags.contains("alcoholic-beverages") ? kinds.first { ProductScore.hasTerm(words + " " + (genericName ?? ""), $0.names) } : nil
-        guard let kind = byTag ?? byName else { return tags.contains("alcoholic-beverages") ? alcohol ?? 12 : nil }
+        guard let kind = byTag ?? byName else {
+            let said = words + " " + PetLabel.fold(genericName ?? "")
+            if tags.contains("beverages"), let d = drinkNames.first(where: { ProductScore.hasTerm(said, $0.names) })?.degree { return alcohol ?? d }
+            return tags.contains("alcoholic-beverages") ? alcohol ?? 12 : nil
+        }
         return alcohol ?? kind.degree
     }
 
@@ -293,7 +313,35 @@ enum ProductCatalog {
     /// universelle (une requete trouve aliments ET cosmetiques, Open Food Facts
     /// redirige vers la bonne base) -> ancien trajet base par base si la base
     /// universelle ne repond pas -> cache de l'appareil AVANT de conclure "absent".
+    /// Le catalogue des magasins est interroge EN MEME TEMPS: il donne les produits absents des
+    /// bases ouvertes, les listes qui leur manquent et une photo propre.
     static func lookup(barcode raw: String) async -> (Lookup, LookupTrace) {
+        guard let n = Barcode.normalize(raw), !isOnDevice(n) else { return await openLookup(barcode: raw) }
+        async let shop = ShopCatalog.product(n.canonical)
+        var (r, trace) = await openLookup(barcode: raw)
+        switch r {
+        case .found(let p):
+            let full = ShopCatalog.merged(p, with: await shop)
+            if full != p { ProductCache.put(full) }
+            return (.found(full), trace)
+        case .notFound, .unavailable:
+            guard let p = await shop else { return (r, trace) }
+            trace.attempts.append(.init(code: n.canonical, base: "Catalogue des magasins", status: 200, outcome: "trouvé"))
+            trace.incomplete = false
+            logTrace(trace, found: true)
+            ProductCache.put(p)
+            return (.found(p), trace)
+        }
+    }
+
+    /// Deja dans l'app: la fiche s'ouvre tout de suite, sans rien demander a personne; l'ecran du
+    /// produit la complete ensuite.
+    private static func isOnDevice(_ n: Barcode.Normalized) -> Bool {
+        MedicineCatalog.index.record(barcode: n.canonical) != nil
+            || n.candidates.contains { CosmeticIndex.current.product(barcode: $0)?.ingredientsText != nil || WorldFood.current.product(barcode: $0) != nil }
+    }
+
+    private static func openLookup(barcode raw: String) async -> (Lookup, LookupTrace) {
         var trace = LookupTrace(raw: raw)
         guard let n = Barcode.normalize(raw) else {
             return (.unavailable("Code-barres invalide : il faut 8, 12, 13 ou 14 chiffres."), trace)
@@ -491,8 +539,18 @@ enum ProductCatalog {
     /// des shampoings deplaces depuis vers Open Beauty Facts, et leur fiche repond
     /// 404 cote aliments (mesure le 29 sept sur 9 shampoings sur 12). Un "absent"
     /// d'une base est donc verifie dans l'autre avant d'etre cru.
-    static func complete(_ p: CatalogProduct) async -> (Lookup, Int) {
+    /// `shops`: complete aussi avec le site d'un magasin (fiche ouverte, pas une ligne de liste).
+    static func complete(_ p: CatalogProduct, shops: Bool = false) async -> (Lookup, Int) {
+        guard shops else { return await completeOpen(p) }
+        async let shop = ShopCatalog.product(p.barcode)
+        let (r, status) = await completeOpen(p)
+        if case .found(let q) = r { return (.found(ShopCatalog.merged(q, with: await shop)), status) }
+        return await shop.map { (.found($0), 200) } ?? (r, status)
+    }
+
+    private static func completeOpen(_ p: CatalogProduct) async -> (Lookup, Int) {
         if let r = MedicineCatalog.record(for: p) { return await MedicineCatalog.load(r, barcode: p.barcode) }
+        if p.source == .medicine, p.medicine?.cis.hasPrefix("db:") == true { return (.notFound, 404) }
         if p.source == .medicine { return await WorldMedicines.lookup(p.barcode).map { (.found($0), 200) } ?? (.unavailable("La base des médicaments ne répond pas."), 0) }
         // Une seule requete universelle d'abord: elle trouve la fiche quelle que soit
         // sa base. En panne (pas un "absent"), ancien trajet base par base.

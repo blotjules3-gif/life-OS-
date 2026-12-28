@@ -75,11 +75,13 @@ extension ProductScore {
     static let namedMeats = ["poulet", "dinde", "canard", "boeuf", "veau", "agneau", "porc", "lapin", "saumon", "thon",
                              "truite", "cabillaud", "sardine", "maquereau", "hareng", "poisson blanc", "poisson", "volaille", "gibier",
                              "cerf", "chevreuil", "chicken", "turkey", "duck", "beef", "lamb", "salmon", "tuna", "rabbit", "fish",
-                             "poultry", "kip", "rund", "zalm", "huhn", "rind", "lachs", "gefluegel", "geflugel", "pollo", "salmone", "tacchino"]
+                             "poultry", "kip", "rund", "zalm", "huhn", "rind", "lachs", "gefluegel", "geflugel", "pollo", "salmone", "tacchino",
+                             "frango", "peru", "pato", "vaca", "borrego", "cordeiro", "coelho", "salmao", "atum", "truta", "bacalhau", "sardinha", "peixe", "aves", "ave", "pavo", "ternera", "cordero", "conejo", "atun", "trucha", "pescado", "pollo", "vitello", "agnello",
+                             "coniglio", "tonno", "pesce", "ente", "lamm", "kaninchen", "forelle", "thunfisch", "fisch", "kurczak", "indyk", "wolowina", "losos", "kure", "kruta", "hovezi", "kylling", "okse", "laks", "kyckling", "lax", "notkott", "kana", "lohi", "nauta"]
     static let vagueMeats = ["viandes et sous-produits", "viande et sous-produits", "sous-produits animaux", "meat and animal derivatives",
-                             "meat and animal by-products", "fleisch und tierische nebenerzeugnisse", "vlees en dierlijke bijproducten", "viande", "meat"]
+                             "meat and animal by-products", "fleisch und tierische nebenerzeugnisse", "vlees en dierlijke bijproducten", "carne e subprodutos animais", "carnes e subprodutos animais", "carne y subproductos animales", "carni e derivati", "mieso i produkty pochodzenia zwierzecego", "maso a vedlejsi zivocisne produkty", "carne", "carnes", "viande", "meat"]
     static let cereals = ["ble", "mais", "riz", "orge", "avoine", "sorgho", "seigle", "millet", "cereale", "cereales", "amidon",
-                          "wheat", "corn", "maize", "rice", "barley", "oats", "cereals", "graan", "getreide", "weizen"]
+                          "wheat", "corn", "maize", "rice", "barley", "oats", "cereals", "graan", "getreide", "weizen", "trigo", "milho", "arroz", "cevada", "aveia", "cereais", "maiz", "cebada", "avena", "cereales", "grano", "riso", "frumento", "orzo", "reis", "gerste", "pszenica", "kukurydza", "ryz", "psenice", "kukurice"]
     static let plantProteins = ["proteines de pois", "gluten", "farine de proteines de mais", "proteines de soja", "farine de soja",
                                 "soja", "pea protein", "soy", "maize gluten", "corn gluten", "pois"]
 
@@ -110,8 +112,7 @@ extension ProductScore {
         let id = petIdentity(p)
         let composition = (p.ingredientsText?.count ?? 0) > 10 ? p.ingredientsText : nil
         if id.species == nil, let other = id.otherAnimal {
-            return Result(outcome: .notApplicable("Aliment pour \(other) : la méthode animaux de Re:solve ne couvre que les chats et les chiens. La fiche reste consultable."),
-                          method: petMethodVersion, components: [identityComponent(id)], flags: [], missing: [])
+            return otherAnimal(p, other, id)
         }
         var missing: [String] = []
         if id.species == nil {
@@ -133,7 +134,7 @@ extension ProductScore {
         var cd: [String] = []
         let head = PetLabel.fold(top.first?.name ?? "")
         let second = top.count > 1 ? PetLabel.fold(top[1].name) : ""
-        let namedHead = hasTerm(head, namedMeats) && !hasTerm(head, Array(vagueMeats.dropLast(2)))
+        let namedHead = hasTerm(head, namedMeats) && !hasTerm(head, Array(vagueMeats.dropLast(4)))
         if namedHead {
             comp += 15; cd.append("Premier ingrédient : \(top[0].name), une viande ou un poisson nommé (+15)")
         } else if hasTerm(head, vagueMeats) {

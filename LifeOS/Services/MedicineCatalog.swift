@@ -26,14 +26,22 @@ struct MedicineFacts: Codable, Hashable {
     var isOnSkin: Bool { routes.contains { $0.contains("cutanée") && !$0.contains("sous") } }
     /// Premier mot de la forme: "comprimé", "gélule", "crème".
     var family: String { MedicineIndex.family(form) }
+    /// "db:Swissmedic|https://...": registre officiel d'un autre pays, venu du catalogue.
+    private var registry: (name: String, page: String)? {
+        guard cis.hasPrefix("db:") else { return nil }
+        let parts = cis.dropFirst(3).split(separator: "|", maxSplits: 1).map(String.init)
+        return (parts.first ?? "registre officiel", parts.count > 1 ? parts[1] : "")
+    }
     var pageURL: URL? {
+        if let registry { return registry.page.isEmpty ? nil : URL(string: registry.page) }
         if cis.hasPrefix("es:") { return URL(string: "https://cima.aemps.es/cima/publico/lista.html") }
         if cis.hasPrefix("us:") { return URL(string: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=\(cis.dropFirst(3))") }
         return URL(string: "https://base-donnees-publique.medicaments.gouv.fr/medicament/\(cis)/extrait")
     }
     /// Base qui a donne la fiche, citee a l'ecran.
     var database: String {
-        cis.hasPrefix("es:") ? "CIMA, Agence espagnole des médicaments (AEMPS)" : cis.hasPrefix("us:") ? "openFDA, agence américaine (FDA)"
+        if let registry { return registry.name }
+        return cis.hasPrefix("es:") ? "CIMA, Agence espagnole des médicaments (AEMPS)" : cis.hasPrefix("us:") ? "openFDA, agence américaine (FDA)"
             : "Base de données publique des médicaments (liste du \(MedicineCatalog.index.date))"
     }
 }

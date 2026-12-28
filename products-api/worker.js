@@ -2,6 +2,7 @@
 // et la reponse est gardee pour tout le monde. Voir README.md.
 import { DurableObject } from "cloudflare:workers";
 import { AGENT, allowed, find, normalize, shelf } from "./lookup.js";
+import { byCode, byName, identify, join } from "./catalog.js";
 
 const DAY = 86_400_000;
 /** Combien de temps une reponse reste valable, selon ce qu'elle contient. */
@@ -64,14 +65,15 @@ export class Products extends DurableObject {
     return r && Date.now() - r.at < KEEP[r.status] ? JSON.parse(r.body) : null;
   }
 
-  async lookup(code) {
+  /** `base`: ce que le catalogue sait deja (nom, marque, type). */
+  async lookup(code, base = null) {
     const old = this.saved(code);
     if (old) return old;
-    if (!this.running.has(code)) this.running.set(code, this.search(code).finally(() => this.running.delete(code)));
+    if (!this.running.has(code)) this.running.set(code, this.search(code, base).finally(() => this.running.delete(code)));
     return this.running.get(code);
   }
 
-  async search(code) {
+  async search(code, base) {
     const started = Date.now(), env = this.env, budget = env.BUDGET.getByName("budget");
     let searches = 0, blocked = false;
     const found = await find(code, {
@@ -89,7 +91,7 @@ export class Products extends DurableObject {
           return answer(r);
         } catch (e) { console.error(JSON.stringify({ event: "ai_failed", message: String(e?.message ?? e).slice(0, 200) })); blocked = true; return null; }
       },
-      known: (c) => this.known(c),
+      known: async (c) => (base ? { name: base.name, brand: base.brand, kind: base.kind } : this.known(c)),
     });
     const body = { code, ...found, checked_at: new Date().toISOString().slice(0, 10) };
     console.log(JSON.stringify({ event: "lookup", code, status: found.status, searches, blocked, ms: Date.now() - started }));
@@ -141,25 +143,81 @@ async function who(request, env) {
   return "ip:" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Photo d'un produit ou d'un fruit. Elle est lue en memoire, jamais gardee ni ecrite dans un journal. */
+const PHOTO_MAX = 450_000;
+async function photo(request, env, url) {
+  if (!/^image\/jpeg/i.test(request.headers.get("content-type") ?? "")) return json({ error: "jpeg" }, 415);
+  if (Number(request.headers.get("content-length") ?? 0) > PHOTO_MAX) return json({ error: "size" }, 413);
+  if (!env.IP_SALT) return json({ error: "not_configured" }, 503);
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.length > PHOTO_MAX) return json({ error: "size" }, 413);
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return json({ error: "jpeg" }, 415);
+  const budget = env.BUDGET.getByName("budget");
+  if (!(await budget.take("photo:" + (await who(request, env)), 1, Number(env.PHOTO_IP_DAILY)))) return json({ error: "limit" }, 429);
+  if (!(await budget.take("photo", 1, Number(env.PHOTO_DAILY)))) return json({ error: "limit" }, 429);
+  try {
+    const data = `data:image/jpeg;base64,${bytes.toBase64 ? bytes.toBase64() : btoa(Array.from({ length: Math.ceil(bytes.length / 8192) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 8192, i * 8192 + 8192))).join(""))}`;
+    const p = await identify(data, url.searchParams.get("text"), async (system, image, schema) => {
+      const r = await env.AI.run(env.MODEL, { messages: [{ role: "system", content: system }, { role: "user", content: [{ type: "text", text: "What is this product?" }, { type: "image_url", image_url: { url: image } }] }], response_format: { type: "json_schema", json_schema: schema }, temperature: 0, max_tokens: 400 });
+      return answer(r);
+    }, reader(env));
+    return p ? json(p) : json({ error: "unreadable" }, 422);
+  } catch (e) {
+    console.error(JSON.stringify({ event: "photo_failed", message: String(e?.message ?? e).slice(0, 200) }));
+    return json({ error: "unavailable" }, 503);
+  }
+}
+
+/** Un fichier du catalogue. Absent: null. En panne: une erreur, jamais un faux "absent". */
+const reader = (env) => async (path) => {
+  for (let k = 0; k < 2; k++) {
+    try {
+      const r = await env.ASSETS.fetch(new Request("https://catalog" + path));
+      if (r.status === 404) return null;
+      if (r.ok) return await r.json();
+    } catch { /* un deuxieme essai */ }
+  }
+  throw new Error("catalogue " + path);
+};
+const down = (e) => { console.error(JSON.stringify({ event: "catalog_failed", message: String(e?.message ?? e).slice(0, 200) })); return json({ error: "unavailable" }, 503); };
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === "POST" && url.pathname === "/v1/identify") return photo(request, env, url);
     if (request.method !== "GET") return json({ error: "method" }, 405);
     if (url.pathname === "/health") {
       const used = await env.BUDGET.getByName("budget").used("search");
-      return json({ ok: true, searches_today: used, limit: Number(env.DAILY_SEARCHES), key: Boolean(env.SERPER_API_KEY) });
+      const about = await reader(env)("/about.json").catch(() => null);
+      return json({ ok: true, searches_today: used, limit: Number(env.DAILY_SEARCHES), key: Boolean(env.SERPER_API_KEY), catalog: about?.total ?? 0, countries: Object.keys(about?.countries ?? {}).length, date: about?.date ?? null });
+    }
+    // Recherche par nom dans le catalogue: gratuite, sans compteur.
+    if (url.pathname === "/v1/search") {
+      const q = (url.searchParams.get("q") ?? "").slice(0, 200), kind = url.searchParams.get("kind");
+      if (q.trim().length < 2) return json({ error: "query" }, 400);
+      return byName(q, reader(env), { kind, limit: 12 }).then((products) => json({ products }, 200, 3600), down);
+    }
+    // Le catalogue seul, jamais de recherche payee: pour une photo propre ou une liste.
+    const c = url.pathname.match(/^\/v1\/catalog\/(\d{8,14})$/);
+    if (c) {
+      return byCode(c[1], reader(env)).then((p) => (p ? json(p, 200, 86_400) : json({ error: "not_found" }, 404)), down);
     }
     const m = url.pathname.match(/^\/v1\/product\/(\d{8,14})$/);
     if (!m) return json({ error: "not_found" }, 404);
     const code = normalize(m[1]);
     if (!code) return json({ error: "barcode" }, 400);
     try {
+      const shop = await byCode(code, reader(env)).catch(() => null);
+      if (shop?.status === "found") return json(shop, 200, 86_400);
       const box = env.PRODUCTS.getByName("p" + (Number(code.slice(-6)) % SHARDS));
       const saved = await box.saved(code);
-      if (saved) return json(saved, 200, 86_400);
-      if (!env.SERPER_API_KEY || !env.IP_SALT) return json({ error: "not_configured" }, 503);
-      if (!(await env.BUDGET.getByName("budget").take(await who(request, env), 1, Number(env.IP_DAILY)))) return json({ error: "limit", code }, 429);
-      const p = await box.lookup(code);
+      // Une ancienne reponse "rien trouve" ne cache pas une fiche arrivee depuis dans le catalogue.
+      if (saved && (!shop || saved.name)) return json(join(shop, saved), 200, 86_400);
+      // Medicament ou menager: le catalogue suffit, la recherche web n'y gagne presque rien.
+      if (shop && ["medicine", "household"].includes(shop.kind)) return json(shop, 200, 86_400);
+      if (!env.SERPER_API_KEY || !env.IP_SALT) return shop ? json(shop) : json({ error: "not_configured" }, 503);
+      if (!(await env.BUDGET.getByName("budget").take(await who(request, env), 1, Number(env.IP_DAILY)))) return shop ? json(shop) : json({ error: "limit", code }, 429);
+      const p = join(shop, await box.lookup(code, shop && { name: shop.name, brand: shop.brand, kind: shop.kind }));
       return json(p, p.status === "unavailable" ? 503 : 200);
     } catch (e) {
       console.error(JSON.stringify({ event: "error", code, message: String(e?.message ?? e).slice(0, 200) }));

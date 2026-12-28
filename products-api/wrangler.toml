@@ -6,8 +6,15 @@ workers_dev = true
 
 [vars]
 DAILY_SEARCHES = "60"   # credits Serper par jour, pour tout le monde (1 ou 2 par produit nouveau)
+PHOTO_DAILY = "250"     # photos reconnues par jour, pour tout le monde (Workers AI gratuit)
+PHOTO_IP_DAILY = "60"   # photos par personne et par jour
 IP_DAILY = "30"         # produits nouveaux par personne et par jour
 MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+
+# Catalogue des magasins, fait par tools/worldshops/build.py (pas dans git: trop gros).
+[assets]
+directory = "./catalog"
+binding = "ASSETS"
 
 [ai]
 binding = "AI"

@@ -53,7 +53,8 @@ final class PetFoodScoreTests: XCTestCase {
 
     func testNoCompositionMeansNoScoreAndUnknownSpeciesIsSaid() {
         XCTAssertNil(ProductScore.evaluate(pet("Croquettes chat", ingredients: nil)).value)
-        guard case .notApplicable = ProductScore.evaluate(pet("Mélange pour oiseaux", cats: [], ingredients: "graines de tournesol, millet")).outcome else { return XCTFail() }
+        // Demande de Theo (28 dec. 2026): les autres animaux ont une note, avec leur propre methode.
+        XCTAssertEqual(ProductScore.evaluate(pet("Mélange pour oiseaux", cats: [], ingredients: "graines de tournesol, millet")).method, ProductScore.otherAnimalMethod)
     }
 
     /// Sans constituants analytiques: une note, mais annoncee en confiance faible.

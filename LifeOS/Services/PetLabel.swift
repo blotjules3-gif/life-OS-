@@ -35,12 +35,12 @@ enum PetLabel {
         (\.omega6, ["omega 6", "omega-6", "omega6", "ω-6", "ω6"]),
         (\.taurine, ["taurine", "taurin", "taurina"]),
         (\.phosphorus, ["phosphore", "phosphorus", "phosphor", "fosforo", "fosfor"]),
-        (\.calcium, ["calcium", "calcio", "kalzium"]),
-        (\.ash, ["cendres", "crude ash", "ash", "rohasche", "ruwe as", "ceneri", "cenizas", "matieres minerales", "matiere minerale", "inorganic matter"]),
-        (\.fibre, ["cellulose", "fibre", "fiber", "rohfaser", "ruwe celstof", "fibra"]),
-        (\.moisture, ["humidite", "moisture", "feuchtigkeit", "feuchte", "vocht", "umidita", "humedad"]),
-        (\.fat, ["matieres grasses", "matiere grasse", "fat", "graisses", "rohfett", "vet", "grassi", "grasa", "lipides", "oils and fats"]),
-        (\.protein, ["proteine", "protein", "rohprotein", "eiwit", "proteina", "proteinas"]),
+        (\.calcium, ["calcium", "calcio", "kalzium", "kalcium", "wapn"]),
+        (\.ash, ["cendres", "crude ash", "ash", "rohasche", "ruwe as", "ceneri", "cenizas", "matieres minerales", "matiere minerale", "inorganic matter", "cinza bruta", "cinzas", "cinza", "popiol", "popel", "materia inorganica"]),
+        (\.fibre, ["cellulose", "fibre", "fiber", "rohfaser", "ruwe celstof", "fibra", "fibras", "wlokno", "vlaknina"]),
+        (\.moisture, ["humidite", "moisture", "feuchtigkeit", "feuchte", "vocht", "umidita", "humedad", "humidade", "wilgotnosc", "vlhkost"]),
+        (\.fat, ["matieres grasses", "matiere grasse", "fat", "graisses", "rohfett", "vet", "grassi", "grasa", "lipides", "oils and fats", "gordura", "gorduras", "grasas", "tluszcz", "oleje", "tuk", "rohfette"]),
+        (\.protein, ["proteine", "protein", "rohprotein", "eiwit", "proteina", "proteinas", "bialko", "bilkoviny", "bielkoviny", "raprotein"]),
     ]
 
     /// Maximum credible par constituant, tel quel (bien au-dessus des aliments du commerce).
@@ -214,9 +214,13 @@ enum PetLabel {
 
     private static let catWords = ["chat", "chats", "chaton", "chatons", "chatte", "chattes", "kitten", "kittens", "cat", "cats",
                                    "katze", "katzen", "katzchen", "kat", "katten", "kitten", "gatto", "gatti", "gattino", "gato",
-                                   "gatos", "gatito", "felin", "feline"]
+                                   "gatos", "gatito", "felin", "feline",
+                                   "gatinho", "gatinhos", "gata", "kot", "koty", "kota", "kotow", "kocky", "kocka", "kocku", "kissa", "kissan", "kissoille", "kassidele", "kassitoit", "katt",
+                                   "katter", "katte", "macska", "macskaknak", "pisica", "pisici", "kedi", "кошек", "кошка", "кошки", "котов", "котят", "котів", "кішок", "חתולים", "חתול", "猫用", "猫"]
     private static let dogWords = ["chien", "chiens", "chiot", "chiots", "puppy", "puppies", "dog", "dogs", "hund", "hunde", "welpe",
-                                   "welpen", "hond", "honden", "pup", "cane", "cani", "cucciolo", "perro", "perros", "cachorro", "canin", "canine"]
+                                   "welpen", "hond", "honden", "pup", "cane", "cani", "cucciolo", "perro", "perros", "cachorro", "canin", "canine",
+                                   "cao", "caes", "cachorros", "cachorrinho", "cadela", "pes", "psow", "psa", "koira", "koiran", "koirille", "koertele", "koeratoit", "hundar", "hunder", "kutya", "kutyaknak",
+                                   "caine", "caini", "kopek", "собак", "собака", "собаки", "щенков", "щенок", "כלבים", "כלב", "犬用", "犬"]
     private static let youngWords = ["chaton", "chatons", "kitten", "kittens", "katzchen", "gattino", "gatito", "chiot", "chiots",
                                      "puppy", "welpe", "cucciolo", "cachorro", "junior", "croissance", "growth", "1-12 mois", "1 a 12 mois",
                                      "2-12 mois", "jusqu'a 12 mois", "gestation", "lactation"]
@@ -226,7 +230,12 @@ enum PetLabel {
     private static let otherAnimalWords = ["oiseau", "oiseaux", "perruche", "perruches", "canari", "canaris", "perroquet", "rongeur",
                                           "rongeurs", "hamster", "cobaye", "cochon d'inde", "furet", "aquarium", "poisson rouge",
                                           "poissons rouges", "tortue", "tortues", "cheval", "chevaux", "poules", "bird", "birds",
-                                          "rodent", "rodents", "hamsters", "horse", "vogel", "vogels", "nager", "pferd"]
+                                          "rodent", "rodents", "hamsters", "horse", "vogel", "vogels", "nager", "pferd",
+                                          "lapins", "lapin nain", "perroquets", "octodon", "chinchilla", "chinchillas", "gerbille", "reptile", "reptiles", "koi", "betta", "pigeons",
+                                          "passaro", "passaros", "aves", "periquito", "periquitos", "papagaio", "papagaios", "canarios", "coelho", "coelhos", "roedor", "roedores", "peixes", "tartaruga", "tartarugas", "cavalo", "cavalos",
+                                          "pajaro", "pajaros", "conejo", "conejos", "peces", "tortuga", "tortugas", "loro", "loros",
+                                          "kaninchen", "meerschweinchen", "wellensittich", "wellensittiche", "zierfische", "fische", "schildkroten", "vogelfutter", "nagerfutter", "huhner",
+                                          "uccelli", "conigli", "roditori", "pesci", "tartarughe", "rabbits", "guinea pig", "guinea pigs", "parrot", "parrots", "budgie", "budgies", "canary", "turtle", "turtles", "fish food", "chickens"]
     private static let adultWords = ["adulte", "adultes", "adult", "adults", "adulto", "adulti", "volwassen", "erwachsen",
                                      "erwachsene", "ausgewachsene", "1+", "1+an", "1+ans", "1+years"]
 

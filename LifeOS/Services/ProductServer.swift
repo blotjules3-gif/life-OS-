@@ -3,6 +3,7 @@ import Foundation
 /// Serveur de recherche web de Yuko (`products-api/`): un code absent de toutes les bases, ou une
 /// fiche vide. Il cherche le produit sur le web, verifie chaque valeur sur la page, et garde la
 /// reponse pour tout le monde. L'app n'envoie que le code-barres: ni compte, ni identifiant.
+/// Il regarde d'abord le catalogue des magasins (gratuit), puis cherche sur le web.
 /// Reserve a un produit OUVERT ou SCANNE, jamais aux lignes d'une liste: chaque nouveau produit
 /// coute une recherche payee, limitee par jour.
 enum ProductServer {
@@ -15,6 +16,12 @@ enum ProductServer {
         let status: String
         let name, brand, kind, category, ingredients, source: String?
         let nutriments: Values?
+        /// Fiche venue du catalogue des magasins (`ShopCatalog`).
+        var image, country, from: String?
+        /// Principes actifs et doses ecrits sur l'etiquette ("Creatine Monohydrate 5 g").
+        var actives: [String]?
+        /// Vitamines et mineraux par portion, en grammes.
+        var micros: [String: Double]?
 
         var page: String? { source.flatMap(URL.init)?.host.map { $0.hasPrefix("www.") ? String($0.dropFirst(4)) : $0 } }
         var values: CatalogProduct.Nutriments? {

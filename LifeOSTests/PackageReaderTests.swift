@@ -29,14 +29,14 @@ final class PackageReaderTests: XCTestCase {
         XCTAssertNotNil(ProductScore.evaluate(p).value)
         XCTAssertFalse(ProductScore.evaluate(p).provisional)
         XCTAssertFalse(trace.usedLegacy)
-        XCTAssertEqual(StubURLProtocol.requested.count, 2)
+        XCTAssertEqual(StubURLProtocol.openRequests.count, 2)
     }
 
     func testCrowdedMinuteGoesStraightToTheSearchEngine() async {
         for _ in 0..<CatalogBudget.baseLimit { await CatalogBudget.shared.noteScan() }
         StubURLProtocol.routes = [("search.openfoodfacts.org", 200, hit)]
         guard case .found = await ProductCatalog.product(barcode: "3017620422003") else { return XCTFail() }
-        XCTAssertEqual(StubURLProtocol.requested.map(\.host), ["search.openfoodfacts.org"])
+        XCTAssertEqual(StubURLProtocol.openRequests.map(\.host), ["search.openfoodfacts.org"])
     }
 
     func testBackgroundReadingsLeaveRoomForScans() async {

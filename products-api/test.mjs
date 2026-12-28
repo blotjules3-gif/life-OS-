@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { allowed, basisOf, checked, complete, cues, excerpt, find, fold, normalize, plain, region, safeURL, shelf, structured, written } from "./lookup.js";
+import { SHARDS, WORDS, byCode, byName, fnv, identify, join, words } from "./catalog.js";
 
 test("seuls les vrais codes de produits passent", () => {
   assert.equal(normalize("4901002151850"), "4901002151850");
@@ -110,4 +111,60 @@ test("assez pour une note", () => {
   assert.ok(complete({ kind: "cosmetic", ingredients: "aqua" }));
   assert.ok(!complete({ kind: "food", ingredients: "a", nutriments: { kcal: 1, sugars: 1, saturatedFat: null, salt: 1 } }));
   assert.equal(shelf("fb-1-1"), "drink"); assert.equal(shelf("hb-3-2"), "cosmetic"); assert.equal(shelf("hg-13-7"), "other"); assert.equal(shelf(null), null);
+});
+
+// ---------------------------------------------------------------- catalogue des magasins
+
+const SHOP = { "5607780042500": ["Suplemento Prozis Creatina 150g", "PROZIS", "supplement", "https://x.pt/a.jpg", null, null, "https://www.auchan.pt/a", "PT", null, null, "Creatina", "www.auchan.pt"],
+  "5604321027057": ["Bolachas Marinheiras Sem Sal 200g", "CEM PORCENTO", "food", "https://x.pt/b.jpg", "Farinha de TRIGO, azeite", [417, 12, 1.8, 64.1, 2.2, 0, 12, 6.3], "https://www.auchan.pt/b", "PT"] };
+const disk = async (path) => {
+  const [, d, n] = /^\/(c|w)\/(\d+)\.json$/.exec(path) ?? [];
+  if (d === "c") return Object.fromEntries(Object.entries(SHOP).filter(([g]) => Number(g) % SHARDS === Number(n)));
+  const out = {};
+  for (const [g, r] of Object.entries(SHOP)) for (const w of words(`${r[1]} ${r[0]}`)) if (fnv(w) % WORDS === Number(n)) (out[w] ??= []).push([g, r[0], r[1], r[2]]);
+  return out;
+};
+
+test("le catalogue rend la fiche du magasin par code-barres", async () => {
+  const p = await byCode("5604321027057", disk);
+  assert.equal(p.status, "found"); assert.equal(p.nutriments.saturatedFat, 1.8); assert.equal(p.image, "https://x.pt/b.jpg");
+  assert.equal((await byCode("5607780042500", disk)).status, "partial");
+  assert.equal(await byCode("5601312508007", disk), null);
+});
+
+test("le catalogue retrouve un produit par son nom, meme mal ecrit", async () => {
+  assert.equal((await byName("PROZIS Creatine 150 g", disk))[0].code, "5607780042500");
+  assert.equal((await byName("bolacha marinheiras cem porcento", disk))[0].code, "5604321027057");
+  assert.equal((await byName("PROZIS Creapure CREATINE used by top premium advanced quality", disk))[0].code, "5607780042500", "les slogans du paquet ne cachent pas le produit");
+  assert.deepEqual(await byName("shampooing doux", disk), []);
+});
+
+test("le web complete la fiche du magasin sans rien effacer", async () => {
+  const shop = await byCode("5607780042500", disk);
+  const p = join(shop, { name: "Autre nom", status: "partial", ingredients: "Creatina mono-hidratada", nutriments: null, source: "https://prozis.com/x" });
+  assert.equal(p.name, "Suplemento Prozis Creatina 150g"); assert.equal(p.ingredients, "Creatina mono-hidratada"); assert.equal(p.image, "https://x.pt/a.jpg");
+  assert.equal(join(shop, { status: "nothing", name: null }), shop);
+});
+
+test("meme decoupage des mots que le constructeur du catalogue (Python)", () => {
+  assert.deepEqual(words("Açúcar Mlékárna ŁOMŻA 200g 100"), ["acucar", "mlekarna", "lomza", "200g"]);
+  assert.deepEqual(words("緑茶飲料"), ["緑茶", "茶飲", "飲料"]);
+  assert.equal(fnv("creatina"), 1264903740);
+  assert.equal(fnv("緑茶"), 2323715868);
+});
+
+test("les accents portugais ecrits en HTML sont gardes", () => {
+  assert.equal(plain("<p>N&atilde;o &Oacute;leo prote&ccedil;&otilde;es</p>"), "Não Óleo proteções");
+});
+
+test("une panne du catalogue n'est pas un produit absent", async () => {
+  await assert.rejects(byName("creatina prozis", async () => { throw new Error("panne"); }));
+});
+
+test("une photo de paquet propose les fiches qui y ressemblent, un fruit n'en propose pas", async () => {
+  const pack = await identify("data:", "PROZIS", async () => ({ type: "packaged", name: "Creatine Creapure 150g", brand: "Prozis", name_fr: "créatine", name_en: "creatine", kind: "supplement", confidence: 0.9 }), disk);
+  assert.equal(pack.products[0].code, "5607780042500");
+  const fruit = await identify("data:", null, async () => ({ type: "fresh", name: "Banana", brand: "", name_fr: "banane", name_en: "banana", kind: "food", confidence: 0.97 }), disk);
+  assert.equal(fruit.name_fr, "banane"); assert.deepEqual(fruit.products, []);
+  assert.equal(await identify("data:", null, async () => null, disk), null);
 });

@@ -68,7 +68,7 @@
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>Re:solve ajoute a ton calendrier les taches et les vols que tu choisis. Il ne lit pas tes evenements.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Re:solve utilise l'appareil photo pour scanner les codes-barres, les documents et tes photos avant/après.</string>
+	<string>Re:solve utilise l'appareil photo pour scanner les codes-barres, reconnaître un produit ou un fruit, scanner les documents et tes photos avant/après.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Re:solve importe tes contacts pour alimenter ton CRM personnel et ne rater aucun anniversaire.</string>
 	<key>NSFaceIDUsageDescription</key>

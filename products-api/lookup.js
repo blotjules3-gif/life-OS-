@@ -20,8 +20,8 @@ export function normalize(raw) {
   let sum = 0;
   for (let i = d.length - 2, w = 3; i >= 0; i--, w = 4 - w) sum += Number(d[i]) * w;
   if ((10 - (sum % 10)) % 10 !== Number(d.at(-1))) return null;
-  // 2xx: code interne d'un magasin. 977-979: journaux et livres.
-  if (d.length === 13 && (/^0?2/.test(d) || /^97[789]/.test(d))) return null;
+  // 2xx: code interne d'un magasin, sauf 280 (medicaments grecs). 977-979: journaux et livres.
+  if (d.length === 13 && ((/^0?2/.test(d) && !/^280/.test(d)) || /^97[789]/.test(d))) return null;
   return d;
 }
 
@@ -51,13 +51,21 @@ export function fold(s) {
 }
 
 const ENTITIES = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", eacute: "é", egrave: "è", agrave: "à", ecirc: "ê", ccedil: "ç", uuml: "ü", ouml: "ö", auml: "ä", szlig: "ß", ntilde: "ñ", oacute: "ó", iacute: "í", aacute: "á" };
+const MARKS = { acute: "\u0301", grave: "\u0300", circ: "\u0302", tilde: "\u0303", uml: "\u0308", cedil: "\u0327", caron: "\u030c", ring: "\u030a" };
+/** "&atilde;" -> "ã". Sans ca, "Protec&ccedil;&atilde;o" devenait "Protec o" et les mots portugais etaient perdus. */
+function entity(name) {
+  const known = ENTITIES[name.toLowerCase()];
+  if (known && !/^[A-Z]/.test(name)) return known;
+  const m = /^([a-z])(acute|grave|circ|tilde|uml|cedil|caron|ring)$/i.exec(name);
+  return m ? (m[1] + MARKS[m[2].toLowerCase()]).normalize("NFC") : known ?? " ";
+}
 /** Page HTML -> texte, une ligne par bloc. */
 export function plain(html) {
   return String(html)
     .replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<\/(p|li|td|th|tr|h[1-6]|div|dt|dd|section)>|<br[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ")
     .replace(/&#(x?)([0-9a-f]{1,6});/gi, (_, x, n) => { const c = parseInt(n, x ? 16 : 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : " "; })
-    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? " ")
+    .replace(/&([a-z]+);/gi, (m, n) => entity(n))
     .replace(/[ \t\u00a0\u3000]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 }
 
