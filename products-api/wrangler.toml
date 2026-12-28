@@ -24,8 +24,14 @@ class_name = "Budget"
 tag = "v1"
 new_sqlite_classes = ["Products", "Budget"]
 
+# Seulement nos propres messages d'erreur: les journaux automatiques gardent l'adresse IP des
+# visiteurs, et la politique de confidentialite dit que ce serveur ne l'enregistre pas.
 [observability]
 enabled = true
 
-[observability.traces]
+[observability.logs]
 enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false

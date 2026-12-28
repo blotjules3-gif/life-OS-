@@ -43,7 +43,11 @@ export class Budget extends DurableObject {
     sql.exec("INSERT INTO used VALUES(?, ?, ?) ON CONFLICT(day, who) DO UPDATE SET n = n + ?", day, who, cost, cost);
     return true;
   }
-  used(who) { return this.ctx.storage.sql.exec("SELECT n FROM used WHERE day = ? AND who = ?", new Date().toISOString().slice(0, 10), who).toArray()[0]?.n ?? 0; }
+  used(who) {
+    const sql = this.ctx.storage.sql, day = new Date().toISOString().slice(0, 10);
+    sql.exec("DELETE FROM used WHERE day <> ?", day);
+    return sql.exec("SELECT n FROM used WHERE day = ? AND who = ?", day, who).toArray()[0]?.n ?? 0;
+  }
 }
 
 /** La memoire et la recherche. Meme code = meme objet: deux scans simultanes, une seule recherche. */
