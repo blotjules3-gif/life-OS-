@@ -27,7 +27,7 @@ N = {
 RX = {k: re.compile(v) for k, v in N.items()}
 ANY = re.compile("|".join(N.values()))
 NUM = re.compile(r"(?<![\w.,])[<~≤]?\s*(\d{1,4}(?:[.,]\d{1,3})?)(?!\d)\s*(mg|µg|mcg|kj|kcal|ккал|g|г|gr|克|毫克|%|mL|ml)?", re.I)
-U100 = r"(?:g|gr|gramas?|gramos?|grammes?|grams?|gramm|ml|cl|г|гр|мл|克|公克|毫升|グラム|גרם|מ\"ל|γρ|γραμμαρια|מל)"
+U100 = r"(?:mililitros?|millilit(?:res?|ers?)|mililitri|mililitru|g|gr|gramas?|gramos?|grammes?|grams?|gramm|ml|cl|г|гр|мл|克|公克|毫升|グラム|גרם|מ\"ל|γρ|γραμμαρια|מל)"
 B100 = re.compile(r"(?<![\d.,])100(?:[.,]0+)?\s*[(]?\s*%s\b|(?<![\d.,])100\s*(?:g|ml|г|мл)" % U100)
 BX = re.compile(r"(?:por|per|pour|pro|je|na|za|cada|valores nutricionais por|serving size|tamanho da porcao|porcao(?: de)?|porcion(?: de)?|portion(?: de)?|dose(?: de)?|tamano de la porcion|racion(?: de)?)\s*:?\s*[^\d\n]{0,24}?(\d{1,3}(?:[.,]\d+)?)\s*%s\b" % U100)
 
@@ -74,6 +74,7 @@ def nutrition(x, basis=None):
     """Valeurs pour 100 g dans l'ordre de KEYS, ou None."""
     if not QUICK.search(x): return None
     t = re.sub(r"[ \t]+", " ", fold(x)).replace("\n", " ")
+    t = re.sub(r"(\d) ?\. ?(\d\d)(?= ?(?:g|mg|kj|kcal|mcg)\b)", r"\1.\2", t)      # "12 .00 g", "5. 40 g"
     hits = [m.start() for m in ANY.finditer(t)]
     # Le passage ou les noms de nutriments sont les plus serres.
     best = max(((sum(1 for h in hits if a <= h < a + 700), -a) for a in hits), default=(0, 0))
@@ -84,6 +85,10 @@ def nutrition(x, basis=None):
         if b100 and (not bx or b100.start() <= bx.start() or f(bx[1]) == 100): basis = 100
         elif bx and 2 <= f(bx[1]) <= 1000: basis = f(bx[1])
         else: return None
+    # Le tableau commence apres "pour 100 g": avant, "sal (0,6 %)" est un ingredient.
+    for m in re.finditer(B100.pattern + "|" + BX.pattern, z):
+        after = z[m.end():]
+        if len({k for k in N if RX[k].search(after[:700])}) >= 4: z = after; break
     raw = {k: value(z, k) for k in ("sat", "sugar", "carb", "fat", "fiber", "protein", "salt", "sodium")}
     raw["kcal"] = energy(z)
     if raw["salt"] is None and raw["sodium"] is not None: raw["salt"] = raw["sodium"] * 2.5
@@ -108,11 +113,27 @@ def check(n):
     return [None if n[q] is None else round(n[q], 2) for q in KEYS]
 
 HEAD = re.compile(r"^\W*(?:lista?e? (?:de |des |d')?)?(ingredientes?(?:/composicao)?|ingredients?(?: list)?|ingredienti|composicao|composicion|composition|composizione|zutaten(?:liste)?|zusammensetzung|inhaltsstoffe|skladniki|sklad|slozeni|zlozenie|sastojci|sastav|sestavine|sestava|osszetevok|osszetetel|ainesosat|koostisosad|koostis|sastavdalas|sastavs|sudedamosios dalys|sudetis|ingrediente|ingredienten|ingredienser|innehallsforteckning|innehall|ingredientliste|συστατικα|συνθεση|съставки|състав|состав|склад|icindekiler|原材料名?|配料表?|成分|원재료명?|ส่วนประกอบ|thanh phan|komposisi|רכיבים|רשימת רכיבים|المكونات|ინგრედიენტები|բաղադրություն)\b\s*(?:/\s*composicao|e alergenios|et allergenes|und allergene|en allergenen|y alergenos|e allergeni|i alergeny|a alergeny|inci|\(inci\))?\s*[:\-–：]?\s*", re.I)
-STOP = re.compile(r"^\W*(informac|valor|nutri|nahrwert|voedings|wartosc|vyziv|tapert|hranil|hranjiv|næring|narings|energ|conserva|modo de|preparac|denominac|nome e|alergen|allergen|aufbewahr|lagerung|hersteller|storage|direction|warning|caract|descri|detalh|avalia|review|origem|origin|пищев|харчов|энерг|условия|способ|besin|saklama|opombe|kontakt|adicionar|add to|em stock|marca|brand|fabric|produt|product)", re.I)
+STOP = re.compile(r"^\W*(inverkehrbringer|denomination|distribu|vyrobce|producent|proizvajalec|valmistaja|informac|valor|nutri|nahrwert|voedings|wartosc|vyziv|tapert|hranil|hranjiv|næring|narings|energ|conserva|modo de|preparac|denominac|nome e|alergen|allergen|aufbewahr|lagerung|hersteller|storage|direction|warning|caract|descri|detalh|avalia|review|origem|origin|пищев|харчов|энерг|условия|способ|besin|saklama|opombe|kontakt|adicionar|add to|em stock|marca|brand|fabric|produt|product)", re.I)
 MAY = re.compile(r"^\W*(pode[m]? conter|puede contener|may contain|peut contenir|kann spuren|moze zawierac|consult|ver (?:rotulo|embal)|see (?:pack|label)|n/?a\b|nao (?:aplic|dispon)|sem informac|not available|refer to|check|-|\.)", re.I)
 
 TRACES = re.compile(r"(?i)\b(?:pode[m]? conter|puede contener|may contain|peut contenir|kann spuren|può contenere|puo contenere|może zawierać|poate con[țt]ine|kan (?:spor|inneholde|innehålla|bevatten)|voi sisältää|může obsahovat|lahko vsebuje|может содержать|може містити)\b")
+INJSON = re.compile(r'(?i)"[^"{}]{0,30}(?:ingredient|ingrediente|zutaten|composi[cç]|sastojci|sestavine|inci)[^"{}]{0,30}"\s*:\s*"([^"{}]{6,4000})"')
+NOTLIST = re.compile(r"""(?ix)":|https?:|www\.|@|\{|\}|\\b\d+[.,]?\d*\s*kj\b|afiliad|affiliat|comissao|commission|\b\d{4}-\d{3}\b|\b(?:tel|fax|telefone)\b|\bs\.?\s?a\.?\s*$|\blda\b|\bgmbh\b|\bd\.o\.o\b|\bs\.r\.o\b|\bsp\. z o|\boy\b|\bavenida\b|\brua\b|\bestrada\b|
+ \bconhecid|\bdelicad|\bassocia\b|\bdesconto|\brico\ em\b|\bfoi\ (?:criad|desenvolvid|pensad)|\bajuda\ a\b|\bdeixa\ (?:a|o)\b|\bideal\ para\b|\bperfeit[oa]\ para\b|\bconsult[ea]\b|\brotul|\bcookies?\b.*\b(?:site|browser)|\bcarrinho\b|\badd\ to\ cart\b|\bin\ den\ warenkorb\b|\benvio\b|\bentrega\b|\bclique\b|\breview|
+ \bdescubra\b|\bdiscover\b|\bentdecke|\bunser[e]?\b|\byour\b|\bvotre\b|\btua\b|\bsua\ pele\b|\bnossa\b""")
+def plausible(c):
+    """Une liste d'ingredients, pas une adresse, une publicite ou un bout de code."""
+    t = fold(c)
+    bare = re.sub(r"\d+(?:[.,]\d+)?\s*%|\be\s?-?\d{3,4}[a-z]?\b|\bci \d{5}|[*()\[\]]", "", t)
+    if NOTLIST.search(t) or len(re.findall(r"[^\W\d_]", bare)) < max(3, .5 * len(bare)): return False
+    parts = [p.strip() for p in re.split(r"[,;:()\[\]•、，]| - ", t) if p.strip()]
+    # Une phrase a de longs morceaux; un ingredient fait un a six mots.
+    long = sum(len(p.split()) > 11 for p in parts)
+    return long <= max(0 if len(parts) < 4 else 1, len(parts) // 5)
+
 def ingredients(x):
+    m = next((m for m in INJSON.finditer(x) if plausible(m[1]) and len(re.split(r"[,;]", m[1])) >= 2), None)
+    if m: return TRACES.split(html.unescape(re.sub(r"\s+", " ", m[1])))[0].strip(" .:-,;([")[:3000] or None
     L = [l.strip() for l in x.split("\n") if l.strip()]
     best = (0, None)
     for i, l in enumerate(L):
@@ -125,7 +146,7 @@ def ingredients(x):
             if MAY.match(g) or (w < 1.6 and STOP.match(g)) or HEAD.match(g) and len(g) < 40: continue
             parts = re.split(r"[,;،、，•]", c); n = len([p for p in parts if 1 < len(p.strip()) < 160])
             if n < 2 and (w < 1.6 or len(c) > 90 or not re.search(r"[^\W\d]{3}", c) or STOP.match(g)): continue
-            if len(c) / max(n, 1) > 110: continue            # une phrase, pas une liste
+            if len(c) / max(n, 1) > 110 or not plausible(c): continue            # une phrase, pas une liste
             s = min(n, 25) * w + (2 if re.search(r"\be\s?\d{3}|%|\(", g) else 0)
             if s > best[0]: best = (s, c)
     c = best[1]

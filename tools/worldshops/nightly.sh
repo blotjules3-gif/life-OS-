@@ -10,7 +10,9 @@ bash run-m2.sh >/dev/null 2>&1
 rm -rf new products-api/catalog; mkdir new
 for k in 1 2 3 4 5 6; do free=$(df -m / | awk 'END{print $4}'); [ "$free" -gt 2500 ] && break; sleep 600; done
 [ "$free" -gt 2500 ] || { say "ARRET: $free Mo libres, il en faut 2 500"; exit 1; }
-nice -n 15 python3 build.py new --procs 2 --cache cache --raw raw --raw rawmb --official official/usda.jsonl.gz --official official/dsld.jsonl.gz --meds official/medicines.jsonl.gz > build.log 2>&1 || { say "ARRET: construction en echec: $(tail -1 build.log | cut -c1-200)"; exit 1; }
+# Trous cherches sur d'autres sites, avec les cles Serper nommees dans fill.keys ("SERPER_API_KEY_42,SERPER_API_KEY_43"). Vide: rien n'est depense.
+[ -s fill.keys ] && [ -s holes.jsonl ] && nice -n 15 python3 fill.py holes.jsonl filled.jsonl.gz --max 1500 --keys "$(tr -d '[:space:]' < fill.keys)" >> fill.log 2>&1
+nice -n 15 python3 build.py new --procs 4 --cache cache --filled filled.jsonl.gz --holes holes.jsonl --raw raw --raw rawmb --official official/usda.jsonl.gz --official official/dsld.jsonl.gz --meds official/medicines.jsonl.gz > build.log 2>&1 || { say "ARRET: construction en echec: $(tail -1 build.log | cut -c1-200)"; exit 1; }
 old=$(curl -s -m 20 https://lifeos-products.rsvhost2.workers.dev/health | sed -nE 's/.*"catalog":([0-9]+).*/\1/p'); n=$(python3 -c 'import json;print(json.load(open("new/about.json"))["total"])')
 [ -n "$old" ] && [ "$n" -ge $((old * 97 / 100)) ] || { say "ARRET: $n produits contre ${old:-?} en ligne"; exit 1; }
 mv new products-api/catalog

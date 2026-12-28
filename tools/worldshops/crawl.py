@@ -121,7 +121,11 @@ def record(url, h):
         for a, b in re.findall(r"""item_category\d?(?:&quot;|\\?")\s*:\s*(?:&quot;([^&]{2,60}(?:&[a-z]+;[^&]{0,40})*?)&quot;|\\?"([^"\\]{2,80}))""", h)[:5]:
             w = html.unescape(a or b).strip()
             if w and w not in crumbs: crumbs.append(w)
-    img = first(p.get("image")) or meta(h, "og:image")
+    img = first(p.get("image")) or next((first(v.get("image")) for v in (p.get("hasVariant") or []) if isinstance(v, dict) and v.get("image")), None) or meta(h, "og:image")
+    if not img:
+        # Premiere photo du catalogue du site (Salesforce, Magento...), jamais un logo ni une icone.
+        m = re.search(r"""https?://[^"'\s>]+(?:catalog|/products?/|/media/)[^"'\s>]*\.(?:jpe?g|png|webp)""", h)
+        img = m[0] if m and not re.search(r"logo|icon|banner", m[0], re.I) else None
     return {"g": code, "how": how, "n": html.unescape(TAG.sub(" ", name)).strip()[:200], "b": (first(p.get("brand")) or "")[:80] or None,
             "i": urllib.parse.urljoin(url, img)[:400] if img else None, "c": crumbs[-5:] or ([first(p.get("category"))[:120]] if first(p.get("category")) else []),
             "d": html.unescape(TAG.sub(" ", first(p.get("description")) or meta(h, "og:description") or ""))[:400].strip() or None,

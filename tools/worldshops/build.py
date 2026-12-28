@@ -33,10 +33,50 @@ def shop(job):
     for q in P:
         if q["g"]: count.setdefault(q["g"], set()).add(fold(q["n"])[:40])
     # Un code trouve sur plusieurs produits differents est un numero du site.
-    for q in P:
+    for q in reversed(P):                    # une fiche relue remplace l'ancienne
         if q["g"] and (q["g"], q["u"]) not in seen and len(count[q["g"]]) <= (1 if q["how"] in ("seul", "label+") else 3):
             seen.add((q["g"], q["u"])); q["cc"], q["s"] = cc, host; out.append(q)
-    return host, n, out, [{"k": q["k"], "nut": bool(q["nut"])} for q in P]
+    # Sans code-barres (Pingo Doce...), mais avec une composition: elle peut servir au meme produit vendu ailleurs.
+    give = [{"n": q["n"], "b": q["b"], "k": q["k"], "ing": q["ing"], "nut": q["nut"], "u": q["u"], "s": host, "cc": cc} for q in P if not q["g"] and q["b"] and (q["ing"] or q["nut"])]
+    return host, n, out, [{"k": q["k"], "nut": bool(q["nut"])} for q in P], give
+
+LETTERS = re.compile(r"[^\W\d_]{4,}")
+SPEECH = re.compile(r"\b(que|tomar|tome|dias?|durante|clientes?|pago|pagamento|payment|tarjeta|auxili\w*|ajud\w*|proporcion\w*|fornece\w*|contribu\w*|ayuda\w*|help\w*|aide\w*|posolog\w*|dosagem|recomend\w*)\b")
+def trusted(t, seen, least=8):
+    w = set(LETTERS.findall(fold(t)))
+    return bool(w) and not SPEECH.search(fold(t)) and sum(seen[x] >= least for x in w) >= .7 * len(w)
+
+SIZE = re.compile(r"^(?:x?\d+(?:[.,]\d+)?(?:x\d+)?(?:g|gr|kg|mg|ml|cl|l|lt|lts|un|uni|und|unid|unidades|pack|doses?|m)?|kg|gr|ml|cl|lt|lts|un|uni|unid|unidades|pack|emb|embalagem|garrafa|lata|frasco|saco|caixa|pacote)$")
+SMALL = {"de", "da", "do", "das", "dos", "e", "com", "c", "em", "para", "the", "and", "with", "of", "en", "con", "y", "del", "la", "el", "et", "au", "aux", "avec", "du", "des", "le", "les", "di", "al", "il", "mit", "und", "a", "o"}
+def same_as(q):
+    """Marque + mots du nom, sans la taille ni les petits mots. Un mot de plus ("light", "morango") est un autre produit."""
+    brand = [w for w in re.split(r"[^\w]+", fold(q.get("b"))) if w]
+    if not brand or len("".join(brand)) < 3: return None
+    n = re.sub(r"(\d+)(?:[.,]\d+)?\s*%", r" pct\1 ", fold(q["n"]))          # "0%" et "33 %" changent le produit, pas "1.5L"
+    ws = {w[:-1] if len(w) > 4 and w.endswith("s") else w for w in re.split(r"[^\w]+", n) if w and w not in SMALL and w not in brand and not SIZE.match(w)}
+    return ("".join(brand), frozenset(ws)) if len(ws) >= 2 else None
+
+def twins(B, spare):
+    """Le meme produit, vendu par un autre magasin ou dans une autre taille, prete sa composition."""
+    give = {}
+    for q in list(B.values()) + spare:
+        if q["k"] in ("food", "drink", "supplement", "cosmetic", "pet", "household") and (q["ing"] or q["nut"]):
+            k = same_as(q)
+            if k: give.setdefault(k, []).append(q)
+    n = 0
+    for g, q in B.items():
+        if q["k"] == "medicine" or full(q) == 2 or q["ing"] and q["nut"]: continue
+        k = same_as(q); D = [d for d in give.get(k, []) if d is not q and (d["k"] == q["k"] or {d["k"], q["k"]} <= {"food", "drink", "supplement"})] if k else []
+        if not D: continue
+        D.sort(key=lambda d: (-full(d), d["cc"] != q["cc"])); took = False
+        # Deux magasins qui ne donnent pas les memes calories: on ne sait pas lequel a raison.
+        k = [d["nut"][0] for d in D if d["nut"] and d["nut"][0] is not None]
+        if k and max(k) - min(k) > max(12, .12 * max(k)): D = [{**d, "nut": None} for d in D]
+        for f in ("ing", "nut"):
+            d = next((d for d in D if d[f]), None)
+            if not q[f] and d and not (f == "nut" and q["k"] in ("cosmetic", "household", "pet")): q[f] = d[f]; q["u"] = d["u"] or q["u"]; took = True
+        n += took
+    return n
 
 def ean(g):
     g = str(g).zfill(13); return g if len(g) == 13 else None
@@ -83,13 +123,14 @@ def main():
     for d in opt("--raw"):
         for f in sorted(os.listdir(d)):
             if f.endswith(".jsonl.gz") and f[:-9] in shops: files[f[:-9]].append(os.path.join(d, f))
-    B, about = {}, {"shops": {}, "date": time.strftime("%Y-%m-%d")}
+    spare = []; B, about = {}, {"shops": {}, "date": time.strftime("%Y-%m-%d")}
     def add(q):
         g = ean(q["g"])
         if g: B[g] = better(B[g], q) if g in B else q
     with ProcessPoolExecutor(int((opt("--procs") or [3])[0])) as ex:
-        for host, n, L, P in ex.map(shop, [(h, shops[h], p, cache) for h, p in sorted(files.items(), key=lambda x: -sum(map(os.path.getsize, x[1])))]):
+        for host, n, L, P, give in ex.map(shop, [(h, shops[h], p, cache) for h, p in sorted(files.items(), key=lambda x: -sum(map(os.path.getsize, x[1])))]):
             for q in L: add(q)
+            spare += give
             fk = [q for q in P if q["k"] in ("food", "drink")]
             print(f"{shops[host]} {host[:30]:30} {n:6} lues {len(L):6} avec code, ingredients {100 * sum(bool(q['ing']) for q in L) // (len(L) or 1):3} %, aliments avec valeurs {100 * sum(bool(q['nut']) for q in fk) // (len(fk) or 1):3} %", dict(collections.Counter(q["k"][:4] for q in L)), flush=True)
             if L: about["shops"][host] = {"cc": shops[host], "n": len({q["g"] for q in L})}
@@ -112,7 +153,33 @@ def main():
                 if g in B: q["i"] = B[g]["i"]          # photo du magasin, texte de la base officielle
                 B[g] = q
         for (s, cc), n in c.items(): about["shops"][s] = {"cc": cc, "n": n}
-    print(len(B), "codes en tout", flush=True)
+    # Ce que fill.py a trouve sur d'autres sites. Un site inconnu peut donner une phrase de vente ou un mode
+    # d'emploi: ses mots doivent etre ceux des vraies listes d'ingredients deja lues.
+    filled = refused = 0; seen = collections.Counter()
+    if opt("--filled"):
+        for q in B.values():
+            if q["ing"]: seen.update(set(LETTERS.findall(fold(q["ing"]))))
+    for f in opt("--filled"):
+        if not os.path.exists(f): continue
+        for l in gzip.open(f, "rt", encoding="utf-8"):
+            r = json.loads(l); q = B.get(r["g"])
+            if not q or not r.get("by") or q["k"] == "medicine": continue
+            if r.get("ing") and not trusted(r["ing"], seen): r["ing"] = None; refused += 1
+            for k in ("ing", "nut"):
+                if not q[k] and r.get(k) and not (k == "nut" and q["k"] in ("cosmetic", "household", "pet")): q[k] = r[k]; q["u"] = r["u"]; filled += 1
+    print(filled, "trous remplis par d'autres sites,", refused, "textes refuses", flush=True)
+    print(len(B), "codes en tout,", twins(B, spare), "completes par le meme produit vendu ailleurs", flush=True)
+    # Liste des trous, les pays et les rayons les plus utiles d'abord: fill.py les cherche ailleurs.
+    if opt("--holes"):
+        rank = {"PT": 0, "FR": 1, "ES": 1, "IT": 2, "DE": 2, "BR": 3}; H = []
+        for g, q in B.items():
+            if q["cc"] not in rank or not q["b"] or q["k"] not in ("food", "supplement", "drink", "cosmetic", "pet"): continue
+            lack = not q["ing"] or q["k"] in ("food", "drink") and not q["nut"]
+            if lack and not (q["k"] == "drink" and re.search(r"vinho|vino|\bvin\b|wein|wine|cerveja|whisky|licor|vodka|\bgin\b|espumante", fold(q["n"]))): H.append((rank[q["cc"]], ("supplement", "food", "drink", "pet", "cosmetic").index(q["k"]), g, q))
+        H.sort(key=lambda h: h[:3])
+        with open(opt("--holes")[0], "w", encoding="utf-8") as w:
+            for _, _, g, q in H: w.write(json.dumps({"g": g, "n": q["n"], "b": q["b"], "k": q["k"], "cc": q["cc"], "s": q["s"]}, ensure_ascii=False) + "\n")
+        print(len(H), "trous a chercher", dict(collections.Counter(h[3]["cc"] for h in H)), flush=True)
     kinds, ccs = collections.Counter(), collections.Counter(); C = [dict() for _ in range(SHARDS)]; freq = collections.Counter(); W = {}
     for g, q in B.items():
         kinds[q["k"]] += 1
