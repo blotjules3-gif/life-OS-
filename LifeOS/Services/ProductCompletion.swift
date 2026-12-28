@@ -64,7 +64,8 @@ struct ProductEstimate: Codable, Hashable {
 
     /// Cle de rangement: dix fiches vides nommees "Yaourt" partagent UNE requete.
     static func key(_ p: CatalogProduct) -> String? {
-        if p.isMedicine { return "medicine:\(p.medicine?.cis ?? p.barcode)" }
+        // Un registre etranger ("db:HIRA|...") est le meme pour tous ses medicaments: c'est le code qui distingue.
+        if p.isMedicine { return "medicine:\(p.medicine.flatMap { $0.cis.hasPrefix("db:") ? nil : $0.cis } ?? p.barcode)" }
         // Ni rayon ni nom: il reste le fabricant, ecrit dans le code.
         guard let what = category(p) ?? (p.isNameless ? nil : nameQueries(p).first) else { return p.barcode.count >= 12 ? "maker:\(p.barcode.prefix(9))" : nil }
         return "\(p.isCosmetic ? "beauty" : p.isSupplement ? "supplement" : p.source.rawValue):\(what)"

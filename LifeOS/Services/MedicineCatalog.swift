@@ -244,8 +244,17 @@ enum MedicineCatalog {
 
     /// Pas de liste d'excipients: mediane de medicaments de meme substance et de meme forme,
     /// sinon de la meme forme.
+    /// Debut du nom de la premiere substance, commun au latin, a l'anglais et au francais.
+    static func substanceStem(_ p: CatalogProduct) -> String? {
+        guard let word = p.medicine?.actives.first.map(PetLabel.fold)?.split(whereSeparator: { !$0.isLetter }).first.map(String.init), word.count >= 6 else { return nil }
+        for end in ["inum", "umum", "um", "e", "a", "o"] where word.hasSuffix(end) && word.count - end.count >= 6 { return String(word.dropLast(end.count)) + (end == "inum" ? "in" : "") }
+        return word
+    }
+
     static func estimate(_ p: CatalogProduct, key: String) async -> ProductCompletion.EstimateOutcome {
         let own = record(for: p) ?? index.search(nameWords(p), limit: 1, homeopathy: false).first
+            // Nom inconnu en France: la meme substance ("Pravastatin", "Amoxicillinum") y existe souvent.
+            ?? substanceStem(p).flatMap { index.search($0, limit: 1, homeopathy: false).first }
         if let own, !own.homeopathic {
             // Fiche etrangere reconnue par son nom: le produit francais compte aussi.
             let same = (record(for: p) == nil && own.hasDocument ? [own] : []) + index.peers(of: own, limit: 6)

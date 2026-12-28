@@ -67,6 +67,20 @@ final class ShopCatalogTests: XCTestCase {
         XCTAssertNotNil(s.value); XCTAssertTrue(s.flags.contains { $0.name == "Lactose" })
     }
 
+    /// Deux medicaments du meme registre ne partagent jamais leur note estimee, et la substance
+    /// ecrite en latin ou en anglais retrouve les boites francaises.
+    func testRegistryMedicinesAreEstimatedOneByOne() throws {
+        func med(_ code: String, _ active: String) throws -> CatalogProduct {
+            try XCTUnwrap(ShopCatalog.product(from: reply(#"{"status":"partial","name":"Zzq \#(code)","kind":"medicine","actives":["\#(active)"],"source":"https://moh.example/","from":"Registre"}"#), code: code))
+        }
+        let a = try med("2802024201023", "PRAVASTATIN"), b = try med("5944736001199", "Amoxicillinum")
+        XCTAssertNotEqual(ProductEstimate.key(a), ProductEstimate.key(b))
+        for (p, french) in [(a, "pravastatine"), (b, "amoxicilline")] {
+            let hit = try XCTUnwrap(MedicineCatalog.index.search(XCTUnwrap(MedicineCatalog.substanceStem(p)), limit: 1, homeopathy: false).first)
+            XCTAssertTrue(PetLabel.fold(hit.name + " " + hit.substances.joined(separator: " ")).contains(french), hit.name)
+        }
+    }
+
     // MARK: Complements 2.0
 
     private func supplement(_ name: String, _ ingredients: String?, brand: String? = nil) -> CatalogProduct {
