@@ -12,14 +12,15 @@ from build import same_as
 from crawl import record
 from parse import fold, parse
 from probe import Robots, get
-CRED = "/Users/Shared/Claude/.credentials/serper.env"
+CRED = ["/Users/Shared/Claude/.credentials/serper.env", "/Users/Shared/Claude/.credentials/serper-produits.env"]     # la 2e: les cles de Theo pour ce travail
 LANG = {"PT": ("pt", "pt-pt", "ingredientes informação nutricional"), "ES": ("es", "es", "ingredientes información nutricional"), "FR": ("fr", "fr", "ingrédients valeurs nutritionnelles"), "DE": ("de", "de", "Zutaten Nährwerte"),
         "IT": ("it", "it", "ingredienti valori nutrizionali"), "BR": ("br", "pt-br", "ingredientes informação nutricional"), "PL": ("pl", "pl", "składniki wartości odżywcze")}
 SKIP = re.compile(r"(^|\.)(facebook|instagram|tiktok|youtube|pinterest|x|twitter|wikipedia|amazon|ebay|olx|openfoodfacts)\.")
 lock = threading.Lock(); robots = {}; stats = {"recherches": 0, "par code": 0, "par nom": 0, "rien": 0}
 
 def keys(names):
-    t = open(CRED).read(); return [re.search(rf"^{n}=[\"']?([0-9a-f]{{40}})", t, re.M)[1] for n in names]
+    t = "\n".join(open(f).read() for f in CRED if os.path.exists(f))
+    return [m[1] for m in (re.search(rf"^{n}=\s*[\"']?([0-9a-f]{{40}})", t, re.M) for n in names) if m]
 
 def search(q, cc):
     gl, hl, _ = LANG.get(cc, ("us", "en", "ingredients"))
