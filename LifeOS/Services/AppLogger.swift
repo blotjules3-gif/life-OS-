@@ -49,7 +49,7 @@ func LifeOSTry<T>(
 ///   utiliser `privacy: .private` pour ne pas fuiter dans les logs système.
 /// - Les erreurs techniques (codes, chemins, ids) peuvent rester `.public`.
 enum AppLog {
-    private static let subsystem = "com.blotjules.lifeos"
+    private static let subsystem = "com.chifandco.lifeos"
 
     /// Chat coach, prompts, réponses LLM, contexte utilisateur.
     static let coach   = Logger(subsystem: subsystem, category: "coach")

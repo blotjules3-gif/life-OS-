@@ -101,7 +101,7 @@ Ordre suggéré (voir `docs/appstore/description-fr.md` section Screenshots) :
 
 ### 1.3 Compte Apple Developer (1h humain)
 - 99€/an sur developer.apple.com
-- Configurer bundle ID `com.blotjules.lifeos`
+- Configurer bundle ID `com.chifandco.lifeos`
 - Créer App dans App Store Connect
 - Ajouter les 6 screenshots + copie de `docs/appstore/description-fr.md`
 
@@ -172,7 +172,7 @@ Trouver `triggerWelcome()` dans `AIAssistantView.swift` (~ligne 283).
 **Cible** : utilise les 7 insights `crossModuleInsights` du `UserContextBuilder` pour construire un premier message qui DÉMONTRE la valeur immédiatement.
 
 Exemple d'output :
-> "Salut Jules. Nuit 5h30 hier, séance muscu prévue tout à l'heure, tu es à 42% de tes protéines. Tu veux qu'on regarde comment prioriser aujourd'hui ?"
+> "Salut Camille. Nuit 5h30 hier, séance muscu prévue tout à l'heure, tu es à 42% de tes protéines. Tu veux qu'on regarde comment prioriser aujourd'hui ?"
 
 Envoyer avec 3 chips : `[Oui, prioriser] [Explique] [Non merci]`.
 

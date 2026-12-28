@@ -92,7 +92,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // sinon iOS refusera de le déclencher). Schedule le premier refresh
         // dans 12h — iOS décide de l'heure exacte selon usage.
         // Prérequis Info.plist : BGTaskSchedulerPermittedIdentifiers doit
-        // contenir "com.blotjules.lifeos.coach.proactive".
+        // contenir "com.chifandco.lifeos.coach.proactive".
         CoachProactiveScheduler.registerBackgroundTask()
         CoachProactiveScheduler.scheduleNextRefresh()
 

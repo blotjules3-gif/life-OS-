@@ -13,7 +13,7 @@ import WidgetKit
 @available(iOS 18.0, *)
 struct FoodScanControlWidget: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.blotjules.lifeos.foodscan") {
+        StaticControlConfiguration(kind: "com.chifandco.lifeos.foodscan") {
             ControlWidgetButton(
                 action: OpenURLIntent(URL(string: "lifeos://scan-food")!)
             ) {

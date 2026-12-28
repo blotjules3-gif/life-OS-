@@ -1,7 +1,7 @@
 # Intelligent Profile Engine — Spec
 
 **Date :** 2026-08-19
-**Auteur :** Claude (session Jules)
+**Auteur :** Claude 
 **Statut :** Approuvé, en implémentation
 
 ## Objectif

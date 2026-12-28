@@ -26,9 +26,9 @@ CloudKit exige des relations optionnelles. À passer en `[X]?` (avec adaptation 
 | `Vehicle` | `fuelLogs: [FuelLog]` |
 | `Trip` | `packing: [PackingItem]` |
 
-## Blocage 3 — Configuration Xcode (action Jules)
+## Blocage 3 — Configuration Xcode (action l'équipe)
 
-- Capability **iCloud → CloudKit** + container `iCloud.com.blotjules.lifeos` sur le target LifeOS (Signing & Capabilities).
+- Capability **iCloud → CloudKit** + container `iCloud.com.chifandco.lifeos` sur le target LifeOS (Signing & Capabilities).
 - Capability **Background Modes → Remote notifications** (sync silencieuse).
 - Nécessite un compte développeur avec iCloud activé.
 
@@ -41,7 +41,7 @@ CloudKit exige des relations optionnelles. À passer en `[X]?` (avec adaptation 
 
 ## Ordre d'exécution recommandé
 
-1. Jules active la capability iCloud dans Xcode (5 min).
+1. L'équipe active la capability iCloud dans Xcode (5 min).
 2. Passe automatisée : défauts inline sur les 45 modèles.
 3. Passe manuelle : 4 relations optionnelles + adaptation des call-sites.
 4. `ModelConfiguration(cloudKitDatabase: .automatic)` dans `LocalStore` (un seul endroit depuis l'extraction du schéma).

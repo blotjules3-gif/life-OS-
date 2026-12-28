@@ -105,7 +105,7 @@ Remplacer `ShortcutsHomeView` dans `MainTabView`. Garder l'ancien fichier archiv
 ### 2.3 Un flow coach "wow" démo (6h)
 Enrichir `AIAssistantView` pour un moment "wow" au 1er lancement :
 - Premier message auto-injecté qui utilise vraiment le contexte cross-modules
-- Ex : "Salut Jules, je vois que tu as mal dormi et que tu es à 60% de tes protéines. Tu veux qu'on regarde comment ajuster ta journée ?"
+- Ex : "Salut Camille, je vois que tu as mal dormi et que tu es à 60% de tes protéines. Tu veux qu'on regarde comment ajuster ta journée ?"
 - Boutons rapides (chips) pour répondre en 1 tap
 Publie clairement les insights `crossModuleInsights` du `UserContextBuilder`.
 

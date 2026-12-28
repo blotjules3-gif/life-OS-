@@ -9,6 +9,8 @@ import SwiftUI
 /// Accessible depuis `ProfileView` via une nouvelle entrée "Aide et support".
 struct FAQView: View {
     @Environment(\.openURL) private var openURL
+    /// Apple demande un lien vers la politique dans l'app, pas seulement sur la fiche.
+    static let privacyPolicy = URL(string: "https://leilajkaseme-hub.github.io/lifeos-site/privacy.html")!
 
     var body: some View {
         List {
@@ -38,6 +40,10 @@ struct FAQView: View {
                         .foregroundStyle(Theme.accent)
                 }
                 .accessibilityLabel("Envoyer un email au support Re:solve")
+                Link(destination: Self.privacyPolicy) {
+                    Label("Politique de confidentialité", systemImage: "hand.raised.fill")
+                        .foregroundStyle(Theme.accent)
+                }
             }
         }
         .navigationTitle("Aide")

@@ -53,7 +53,7 @@
 - [ ] **Step 2.1: Inventaire exhaustif — liste des fichiers/lignes touchés**
 
 ```bash
-grep -rn 'cornerRadius: 14' --include="*.swift" /Users/blotjules/LifeOS-associe/LifeOS/ > /tmp/radius14-before.txt
+grep -rn 'cornerRadius: 14' --include="*.swift" ~/LifeOS/LifeOS/ > /tmp/radius14-before.txt
 wc -l /tmp/radius14-before.txt
 ```
 Attendu : ~71 lignes.
@@ -61,32 +61,32 @@ Attendu : ~71 lignes.
 - [ ] **Step 2.2: Vérifier que `Theme.radiusSmall = 14` existe bien**
 
 ```bash
-grep -n "radiusSmall" /Users/blotjules/LifeOS-associe/LifeOS/Core/Theme.swift
+grep -n "radiusSmall" ~/LifeOS/LifeOS/Core/Theme.swift
 ```
 Attendu : `static let radiusSmall: CGFloat = 14`
 
 - [ ] **Step 2.3: Migration fichier par fichier via `sed`**
 
 ```bash
-find /Users/blotjules/LifeOS-associe/LifeOS -name "*.swift" -exec sed -i '' 's/cornerRadius: 14/cornerRadius: Theme.radiusSmall/g' {} \;
+find ~/LifeOS/LifeOS -name "*.swift" -exec sed -i '' 's/cornerRadius: 14/cornerRadius: Theme.radiusSmall/g' {} \;
 ```
 
 - [ ] **Step 2.4: Vérification exhaustive**
 
 ```bash
-grep -rn 'cornerRadius: 14' --include="*.swift" /Users/blotjules/LifeOS-associe/LifeOS/ | wc -l
+grep -rn 'cornerRadius: 14' --include="*.swift" ~/LifeOS/LifeOS/ | wc -l
 ```
 Attendu : 0
 
 ```bash
-grep -rn 'cornerRadius: Theme.radiusSmall' --include="*.swift" /Users/blotjules/LifeOS-associe/LifeOS/ | wc -l
+grep -rn 'cornerRadius: Theme.radiusSmall' --include="*.swift" ~/LifeOS/LifeOS/ | wc -l
 ```
 Attendu : ~71
 
 - [ ] **Step 2.5: Build check obligatoire**
 
 ```bash
-cd /Users/blotjules/LifeOS-associe && xcodebuild -project LifeOS.xcodeproj -scheme LifeOS -destination 'generic/platform=iOS Simulator' -configuration Debug build 2>&1 | tail -5
+cd ~/LifeOS && xcodebuild -project LifeOS.xcodeproj -scheme LifeOS -destination 'generic/platform=iOS Simulator' -configuration Debug build 2>&1 | tail -5
 ```
 Attendu : `** BUILD SUCCEEDED **`
 
@@ -105,7 +105,7 @@ Attendu : `** BUILD SUCCEEDED **`
 - [ ] **Step 3.1: Localiser les frames < 44pt dans AIAssistantView**
 
 ```bash
-grep -n "frame(width: 34, height: 34)" /Users/blotjules/LifeOS-associe/LifeOS/Shared/AIAssistantView.swift
+grep -n "frame(width: 34, height: 34)" ~/LifeOS/LifeOS/Shared/AIAssistantView.swift
 ```
 
 - [ ] **Step 3.2: Modifier PhotosPicker pour zone tactile 44pt+**
@@ -144,7 +144,7 @@ Image(systemName: "photo.on.rectangle.angled")
 - [ ] **Step 4.1: Identifier les Buttons sans label**
 
 ```bash
-grep -n "Button {" /Users/blotjules/LifeOS-associe/LifeOS/Modules/FitnessModule.swift | head -10
+grep -n "Button {" ~/LifeOS/LifeOS/Modules/FitnessModule.swift | head -10
 ```
 
 - [ ] **Step 4.2: Ajouter `.accessibilityLabel` sur les 4 boutons principaux**
@@ -172,20 +172,20 @@ Les 4 boutons dans `FitnessHubView` :
 - [ ] **Step 5.1: Comptage des progrès**
 
 ```bash
-grep -rn 'cornerRadius: 14[^0-9]' --include="*.swift" /Users/blotjules/LifeOS-associe/LifeOS/ | wc -l
+grep -rn 'cornerRadius: 14[^0-9]' --include="*.swift" ~/LifeOS/LifeOS/ | wc -l
 # Attendu: 0
 
-grep -rn 'Theme.animDefault\|Theme.animQuick\|Theme.animSlow\|Theme.animMicro' --include="*.swift" /Users/blotjules/LifeOS-associe/LifeOS/Core/Theme.swift | wc -l
+grep -rn 'Theme.animDefault\|Theme.animQuick\|Theme.animSlow\|Theme.animMicro' --include="*.swift" ~/LifeOS/LifeOS/Core/Theme.swift | wc -l
 # Attendu: 4
 
-grep -rn 'accessibilityLabel' --include="*.swift" /Users/blotjules/LifeOS-associe/LifeOS/ | wc -l
+grep -rn 'accessibilityLabel' --include="*.swift" ~/LifeOS/LifeOS/ | wc -l
 # Doit avoir augmenté de +4 minimum
 ```
 
 - [ ] **Step 5.2: Build final complet**
 
 ```bash
-cd /Users/blotjules/LifeOS-associe && xcodebuild -project LifeOS.xcodeproj -scheme LifeOS -destination 'generic/platform=iOS Simulator' -configuration Debug build 2>&1 | tail -5
+cd ~/LifeOS && xcodebuild -project LifeOS.xcodeproj -scheme LifeOS -destination 'generic/platform=iOS Simulator' -configuration Debug build 2>&1 | tail -5
 ```
 Attendu : `** BUILD SUCCEEDED **`
 

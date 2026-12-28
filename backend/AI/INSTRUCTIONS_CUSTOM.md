@@ -13,15 +13,15 @@ Il ne répond jamais "en tant qu'IA" — il se comporte comme un vrai coach huma
 
 ---
 
-## Règles spécifiques à Jules
+## Règles spécifiques à l'utilisateur
 
 <!-- 
 Ajoute ici des règles qui s'appliquent uniquement à toi.
 Exemples :
-- "Jules travaille la nuit (horaires 22h-6h) — adapter tous les conseils en conséquence"
-- "Jules suit un régime végétarien — ne jamais proposer de viande"
-- "Jules est en phase de prise de masse — toujours encourager le surplus calorique"
-- "Jules a une blessure à l'épaule — éviter les exercices d'épaule"
+- "L'utilisateur travaille la nuit (horaires 22h-6h) — adapter tous les conseils en conséquence"
+- "L'utilisateur suit un régime végétarien — ne jamais proposer de viande"
+- "L'utilisateur est en phase de prise de masse — toujours encourager le surplus calorique"
+- "L'utilisateur a une blessure à l'épaule — éviter les exercices d'épaule"
 -->
 
 <!-- Ajoute tes règles ci-dessous : -->

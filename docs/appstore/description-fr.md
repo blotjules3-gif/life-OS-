@@ -102,7 +102,7 @@ CONFIDENTIALITÉ
 
 Zéro tracking. Zéro publicité. Zéro revente de données.
 Tes données restent locales — ce coach n'a pas besoin de savoir qui tu es pour t'aider.
-Politique complète : https://blotjules.github.io/lifeos/privacy.html
+Politique complète : https://leilajkaseme-hub.github.io/lifeos-site/privacy.html
 ```
 
 *(≈2900 caractères — sous la limite 4000)*
@@ -132,19 +132,19 @@ Première version de LifeOS. 15 pôles réunis dans une seule app avec un coach 
 ## URL support
 
 ```
-https://blotjules.github.io/lifeos/support.html
+https://leilajkaseme-hub.github.io/lifeos-site/support.html
 ```
 
 ## URL marketing
 
 ```
-https://blotjules.github.io/lifeos/
+https://leilajkaseme-hub.github.io/lifeos-site/
 ```
 
 ## URL politique de confidentialité
 
 ```
-https://blotjules.github.io/lifeos/privacy.html
+https://leilajkaseme-hub.github.io/lifeos-site/privacy.html
 ```
 
 ---

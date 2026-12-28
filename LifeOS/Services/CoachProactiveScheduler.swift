@@ -7,7 +7,7 @@ import SwiftData
 /// et transforme les nudges en notifications locales avec deep link vers le chat.
 ///
 /// Cycle :
-/// - Enregistre un `BGAppRefreshTask` (identifier : "com.blotjules.lifeos.coach.proactive")
+/// - Enregistre un `BGAppRefreshTask` (identifier : "com.chifandco.lifeos.coach.proactive")
 /// - iOS le déclenche opportunistiquement (~1×/jour selon usage)
 /// - Le task scan les nudges → envoie 1 notif pour le nudge le plus urgent
 /// - Le tap notif ouvre l'app avec un deep link `lifeos://coach?prefill=…`
@@ -16,7 +16,7 @@ import SwiftData
 @MainActor
 enum CoachProactiveScheduler {
 
-    static let backgroundTaskIdentifier = "com.blotjules.lifeos.coach.proactive"
+    static let backgroundTaskIdentifier = "com.chifandco.lifeos.coach.proactive"
     static let notifIdPrefix = "coach.proactive."
     private static let lastSentKey = "coach.proactive.lastSentDate"
     private static let lastSignalKey = "coach.proactive.lastSignal"

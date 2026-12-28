@@ -12,9 +12,9 @@ import SwiftData
 ///
 /// Statut actuel : **prêt côté code, opt-in par flag, capability Xcode requise**.
 ///
-/// Pour activer côté Jules :
+/// Pour activer :
 /// 1. Xcode → Signing & Capabilities → « + Capability » → **iCloud**
-/// 2. Cocher **CloudKit** + créer un container `iCloud.com.blotjules.lifeos`
+/// 2. Cocher **CloudKit** + créer un container `iCloud.com.chifandco.lifeos`
 /// 3. Toggle `LocalStore.cloudKitEnabled = true` (ou via Settings UI)
 /// 4. Vérifier que tous les `@Model` ont des relations Optional avant de
 ///    monter en prod (CloudKit refuse les relations `[Type]` non-Optional).

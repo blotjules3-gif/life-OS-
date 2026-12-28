@@ -8,7 +8,7 @@
 	<string>$(API_KEY)</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.blotjules.lifeos.coach.proactive</string>
+		<string>com.chifandco.lifeos.coach.proactive</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
@@ -37,7 +37,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.blotjules.lifeos</string>
+			<string>com.chifandco.lifeos</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>lifeos</string>
@@ -84,13 +84,13 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Re:solve importe tes photos pour la garde-robe et le suivi looksmaxx.</string>
 	<key>NSPrivacyPolicyURL</key>
-	<string>https://blotjules.github.io/lifeos/privacy.html</string>
+	<string>https://leilajkaseme-hub.github.io/lifeos-site/privacy.html</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Re:solve transcrit ta voix en texte, sur ton iPhone, pour tes messages au coach, tes exercices d'oral en langues et tes notes vocales de rêve.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSTermsOfServiceURL</key>
-	<string>https://blotjules.github.io/lifeos/terms.html</string>
+	<string>https://leilajkaseme-hub.github.io/lifeos-site/terms.html</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Satoshi-Black.otf</string>

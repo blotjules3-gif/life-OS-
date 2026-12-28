@@ -69,7 +69,7 @@ Si non → afficher `ModuleSetupPrompt(category:)` au top du hub avec bouton pou
 
 ## Prérequis
 
-- Validation avec Jules de la wording des 3 écrans (prénom, objectifs, modules recommandés)
+- Validation avec l'équipe de la wording des 3 écrans (prénom, objectifs, modules recommandés)
 - Screenshot de référence de l'onboarding cible (peut être Figma ou juste description)
 - Test en simulateur après chaque écran extrait
 

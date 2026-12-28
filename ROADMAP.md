@@ -55,7 +55,7 @@ Migration `print()` + `catch { print(...) }` → `os.Logger` avec catégories (`
 
 ```swift
 import os
-let log = Logger(subsystem: "com.blotjules.lifeos", category: "coach")
+let log = Logger(subsystem: "com.chifandco.lifeos", category: "coach")
 log.error("createHabit failed: \(error.localizedDescription, privacy: .public)")
 ```
 
