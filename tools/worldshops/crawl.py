@@ -9,6 +9,7 @@ le fait, et peut etre relance sans relire les sites.
 Robot declare, robots.txt respecte, une requete a la fois par magasin (4 au plus, champ workers). Un site qui refuse
 (403, 429) plusieurs fois de suite est laisse tranquille. Arret et reprise sans rien perdre."""
 import gzip, hashlib, html, json, os, random, re, sys, threading, time, urllib.parse
+from parse import parse
 from probe import Robots, get, gtins
 
 ING = re.compile(r"ingredi|ingrédient|composi[cçt]|composition|zutaten|sk[lł]adniki|slo[zž]en|zlo[zž]en|sastojci|sastav|sestavine|összetev|ainesosat|koostis|sast[āa]v|sud[ėe]t|συστατικ|състав|съставки|состав|склад|içindekiler|içerik|原材料|配料|成分|원재료|ส่วนประกอบ|thành phần|komposisi|רכיב|المكونات|ინგრედიენტ|բաղադր|sammensetning|indholdsfortegnelse|innehåll|ingredienser", re.I)
@@ -134,6 +135,9 @@ def record(url, h):
 # Tous les magasins VTEX partagent les memes serveurs: un a la fois par processus, sinon ils refusent (429).
 VTEX = threading.Semaphore(1)
 
+# Des centaines de sites: quatorze a la fois par processus, dans l'ordre de shops.json.
+ACTIVE = threading.Semaphore(14)
+
 class Shop:
     def __init__(s, conf, out, limit):
         s.c, s.h, s.out, s.limit = conf, conf["host"], out, limit
@@ -150,6 +154,8 @@ class Shop:
         return st, b
     def write(s, rec): s.f.write((json.dumps(rec, ensure_ascii=False) + "\n").encode())
     def run(s):
+        with ACTIVE: s.go()
+    def go(s):
         try:
             s.delay = 1; st, txt, _ = get(f"https://{s.h}/robots.txt")
             rb = s.rb = Robots(txt if st == 200 and "<html" not in txt[:300].lower() else "")
@@ -190,7 +196,7 @@ class Shop:
         total = len(urls); urls.clear()      # des centaines de milliers d'adresses: rendre la memoire
         s.say(f"{total} adresses, {len(L)} fiches, {len(s.done)} deja lues"); s.bad = 0; got = code = 0; known = {}
         todo = [(k, u) for k, u in ((hashlib.md5(u.encode()).hexdigest()[:12], u) for u in L) if k not in s.done]
-        lock, stop = threading.Lock(), []
+        lock, stop, useful = threading.Lock(), [], [0]
         def work():
             nonlocal got, code
             while not stop:
@@ -209,6 +215,9 @@ class Shop:
                     if s.n % 200 == 0: s.f.flush()
                     if s.n % 1000 == 0: s.say(f"{s.n}, reste {len(todo)}, {code} codes")
                     if s.bad >= 12 and not stop: stop.append(1); s.say(f"s'arrete: {st} plusieurs fois ({got} fiches, {code} codes)")
+                    if s.n <= 300 and r:
+                        q = parse(r); useful[0] += bool(q and (q["ing"] or q["nut"]))
+                    if s.n == 300 and useful[0] < 15 and not stop: stop.append(1); s.say(f"abandon: {useful[0]} compositions sur 300")
                     if s.n == 300 and code < 15 and not s.c.get("nocode"): stop.append(1); s.say(f"abandon: {code} codes sur 300")
         W = [threading.Thread(target=work) for _ in range(s.c.get("workers", 1))]
         [w.start() for w in W]; [w.join() for w in W]
@@ -262,4 +271,5 @@ if __name__ == "__main__":
     if "--part" in a: i, n = map(int, a[a.index("--part") + 1].split("/")); shops = shops[i::n]
     if "--only" in a: o = a[a.index("--only") + 1].split(","); shops = [s for s in shops if s["host"] in o]
     T = [threading.Thread(target=Shop(s, a[2], limit).run) for s in shops]
-    [t.start() for t in T]; [t.join() for t in T]
+    for t in T: t.start(); time.sleep(.05)          # garde l'ordre d'arrivee
+    [t.join() for t in T]

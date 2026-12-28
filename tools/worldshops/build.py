@@ -3,8 +3,8 @@
 
   build.py sortie/ [--raw dossier]... [--official fichier.jsonl.gz]... [--meds medicines.jsonl]...
 
-sortie/c/<n>.json : fiches par code-barres, n = code % 8192. {code: [nom, marque, type, photo, ingredients, valeurs, source, pays, principes actifs, doses, categorie]}
-sortie/w/<n>.json : mots des noms -> [code, nom, marque, type], n = fnv(mot) % 4096. Chaque fiche est rangee sous ses mots les plus rares.
+sortie/c/<n>.gz (JSON compresse) : fiches par code-barres, n = code % 8192. {code: [nom, marque, type, photo, ingredients, valeurs, source, pays, principes actifs, doses, categorie]}
+sortie/w/<n>.gz : mots des noms -> [code, nom, marque, type], n = fnv(mot) % 4096. Chaque fiche est rangee sous ses mots les plus rares.
 sortie/about.json : bilan par pays et par source, affiche dans l'app."""
 import collections, gzip, hashlib, json, os, re, shutil, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -132,7 +132,7 @@ def main():
             for q in L: add(q)
             spare += give
             fk = [q for q in P if q["k"] in ("food", "drink")]
-            print(f"{shops[host]} {host[:30]:30} {n:6} lues {len(L):6} avec code, ingredients {100 * sum(bool(q['ing']) for q in L) // (len(L) or 1):3} %, aliments avec valeurs {100 * sum(bool(q['nut']) for q in fk) // (len(fk) or 1):3} %", dict(collections.Counter(q["k"][:4] for q in L)), flush=True)
+            print(f"{shops[host] or '--'} {host[:30]:30} {n:6} lues {len(L):6} avec code, ingredients {100 * sum(bool(q['ing']) for q in L) // (len(L) or 1):3} %, aliments avec valeurs {100 * sum(bool(q['nut']) for q in fk) // (len(fk) or 1):3} %", dict(collections.Counter(q["k"][:4] for q in L)), flush=True)
             if L: about["shops"][host] = {"cc": shops[host], "n": len({q["g"] for q in L})}
     print(len(B), "codes des magasins", flush=True)
     for f in opt("--official"):
@@ -161,8 +161,9 @@ def main():
             if q["ing"]: seen.update(set(LETTERS.findall(fold(q["ing"]))))
     for f in opt("--filled"):
         if not os.path.exists(f): continue
-        for l in gzip.open(f, "rt", encoding="utf-8"):
-            r = json.loads(l); q = B.get(r["g"])
+        from fill import lines
+        for r in lines(f):
+            q = B.get(r["g"])
             if not q or not r.get("by") or q["k"] == "medicine": continue
             if r.get("ing") and not trusted(r["ing"], seen): r["ing"] = None; refused += 1
             for k in ("ing", "nut"):
@@ -174,6 +175,8 @@ def main():
         rank = {"PT": 0, "FR": 1, "ES": 1, "IT": 2, "DE": 2, "BR": 3}; H = []
         for g, q in B.items():
             if q["cc"] not in rank or not q["b"] or q["k"] not in ("food", "supplement", "drink", "cosmetic", "pet"): continue
+            # Un fruit, un legume ou un poisson frais n'a pas de liste: la table Ciqual le note deja.
+            if re.search(r"produtos? frescos|\bfrutas?\b|\blegumes\b|peixaria|\btalho|hortalic|frutaria|fruteria|verduras|obst|gemuse", fold(q.get("c"))): continue
             lack = not q["ing"] or q["k"] in ("food", "drink") and not q["nut"]
             if lack and not (q["k"] == "drink" and re.search(r"vinho|vino|\bvin\b|wein|wine|cerveja|whisky|licor|vodka|\bgin\b|espumante", fold(q["n"]))): H.append((rank[q["cc"]], ("supplement", "food", "drink", "pet", "cosmetic").index(q["k"]), g, q))
         H.sort(key=lambda h: h[:3])
@@ -183,7 +186,7 @@ def main():
     kinds, ccs = collections.Counter(), collections.Counter(); C = [dict() for _ in range(SHARDS)]; freq = collections.Counter(); W = {}
     for g, q in B.items():
         kinds[q["k"]] += 1
-        for cc in q.get("ccs") or {q["cc"]}: ccs[cc] += 1
+        for cc in (q.get("ccs") or {q["cc"]}) - {None}: ccs[cc] += 1
         src = q["u"] or {"USDA FoodData Central": "https://fdc.nal.usda.gov/"}.get(q["s"])
         if q["k"] == "pet" and q.get("ana"): q["act"] = [q["ana"]]
         q["n"], q["b"] = nice(q["n"]), nice(q["b"]) if q["b"] and len(q["b"]) > 4 else q["b"]
@@ -205,7 +208,7 @@ def main():
     for d, S in (("c", C), ("w", idx)):
         for i, o in enumerate(S):
             s = json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode(); size += len(s)
-            with open(os.path.join(out, d, f"{i}.json"), "wb") as h: h.write(s)
+            with open(os.path.join(out, d, f"{i}.gz"), "wb") as h: h.write(gzip.compress(s, 6, mtime=0))     # quatre fois plus petit; mtime fixe: un fichier inchange n'est pas renvoye
     about.update(total=len(B), kinds=dict(kinds), countries=dict(ccs.most_common()), complete=sum(full(q) == 2 for q in B.values()), photos=sum(bool(q["i"]) for q in B.values()))
     json.dump(about, open(os.path.join(out, "about.json"), "w"), ensure_ascii=False)
     print({k: about[k] for k in ("total", "complete", "photos", "kinds", "countries")}, f"{size / 1e6:.0f} Mo, plus gros mot {max(max((len(json.dumps(v)) for v in o.values()), default=0) for o in idx) // 1000} Ko")

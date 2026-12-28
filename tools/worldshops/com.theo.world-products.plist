@@ -3,9 +3,7 @@
 <plist version="1.0"><dict>
 <key>Label</key><string>com.theo.world-products</string>
 <key>ProgramArguments</key><array><string>/bin/bash</string><string>/Users/m2/worldshops/nightly.sh</string></array>
-<key>StartCalendarInterval</key><array>
-<dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>30</integer></dict>
-<dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>30</integer></dict></array>
+<key>StartInterval</key><integer>28800</integer>
 <key>AbandonProcessGroup</key><true/>
 <key>LowPriorityIO</key><true/>
 </dict></plist>

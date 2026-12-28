@@ -50,6 +50,107 @@
 "first": "suplement|proteina|creatina|nutricao"
 },
 {
+"cc": "PT",
+"host": "www.preti.app",
+"kind": "pages",
+"workers": 4,
+"delay": 0.3,
+"max": 120000,
+"on": "aucun"
+},
+{
+"cc": "PT",
+"host": "www.kiwoko.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "www.gigo.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "www.glood.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "bioshi.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35,
+"match": "bioshi\\.pt/pt/"
+},
+{
+"cc": "PT",
+"host": "www.farmaciadarrabida.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "lizbird.com",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "nutribem.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "ervanarioportuense.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "www.lojashampoo.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "distrimontes.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "www.produtosgregos.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "petnow.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
+"cc": "PT",
+"host": "www.piccantino.pt",
+"kind": "pages",
+"workers": 2,
+"delay": 0.35
+},
+{
 "cc": "AM",
 "host": "www.yerevan-city.am",
 "kind": "pages"
@@ -134,6 +235,11 @@
 {
 "cc": "BE",
 "host": "www.delhaize.be",
+"kind": "pages"
+},
+{
+"cc": "BE",
+"host": "www.versele.com",
 "kind": "pages"
 },
 {
@@ -265,6 +371,27 @@
 "kind": "pages"
 },
 {
+"cc": "DE",
+"host": "www.gourmet-versand.com",
+"kind": "pages",
+"match": "/de/article"
+},
+{
+"cc": "DE",
+"host": "www.bio123.de",
+"kind": "pages"
+},
+{
+"cc": "DE",
+"host": "www.hallo-vegan.de",
+"kind": "pages"
+},
+{
+"cc": "DE",
+"host": "www.posylka.de",
+"kind": "pages"
+},
+{
 "cc": "DK",
 "host": "www.matas.dk",
 "kind": "pages"
@@ -300,6 +427,16 @@
 "kind": "pages"
 },
 {
+"cc": "ES",
+"host": "www.lifenatura.com",
+"kind": "pages"
+},
+{
+"cc": "ES",
+"host": "parafarmaciapet.com",
+"kind": "pages"
+},
+{
 "cc": "FI",
 "host": "www.yliopistonapteekki.fi",
 "kind": "pages"
@@ -321,10 +458,40 @@
 "on": "aucun"
 },
 {
+"cc": "FR",
+"host": "inaris.fr",
+"kind": "pages"
+},
+{
 "cc": "GB",
 "host": "www.britishcornershop.co.uk",
 "kind": "pages",
 "on": "aucun"
+},
+{
+"cc": "GB",
+"host": "www.holleysfinefoods.com",
+"kind": "pages"
+},
+{
+"cc": "GB",
+"host": "www.fairhaven.co.uk",
+"kind": "pages"
+},
+{
+"cc": "GB",
+"host": "wholefoodearth.com",
+"kind": "pages"
+},
+{
+"cc": "GB",
+"host": "4ecoshop.co.uk",
+"kind": "pages"
+},
+{
+"cc": "GB",
+"host": "sydneyfrances.com",
+"kind": "pages"
 },
 {
 "cc": "GE",
@@ -428,6 +595,11 @@
 {
 "cc": "NL",
 "host": "www.spar.nl",
+"kind": "pages"
+},
+{
+"cc": "NL",
+"host": "fivestartrading-holland.eu",
 "kind": "pages"
 },
 {
@@ -614,5 +786,1571 @@
 "host": "www.woolworths.co.za",
 "kind": "pages",
 "on": "aucun"
+},
+{
+"cc": "UY",
+"host": "www.eldorado.com.uy",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "MX",
+"host": "www.veloz.chedraui.com.mx",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "MX",
+"host": "www.klyns.mx",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "MX",
+"host": "www.surtitienda.mx",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "MX",
+"host": "www.arteli.com.mx",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.samsclub.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.hiperideal.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "super.angeloni.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.drogasmil.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.savegnago.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.farmaciaindiana.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.natusfarma.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.supertem.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.drogariavenancio.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.milium.com.br",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "AR",
+"host": "www.provinciacompras.com.ar",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "AR",
+"host": "www.mitiendamondelez.com.ar",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "AR",
+"host": "www.supertop.com.ar",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.modomarket.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "AR",
+"host": "www.farmalife.com.ar",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "AR",
+"host": "www.farmaplus.com.ar",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.tudrogueriavirtual.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.mercacentro.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "CL",
+"host": "www.umbrale.cl",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.farmaciauniversal.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "CO",
+"host": "www.megatiendas.co",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "PE",
+"host": "www.shopstar.pe",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "PE",
+"host": "www.organa.com.pe",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "lacoloniaqa.lacolonia.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "CO",
+"host": "www.almacenesbrissa.com.co",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "CO",
+"host": "www.lostreselefantes.com.co",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.supermercadosantamaria.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "EC",
+"host": "www.tiendamondelez.com.ec",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "EC",
+"host": "www.roland.ec",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "HN",
+"host": "www.paiz.com.hn",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "UY",
+"host": "www.tiendamondelez.com.uy",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.homesentry.co",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "GT",
+"host": "www.maxidespensa.com.gt",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "CR",
+"host": "www.tiendamondelez.cr",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "cr.siman.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "PA",
+"host": "www.velez.pa",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "SV",
+"host": "www.maxidespensa.com.sv",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "PA",
+"host": "www.calvinklein.pa",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.axalotiene.com",
+"kind": "vtex",
+"max": 10000
+},
+{
+"cc": "MA",
+"host": "bayen.ma",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.youdreamitaly.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.maoreshop.yt",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "ES",
+"host": "ias.ceu.es",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DE",
+"host": "produkte.globus.de",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DE",
+"host": "www.office-partner.de",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DE",
+"host": "ehgoo.de",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "IT",
+"host": "ferdico.it",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "AT",
+"host": "www.lavonio.at",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.ansargallery.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CL",
+"host": "comeria.cl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "BE",
+"host": "www.solucious.be",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "NL",
+"host": "www.superfoodstore.nl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "express.auchan.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "NL",
+"host": "vanhavertotgort.nl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "nutrionindex.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "gourmetfoodmarketplace.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.asianfoodshop.eu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "kassal.app",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "NO",
+"host": "prismat.no",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.2000kcal.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "EE",
+"host": "www.kaupmees.ee",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "EE",
+"host": "www.ilu.ee",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "IE",
+"host": "www.lavonio.ie",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.lavonio.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.trashpandaapp.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "HU",
+"host": "www.kamraellato.hu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SK",
+"host": "papam.sk",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "BG",
+"host": "www.lavonio.bg",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "QA",
+"host": "family.qa",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "BG",
+"host": "www.vali.bg",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "mihailovitrade.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.chtralee.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "okwine.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "LV",
+"host": "www.pirkums.lv",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "pereplata.com.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "prodmag.com.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "RU",
+"host": "www.belprodykt.ru",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "KZ",
+"host": "semeiniy.kz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.socilink.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "KZ",
+"host": "vkusmart.vmv.kz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SA",
+"host": "outletpharmacyonline.sa",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.vitadvice.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "GB",
+"host": "www.perfumesclub.co.uk",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "nutridos.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.chemist.net",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "FR",
+"host": "hopcourses.fr",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CA",
+"host": "www.costco.ca",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "AR",
+"host": "www.palacioonline.com.ar",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "BR",
+"host": "www.lojarelvaverde.com.br",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CL",
+"host": "www.centralmayorista.cl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CO",
+"host": "www.fedco.com.co",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "prostrong.com.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "IE",
+"host": "www.health1stpharmacy.ie",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "shop.truthin.ai",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.fitboy.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "JP",
+"host": "www.katosangyo.co.jp",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "NZ",
+"host": "diettribe.nz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.beautyplaza.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "ES",
+"host": "ekieko.es",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DE",
+"host": "www.lebensmittel-sonderposten.de",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.marketcasaitalia.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "NL",
+"host": "www.difs.nl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "satvikscan.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "ES",
+"host": "diabetika.es",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.mj-krasazdravi.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "HU",
+"host": "shop.hosso.hu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "lunchboxqatar.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.cocooncenter.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "vidarabiomarket.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.organic-alliance.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "hengletrade.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.pharmacie-cap3000.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "GR",
+"host": "elgio.gr",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "FR",
+"host": "www.supermarche-champagne.fr",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.tentazioni.eu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.billigkaffee.eu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.made-in-scandinavian.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "obzhora.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.billigkaffee.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "wiltonwholefoods.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.culinaria-shop.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "IS",
+"host": "www.lyfja.is",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.e-cukrovinky.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SK",
+"host": "www.gaza.sk",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "RS",
+"host": "www.leco.rs",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "RU",
+"host": "vodovoz.ru",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "RU",
+"host": "mosprivoz.ru",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "TR",
+"host": "www.rossmann.com.tr",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "all-aboutbrands.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "mangosante.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "kameleonnaturalny.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "lidealshop.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "mykorea.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "ES",
+"host": "www.tasteofamerica.es",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.officialveganshop.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "IT",
+"host": "www.farmaermann.it",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.sweets-online.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "NL",
+"host": "www.bidfood.nl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "veganaid.app",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "FI",
+"host": "en.tooloutlet.fi",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "greenspotsa.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "HU",
+"host": "vectraline.hu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "owl-ua.shop",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "oldfashionfoods.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "abartfoods.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "foodgaugeapp.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "EE",
+"host": "experienso.ee",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CL",
+"host": "greatmarket.cl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PE",
+"host": "www.divana.facel.pe",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "VN",
+"host": "moonmilk.vn",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "VN",
+"host": "www.khoe24.vn",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.kraftheinz.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "VN",
+"host": "lsplace.com.vn",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.boutique-ethiquable.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "EE",
+"host": "abestore.ee",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "torimpex.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "fmcg-viet.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.modern-tradition.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "hmarka.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "megaimport.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "LU",
+"host": "www.euroindianmarket.lu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SE",
+"host": "www.delitea.se",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "IL",
+"host": "www.americart.co.il",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DE",
+"host": "www.halalapp.de",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "kuplepsze.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "HU",
+"host": "ecofamily.hu",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "RO",
+"host": "worldvit.ro",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "bloaty.io",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CH",
+"host": "topitaly.ch",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "RU",
+"host": "bonjour-dv.ru",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "RU",
+"host": "www.samsonopt.ru",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "KZ",
+"host": "snabshop.kz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "banulifestyle.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CA",
+"host": "www.acema.ca",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "hannamsm.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "oroshi-uri.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "eikoupro.net",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "TW",
+"host": "www.taicrown.com.tw",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "TW",
+"host": "online.uni-prosperity.com.tw",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "cookingsan.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.voicon.net",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.haarshop.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "FR",
+"host": "britfoodnormandy.fr",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CH",
+"host": "www.7-bio.ch",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "www.emaja24.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "p24.by",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "worldofenergydrinks.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "TN",
+"host": "parastore.tn",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.lojaglamourosa.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "ES",
+"host": "happyvegetal.es",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "prom.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SA",
+"host": "foodybites.sa",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "bottlepry.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DE",
+"host": "www.getraenkelieferdienst24.de",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DE",
+"host": "www.dovgan.de",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "AE",
+"host": "fnb.addtocart.ae",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PE",
+"host": "comercialp.facel.pe",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.alcioccolato.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.tupeluqueriaonline.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CH",
+"host": "www.lowprice.ch",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "GB",
+"host": "isitvegan.co.uk",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.pveuromarket.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "lepokbokom.app",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.jidlopodlupou.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.sladkostilevne.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "emerkurysa.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "mintishop.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.swisschocolate-online.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "ellinikonusa.ecwid.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "AM",
+"host": "yerevan-city.am",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.mondebio.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "alem.tufacel.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "nutrisiq.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.vhandar.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "TW",
+"host": "www.kmonstar.com.tw",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "ostrovit.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "thegioiskinfood.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PT",
+"host": "supersave.pt",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SG",
+"host": "baskinggreens.sg",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "deltadewataonline.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "FR",
+"host": "www.bjorg.fr",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "AU",
+"host": "www.davidjonespharmacy.com.au",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.prosportpharma.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SA",
+"host": "panda.sa",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "JP",
+"host": "nestle.jp",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "FR",
+"host": "audriveenpot.fr",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "DK",
+"host": "www.helse-shopping.dk",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "corex.market",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "caloriefan.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "giftybeautystoree.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.npmarts.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "BD",
+"host": "beautybooth.com.bd",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CH",
+"host": "www.lapa.ch",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "GB",
+"host": "wildflowertrading.co.uk",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "CZ",
+"host": "www.mujnakupostrava.cz",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "musclesfactory-eg.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "nutrabay.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PA",
+"host": "www.petentrega.com.pa",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PL",
+"host": "dodomku.pl",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "mallprix.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "easymarteg.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "GB",
+"host": "konbini.uk",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "FI",
+"host": "www.metrotukku.fi",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "UA",
+"host": "t-coffee.com.ua",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "SA",
+"host": "vanilla.sa",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "cosibella-wholesale.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "NG",
+"host": "primegrocers.ng",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "montania.innovacionfac.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "PE",
+"host": "dermorousen.facel.pe",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "www.oceanicsupermarket.com",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "AE",
+"host": "shinsunmi.ae",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "MY",
+"host": "frozenfood.com.my",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "TH",
+"host": "firstmall.co.th",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "MY",
+"host": "leehin.my",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": "IN",
+"host": "fresh.gully2gully.in",
+"kind": "pages",
+"max": 10000
+},
+{
+"cc": null,
+"host": "webshop.molleke.com",
+"kind": "pages",
+"max": 10000
 }
 ]

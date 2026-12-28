@@ -172,9 +172,10 @@ async function photo(request, env, url) {
 const reader = (env) => async (path) => {
   for (let k = 0; k < 2; k++) {
     try {
+      const packed = path.endsWith(".gz");
       const r = await env.ASSETS.fetch(new Request("https://catalog" + path));
       if (r.status === 404) return null;
-      if (r.ok) return await r.json();
+      if (r.ok) return packed ? await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : await r.json();
     } catch { /* un deuxieme essai */ }
   }
   throw new Error("catalogue " + path);

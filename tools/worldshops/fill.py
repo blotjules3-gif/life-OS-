@@ -16,7 +16,17 @@ CRED = ["/Users/Shared/Claude/.credentials/serper.env", "/Users/Shared/Claude/.c
 LANG = {"PT": ("pt", "pt-pt", "ingredientes informação nutricional"), "ES": ("es", "es", "ingredientes información nutricional"), "FR": ("fr", "fr", "ingrédients valeurs nutritionnelles"), "DE": ("de", "de", "Zutaten Nährwerte"),
         "IT": ("it", "it", "ingredienti valori nutrizionali"), "BR": ("br", "pt-br", "ingredientes informação nutricional"), "PL": ("pl", "pl", "składniki wartości odżywcze")}
 SKIP = re.compile(r"(^|\.)(facebook|instagram|tiktok|youtube|pinterest|x|twitter|wikipedia|amazon|ebay|olx|openfoodfacts)\.")
+# --once: le code-barres seulement. Mesure: la premiere recherche trouve 1 fois sur 2, la deuxieme 1 fois sur 8.
+ONCE = "--once" in sys.argv
 lock = threading.Lock(); robots = {}; stats = {"recherches": 0, "par code": 0, "par nom": 0, "rien": 0}
+
+def lines(path):
+    """Fichier peut-etre encore en cours d'ecriture: la fin coupee est ignoree."""
+    try:
+        for l in gzip.open(path, "rt", encoding="utf-8"):
+            try: yield json.loads(l)
+            except ValueError: pass
+    except (EOFError, OSError): return
 
 def keys(names):
     t = "\n".join(open(f).read() for f in CRED if os.path.exists(f))
@@ -51,7 +61,7 @@ def page(u):
 
 def one(q):
     cc = q["cc"]; words = LANG.get(cc, ("", "", "ingredients"))[2]; me = same_as(q); best = None; tried = set()
-    for query in (q["g"].lstrip("0"), f'{q["b"] or ""} {q["n"]} {words}'):
+    for query in (q["g"].lstrip("0"),) if ONCE else (q["g"].lstrip("0"), f'{q["b"] or ""} {q["n"]} {words}'):
         L = search(query, cc)
         if L is None: return None
         for u in [u for u in L if u not in tried and urllib.parse.urlsplit(u).netloc != q["s"]][:5]:
@@ -78,7 +88,7 @@ if __name__ == "__main__":
     a = sys.argv; out = a[2]; n = int(a[a.index("--max") + 1]) if "--max" in a else 10**9
     KEYS = keys((a[a.index("--keys") + 1] if "--keys" in a else "SERPER_API_KEY_40").split(","))
     done = set()
-    if os.path.exists(out): done = {json.loads(l)["g"] for l in gzip.open(out, "rt")}
+    if os.path.exists(out): done = {r["g"] for r in lines(out)}
     todo = [q for q in map(json.loads, open(a[1])) if q["g"] not in done][:n]
     with gzip.open(out, "at") as w, ThreadPoolExecutor(10) as ex:
         def run(q):

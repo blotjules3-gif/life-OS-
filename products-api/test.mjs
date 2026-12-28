@@ -118,7 +118,7 @@ test("assez pour une note", () => {
 const SHOP = { "5607780042500": ["Suplemento Prozis Creatina 150g", "PROZIS", "supplement", "https://x.pt/a.jpg", null, null, "https://www.auchan.pt/a", "PT", null, null, "Creatina", "www.auchan.pt"],
   "5604321027057": ["Bolachas Marinheiras Sem Sal 200g", "CEM PORCENTO", "food", "https://x.pt/b.jpg", "Farinha de TRIGO, azeite", [417, 12, 1.8, 64.1, 2.2, 0, 12, 6.3], "https://www.auchan.pt/b", "PT"] };
 const disk = async (path) => {
-  const [, d, n] = /^\/(c|w)\/(\d+)\.json$/.exec(path) ?? [];
+  const [, d, n] = /^\/(c|w)\/(\d+)\.gz$/.exec(path) ?? [];
   if (d === "c") return Object.fromEntries(Object.entries(SHOP).filter(([g]) => Number(g) % SHARDS === Number(n)));
   const out = {};
   for (const [g, r] of Object.entries(SHOP)) for (const w of words(`${r[1]} ${r[0]}`)) if (fnv(w) % WORDS === Number(n)) (out[w] ??= []).push([g, r[0], r[1], r[2]]);

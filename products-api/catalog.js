@@ -23,7 +23,7 @@ export function card(code, r) {
 export async function byCode(raw, read) {
   const code = normalize(raw);
   if (!code) return null;
-  const g = code.padStart(13, "0"), shard = await read(`/c/${Number(g) % SHARDS}.json`), r = shard?.[g];
+  const g = code.padStart(13, "0"), shard = await read(`/c/${Number(g) % SHARDS}.gz`), r = shard?.[g];
   return r ? card(code, r) : null;
 }
 
@@ -46,7 +46,7 @@ export function words(s) {
 export async function byName(text, read, { limit = 12, kind = null } = {}) {
   const all = words(text), asked = [...all.filter((w) => !NOISE.has(w))].slice(0, 8);
   if (!asked.length) return [];
-  const lists = await Promise.all(asked.map(async (w) => (await read(`/w/${fnv(w) % WORDS}.json`))?.[w] ?? []));
+  const lists = await Promise.all(asked.map(async (w) => (await read(`/w/${fnv(w) % WORDS}.gz`))?.[w] ?? []));
   const weight = new Map(asked.map((w, i) => [w, lists[i].length ? Math.min(0.16, 1 / Math.log2(4 + lists[i].length)) : 0.04]));   // 0.04: mot d'aucun produit, souvent mal lu
   // Un texte lu sur un paquet a des slogans ("used by top athletes"): plus il est long, moins un mot
   // absent du nom coute.

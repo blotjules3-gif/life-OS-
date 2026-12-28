@@ -14,7 +14,7 @@ Demande de Theo (28 dec. 2026): les produits des supermarches de chaque pays, av
 
 Continente: les ingredients sont dans un onglet que son robots.txt interdit (`/*?pid`): seuls code, nom, marque, photo et rayon sont pris.
 
-Mise a jour automatique: `nightly.sh` sur le M2 (tache `com.theo.world-products`, 05:30 et 19:30). Journal: `~/worldshops/nightly.log`.
+Mise a jour automatique: `nightly.sh` sur le M2 (tache `com.theo.world-products`, toutes les 8 heures). Journal: `~/worldshops/nightly.log`.
 
 Trous: `build.py` fait preter la composition d'un meme produit vendu ailleurs (`twins`), puis `fill.py` cherche le reste sur le web avec Serper
 (essai du 28 dec.: 912 produits portugais remplis sur 2 479, 4 354 credits). Il ne tourne la nuit que si `fill.keys` nomme des cles.
